@@ -24,9 +24,6 @@ class ErrorBoundary extends PureComponent {
             </p>
             <div className="criticalError-actions">
               <button onClick={() => window.location.reload()}>Reload</button>
-              <a href="https://discord.gg/zv8C9F8" target="_blank" rel="noreferrer">
-                Support Discord
-              </a>
             </div>
           </div>
         </div>

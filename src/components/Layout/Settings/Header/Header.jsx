@@ -1,7 +1,5 @@
-import variables from 'config/variables';
 import { useReducer } from 'react';
 import {
-  MdFlag,
   MdOutlineVisibilityOff,
   MdOutlineVisibility,
   MdOutlineKeyboardArrowRight,
@@ -23,15 +21,6 @@ const VisibilityToggle = ({ isVisible, onToggle }) => (
   />
 );
 
-const ReportButton = ({ title }) => (
-  <Button
-    type="settings"
-    onClick={() => window.open(variables.constants.BUG_REPORT + title.split(' ').join('+'), '_blank')}
-    icon={<MdFlag />}
-    label={variables.getMessage('modals.main.settings.sections.header.report_issue')}
-  />
-);
-
 function Header(props) {
   const {
     setting: settingKey,
@@ -41,7 +30,6 @@ function Header(props) {
     secondaryTitle,
     goBack,
     visibilityToggle,
-    report,
     children,
   } = props;
   const [, forceRender] = useReducer((value) => value + 1, 0);
@@ -80,7 +68,6 @@ function Header(props) {
       </span>
       <div className="headerActions">
         {visibilityToggle && <VisibilityToggle isVisible={settingValue} onToggle={changeSetting} />}
-        {report !== false && <ReportButton title={title} />}
         {children}
       </div>
     </div>

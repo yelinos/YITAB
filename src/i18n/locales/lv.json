@@ -112,40 +112,11 @@
           "reset": "Atiestatīt"
         },
         "enabled": "Iespējots",
-        "open_knowledgebase": "Atvērt zināšanu bāzi",
         "reminder": {
           "message": "Lai visas izmaiņas stātos spēkā, lapa ir jāatsvaidzina.",
           "title": "PAZIŅOJUMS"
         },
         "sections": {
-          "about": {
-            "contact_us": "Sazināties ar mums",
-            "contributors": "Atbalstītāji",
-            "curators": "Paplašinājumu veidotāji",
-            "form_button": "Forma",
-            "no_supporters": "Pašlaik nav Mue atbalstītāju",
-            "photographers": "Fotogrāfi",
-            "resources_used": {
-              "bg_images": "Bezsaistes fona attēli",
-              "title": "Izmantotie resursi"
-            },
-            "support_donate": "Ziedot",
-            "support_mue": "Atbalstīt Mue",
-            "support_subtitle": "Tā kā Mue ir pilnīgi bezmaksas, mēs paļaujamies uz ziedojumiem, lai segtu serveru rēķinus un finansētu izstrādi",
-            "supporters": "Atbalstītāji",
-            "title": "Par",
-            "version": {
-              "checking_update": "Pārbauda atjauninājumus",
-              "error": {
-                "description": "Radās kļūda",
-                "title": "Neizdevās iegūt atjauninājuma informāciju"
-              },
-              "no_update": "Nav pieejamu atjauninājumu",
-              "offline_mode": "Nevar pārbaudīt atjauninājumus bezsaistes režīmā",
-              "title": "Versija",
-              "update_available": "Pieejams atjauninājums"
-            }
-          },
           "advanced": {
             "custom_css": "Pielāgots CSS",
             "custom_css_subtitle": "Pielāgojiet Mue stilu sev ar kaskādes stila lapām (CSS).",
@@ -154,7 +125,6 @@
             "data": "Dati",
             "data_description": "Izvēlieties, vai eksportēt savus Mue iestatījumus uz datoru, importēt esošo iestatījumu failu vai atiestatīt iestatījumus uz noklusējuma vērtībām",
             "data_subtitle": "Pārvaldiet savus datus Mue.",
-            "experimental_warning": "Lūdzu, ņemiet vērā, ka Mue komanda nevar nodrošināt atbalstu, ja jums ir ieslēgts eksperimentālais režīms. Lūdzu, vispirms atspējojiet to un pārbaudiet, vai problēma joprojām pastāv, pirms sazināties ar atbalsta dienestu.",
             "offline_mode": "Bezsaistes režīms",
             "offline_subtitle": "Kad iespējots, visi pieprasījumi tiešsaistes pakalpojumiem tiks atspējoti.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Izvēlieties, vai rādīt šo logrīku",
             "more_info": "Vairāk informācijas",
-            "report_issue": "Ziņot par problēmu",
             "size": "Slīdnis, lai kontrolētu logrīka izmēru"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Paldies, ka instalējāt Mue, mēs ceram, ka jums patiks mūsu paplašinājums.",
-          "notices": {
-            "discord_description": "Sarunājieties ar Mue kopienu un izstrādātājiem",
-            "discord_join": "Pievienoties",
-            "discord_title": "Pievienojieties mūsu Discord",
-            "github_description": "Ziņojiet par kļūdām, pievienojiet funkcijas vai ziedojiet",
-            "github_open": "Atvērt",
-            "github_title": "Piedalieties GitHub"
-          },
           "title": "Laipni lūdzam Mue cilnē"
         },
         "language": {
-          "description": "Mue var tikt attēlots zemāk uzskaitītajās valodās. Jūs varat arī pievienot jaunus tulkojumus mūsu",
           "title": "Izvēlieties valodu"
         },
         "privacy": {
           "description": "Iespējot iestatījumus, lai vēl vairāk aizsargātu jūsu privātumu ar Mue.",
           "links": {
             "privacy_policy": "Privātuma politika",
-            "source_code": "Pirmkods",
             "title": "Saites"
           },
           "offline_mode_description": "Iespējojot bezsaistes režīmu, tiks atspējoti visi pieprasījumi jebkādam pakalpojumam. Tas izraisīs tiešsaistes fonu, tiešsaistes citātu, tirgus, laikapstākļu, ātro saišu, izmaiņu žurnāla un dažas informācijas par cilni atspējošanu.",

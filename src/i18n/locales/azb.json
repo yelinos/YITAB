@@ -112,40 +112,11 @@
           "reset": "Sıfırla"
         },
         "enabled": "Aktivdir",
-        "open_knowledgebase": "Bilik Bazası Aç",
         "reminder": {
           "message": "Bütün dəyişikliklərin qüvvəyə minməsi üçün səhifə yenilənməlidir.",
           "title": "XƏBƏRDARLIQ"
         },
         "sections": {
-          "about": {
-            "contact_us": "Bizimlə Əlaqə",
-            "contributors": "Töhfə verənlər",
-            "curators": "Əlavə yaradıcıları",
-            "form_button": "Form",
-            "no_supporters": "Hazırda Mue dəstəkçisi yoxdur",
-            "photographers": "Fotoqraflar",
-            "resources_used": {
-              "bg_images": "Offline arxa fon şəkilləri",
-              "title": "İstifadə edilən resurslar"
-            },
-            "support_donate": "İanə et",
-            "support_mue": "Mue-ni Dəstəkləyin",
-            "support_subtitle": "Mue tamamilə pulsuz olduğundan, biz server xərclərini ödəmək və inkişafı maliyyələşdirmək üçün ianələrə güvənirik",
-            "supporters": "Dəstəkçilər",
-            "title": "Haqqında",
-            "version": {
-              "checking_update": "Yeniləmə yoxlanılır",
-              "error": {
-                "description": "Bir xəta baş verdi",
-                "title": "Yeniləmə məlumatını əldə etmək alınmadı"
-              },
-              "no_update": "Yeniləmə mövcud deyil",
-              "offline_mode": "Offline rejimdə yeniləmə yoxlanıla bilməz",
-              "title": "Versiya",
-              "update_available": "Yeniləmə mövcuddur"
-            }
-          },
           "advanced": {
             "custom_css": "Xüsusi CSS",
             "custom_css_subtitle": "Mue-nin üslubunu Cascading Style Sheets (CSS) ilə fərdiləşdirin.",
@@ -154,7 +125,6 @@
             "data": "Məlumat",
             "data_description": "Mue parametrlərinizi kompüterinizə ixrac etməyi, mövcud bir parametrlər faylını idxal etməyi və ya parametrlərinizi defolt dəyərlərinə sıfırlamağı seçin",
             "data_subtitle": "Mue-də məlumatlarınızı idarə edin.",
-            "experimental_warning": "Zəhmət olmasa qeyd edin ki, Mue komandası eksperimental rejim aktiv olduqda sizə dəstək verə bilməz. Zəhmət olmasa, problemi bildirmədən əvvəl onu deaktiv edin və problemin davam edib-etmədiyini görün.",
             "offline_mode": "Offline rejim",
             "offline_subtitle": "Aktiv olduqda, bütün onlayn xidmətlərə sorğular deaktiv ediləcək.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Bu vidjeti göstərmək və ya gizlətmək seçimi",
             "more_info": "Daha çox məlumat",
-            "report_issue": "Problemi Bildir",
             "size": "Vidjetin ölçüsünü idarə etmək üçün sürgü"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Mue-ni quraşdırdığınız üçün təşəkkür edirik, ümid edirik ki, genişləndirməmizdən zövq alacaqsınız.",
-          "notices": {
-            "discord_description": "Mue icması və inkişaf etdiriciləri ilə danışın",
-            "discord_join": "Qoşulun",
-            "discord_title": "Discord-a qoşulun",
-            "github_description": "Xətaları bildirin, xüsusiyyətlər əlavə edin və ya ianə edin",
-            "github_open": "Açıq",
-            "github_title": "GitHub-da töhfə verin"
-          },
           "title": "Mue Tab-a xoş gəlmisiniz"
         },
         "language": {
-          "description": "Mue aşağıda sadalanan dillərdə göstərilə bilər. Siz də bizimlə yeni tərcümələr əlavə edə bilərsiniz",
           "title": "Dil seçin"
         },
         "privacy": {
           "description": "Mue ilə məxfiliyinizi daha da qorumaq üçün parametrləri aktivləşdirin.",
           "links": {
             "privacy_policy": "Gizlilik Siyasəti",
-            "source_code": "Mənbə Kodu",
             "title": "Linklər"
           },
           "offline_mode_description": "Offline rejimini aktivləşdirmək hər hansı bir xidmətə edilən bütün sorğuları deaktiv edəcək. Bu, onlayn arxa fondların, onlayn sitatların, bazarın, havanın, sürətli linklərin, dəyişiklik jurnalının və bəzi haqqında sekmesinin məlumatlarının deaktiv edilməsinə səbəb olacaq.",

@@ -112,40 +112,11 @@
           "reset": "Lähtesta"
         },
         "enabled": "Lubatud",
-        "open_knowledgebase": "Ava teadmusbaas",
         "reminder": {
           "message": "Kõigi muudatuste rakendamiseks tuleb leht värskendada.",
           "title": "MÄRKUS"
         },
         "sections": {
-          "about": {
-            "contact_us": "Võta meiega ühendust",
-            "contributors": "Kaasaaitajad",
-            "curators": "Lisade loojad",
-            "form_button": "Vorm",
-            "no_supporters": "Hetkel pole Muel toetajaid",
-            "photographers": "Fotograafid",
-            "resources_used": {
-              "bg_images": "Võrguühenduseta taustapildid",
-              "title": "Kasutatud ressursid"
-            },
-            "support_donate": "Anneta",
-            "support_mue": "Toeta Mued",
-            "support_subtitle": "Kuna Mue on täiesti tasuta, sõltume annetustest serveriarvetee tasumiseks ja arenduse rahastamiseks",
-            "supporters": "Toetajad",
-            "title": "Teave",
-            "version": {
-              "checking_update": "Uuenduse kontrollimine",
-              "error": {
-                "description": "Ilmnes viga",
-                "title": "Uuenduse teabe hankimine ebaõnnestus"
-              },
-              "no_update": "Uuendusi pole saadaval",
-              "offline_mode": "Võrguühenduseta režiimis ei saa uuendusi kontrollida",
-              "title": "Versioon",
-              "update_available": "Uuendus on saadaval"
-            }
-          },
           "advanced": {
             "custom_css": "Kohandatud CSS",
             "custom_css_subtitle": "Kohanda Mue stiili kaskaadlaadistiku (CSS) abil.",
@@ -154,7 +125,6 @@
             "data": "Andmed",
             "data_description": "Vali, kas eksportida oma Mue seaded arvutisse, importida olemasolev seadete fail või lähtestada seaded vaikeväärtustele",
             "data_subtitle": "Halda oma andmeid Mues.",
-            "experimental_warning": "Palun pange tähele, et Mue meeskond ei saa pakkuda tuge, kui eksperimentaalrežiim on sisse lülitatud. Enne toe poole pöördumist lülitage see välja ja vaadake, kas probleem jätkub.",
             "offline_mode": "Võrguühenduseta režiim",
             "offline_subtitle": "Kui see on lubatud, keelatakse kõik päringud veebiteenustele.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Vali, kas näidata seda vidinat või mitte",
             "more_info": "Lisateave",
-            "report_issue": "Teata probleemist",
             "size": "Liugur vidina suuruse muutmiseks"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Täname, et installisid Mue, loodame, et naudid meie laiendust.",
-          "notices": {
-            "discord_description": "Suhtle Mue kogukonna ja arendajatega",
-            "discord_join": "Liitu",
-            "discord_title": "Liitu meie Discordiga",
-            "github_description": "Teata vigadest, lisa funktsioone või anneta",
-            "github_open": "Ava",
-            "github_title": "Panusta GitHubis"
-          },
           "title": "Tere tulemast Mue Tabi"
         },
         "language": {
-          "description": "Mued saab kuvada allpool loetletud keeltes. Saad ka lisada uusi tõlkeid meie",
           "title": "Vali oma keel"
         },
         "privacy": {
           "description": "Luba seaded, et veelgi kaitsta oma privaatsust Mue-ga.",
           "links": {
             "privacy_policy": "Privaatsuspoliitika",
-            "source_code": "Lähtekood",
             "title": "Lingid"
           },
           "offline_mode_description": "Võrguühenduseta režiimi lubamine keelab kõik päringud mis tahes teenusele. See tähendab, et võrgupõhised taustad, võrgupõhised tsitaadid, turg, ilm, kiirlingid, muudatuste logi ja osa teabe vahelehe infost keelatakse.",

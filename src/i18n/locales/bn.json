@@ -112,40 +112,11 @@
           "reset": "Reset"
         },
         "enabled": "সক্রিয়",
-        "open_knowledgebase": "উন্মুক্ত জ্ঞানভিত্তিক",
         "reminder": {
           "message": "সমস্ত পরিবর্তন ঘটানোর জন্য, পৃষ্ঠাটি অবশ্যই রিফ্রেশ করা উচিত।",
           "title": "নোটিশ"
         },
         "sections": {
-          "about": {
-            "contact_us": "Contact Us",
-            "contributors": "Contributors",
-            "curators": "Add-on creators",
-            "form_button": "Form",
-            "no_supporters": "There are currently no Mue supporters",
-            "photographers": "Photographers",
-            "resources_used": {
-              "bg_images": "Offline background images",
-              "title": "Resources used"
-            },
-            "support_donate": "Donate",
-            "support_mue": "Support Mue",
-            "support_subtitle": "As Mue is entirely free, we rely on donations to cover the server bills and fund development",
-            "supporters": "Supporters",
-            "title": "About",
-            "version": {
-              "checking_update": "Checking for update",
-              "error": {
-                "description": "An error occured",
-                "title": "Failed to get update information"
-              },
-              "no_update": "No update available",
-              "offline_mode": "Cannot check for update in offline mode",
-              "title": "Version",
-              "update_available": "Update available"
-            }
-          },
           "advanced": {
             "custom_css": "মনের মতো CSS",
             "custom_css_subtitle": "ক্যাসকেডিং স্টাইল শীট (CSS) দিয়ে আপনার জন্য Mue-এর স্টাইলিং কাস্টমাইজ করুন।",
@@ -154,7 +125,6 @@
             "data": "ডেটা",
             "data_description": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
             "data_subtitle": "আপনার কম্পিউটারে আপনার Mue সেটিংস রপ্তানি করতে, একটি বিদ্যমান সেটিংস ফাইল আমদানি করতে বা আপনার সেটিংসকে তাদের ডিফল্ট মানগুলিতে পুনরায় সেট করতে চান তা চয়ন করুন",
-            "experimental_warning": "অনুগ্রহ করে মনে রাখবেন যে আপনার পরীক্ষামূলক মোড চালু থাকলে Mue টিম সাহায্য প্রদান করতে পারবে না। অনুগ্রহ করে প্রথমে এটি বন্ধ করুন এবং সাপোর্টের সাথে যোগাযোগ করার আগে সমস্যাটি ঘটতে থাকে কিনা তা দেখুন।",
             "offline_mode": "নীরব কার্যপদ্ধতি",
             "offline_subtitle": "সক্রিয় করা হলে, অনলাইন পরিষেবাগুলির সমস্ত অনুরোধ অক্ষম করা হবে।",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "এই উইজেটটি দেখাবেন কি না তা নির্বাচন করুন",
             "more_info": "আরও তথ্য",
-            "report_issue": "সমস্যা দাখিল করুন",
             "size": "উইজেট কত বড় তা নিয়ন্ত্রণ করার স্লাইডার"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Thank you for installing Mue, we hope you enjoy your time with our extension.",
-          "notices": {
-            "discord_description": "Talk with the Mue community and developers",
-            "discord_join": "Join",
-            "discord_title": "Join our Discord",
-            "github_description": "Report bugs, add features or donate",
-            "github_open": "Open",
-            "github_title": "Contribute on GitHub"
-          },
           "title": "Welcome to Mue Tab"
         },
         "language": {
-          "description": "Mue can be displayed the languages listed below. You can also add new translations on our",
           "title": "Choose your language"
         },
         "privacy": {
           "description": "Enable settings to further protect your privacy with Mue.",
           "links": {
             "privacy_policy": "Privacy Policy",
-            "source_code": "Source Code",
             "title": "Links"
           },
           "offline_mode_description": "Enabling offline mode will disable all requests to any service. This will result in online backgrounds, online quotes, marketplace, weather, quick links, change log and some about tab information to be disabled.",

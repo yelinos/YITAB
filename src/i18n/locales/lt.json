@@ -112,40 +112,11 @@
           "reset": "Atstatyti"
         },
         "enabled": "Įjungta",
-        "open_knowledgebase": "Atidaryti žinių bazę",
         "reminder": {
           "message": "Kad visi pakeitimai įsigaliotų, puslapį reikia atnaujinti.",
           "title": "PASTABA"
         },
         "sections": {
-          "about": {
-            "contact_us": "Susisiekite su mumis",
-            "contributors": "Prisidėjusieji",
-            "curators": "Priedų kūrėjai",
-            "form_button": "Forma",
-            "no_supporters": "Šiuo metu nėra Mue rėmėjų",
-            "photographers": "Fotografai",
-            "resources_used": {
-              "bg_images": "Autonominiai fono paveikslėliai",
-              "title": "Naudojami ištekliai"
-            },
-            "support_donate": "Paaukoti",
-            "support_mue": "Paremkite Mue",
-            "support_subtitle": "Kadangi Mue yra visiškai nemokamas, mes pasikliaujame aukomis, kad padengtume serverio sąskaitas ir finansuotume plėtrą",
-            "supporters": "Rėmėjai",
-            "title": "Apie",
-            "version": {
-              "checking_update": "Tikrinama, ar yra atnaujinimų",
-              "error": {
-                "description": "Įvyko klaida",
-                "title": "Nepavyko gauti atnaujinimo informacijos"
-              },
-              "no_update": "Nėra atnaujinimų",
-              "offline_mode": "Negalima patikrinti atnaujinimų autonominiame režime",
-              "title": "Versija",
-              "update_available": "Yra atnaujinimas"
-            }
-          },
           "advanced": {
             "custom_css": "Pasirinktinis CSS",
             "custom_css_subtitle": "Pritaikykite Mue stilių sau naudodami kaskadines stilių lenteles (CSS).",
@@ -154,7 +125,6 @@
             "data": "Duomenys",
             "data_description": "Pasirinkite, ar eksportuoti Mue nustatymus į savo kompiuterį, importuoti esamą nustatymų failą, ar atstatyti nustatymus į numatytuosius",
             "data_subtitle": "Tvarkykite savo duomenis Mue.",
-            "experimental_warning": "Atkreipkite dėmesį, kad Mue komanda negali suteikti pagalbos, jei įjungtas eksperimentinis režimas. Prieš kreipdamiesi pagalbos, pirmiausia jį išjunkite ir pažiūrėkite, ar problema išlieka.",
             "offline_mode": "Autonominis režimas",
             "offline_subtitle": "Kai įjungta, visi prašymai į internetines paslaugas bus išjungti.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Pasirinkite, ar rodyti šį valdiklį",
             "more_info": "Daugiau informacijos",
-            "report_issue": "Pranešti apie problemą",
             "size": "Slankiklis valdiklio dydžiui reguliuoti"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Dėkojame, kad įdiegėte Mue, tikimės, kad mėgausitės mūsų plėtiniu.",
-          "notices": {
-            "discord_description": "Bendraukite su Mue bendruomene ir kūrėjais",
-            "discord_join": "Prisijungti",
-            "discord_title": "Prisijunkite prie mūsų Discord",
-            "github_description": "Praneškite apie klaidas, pridėkite funkcijų arba paaukokite",
-            "github_open": "Atidaryti",
-            "github_title": "Prisidėkite GitHub"
-          },
           "title": "Sveiki atvykę į Mue Tab"
         },
         "language": {
-          "description": "Mue gali būti rodomas žemiau išvardintomis kalbomis. Taip pat galite pridėti naujų vertimų mūsų",
           "title": "Pasirinkite kalbą"
         },
         "privacy": {
           "description": "Įjunkite nustatymus, kad dar labiau apsaugotumėte savo privatumą naudodami Mue.",
           "links": {
             "privacy_policy": "Privatumo politika",
-            "source_code": "Šaltinio kodas",
             "title": "Nuorodos"
           },
           "offline_mode_description": "Įjungus neprisijungimo režimą, bus išjungti visi užklausų siuntimo į bet kokią tarnybą. Dėl to bus išjungti internetiniai fonai, internetinės citatos, prekyvietė, orai, greitosios nuorodos, pakeitimų žurnalas ir kai kuri informacija apie skiltį.",

@@ -112,40 +112,11 @@
           "reset": "重置"
         },
         "enabled": "已启用",
-        "open_knowledgebase": "打开知识库",
         "reminder": {
           "message": "刷新页面后设置才会生效",
           "title": "注意"
         },
         "sections": {
-          "about": {
-            "contact_us": "联系我们",
-            "contributors": "贡献者",
-            "curators": "Add-on creators",
-            "form_button": "Form",
-            "no_supporters": "There are currently no Mue supporters",
-            "photographers": "背景摄影者",
-            "resources_used": {
-              "bg_images": "离线背景",
-              "title": "使用资源"
-            },
-            "support_donate": "Donate",
-            "support_mue": "支持 Mue",
-            "support_subtitle": "As Mue is entirely free, we rely on donations to cover the server bills and fund development",
-            "supporters": "支持者",
-            "title": "关于",
-            "version": {
-              "checking_update": "正在检查更新……",
-              "error": {
-                "description": "错误",
-                "title": "获取更新信息失败"
-              },
-              "no_update": "无可下载更新",
-              "offline_mode": "离线模式下不能检查更新",
-              "title": "版本",
-              "update_available": "可下载更新"
-            }
-          },
           "advanced": {
             "custom_css": "自定义 CSS",
             "custom_css_subtitle": "Make Mue's styling customised to you with Cascading Style Sheets (CSS).",
@@ -154,7 +125,6 @@
             "data": "数据和设置",
             "data_description": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
             "data_subtitle": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
-            "experimental_warning": "请注意 Mue 团队无法提供实验性功能的支持。若您遇到问题，请先关闭实验性功能，再寻求帮助。",
             "offline_mode": "启用离线模式",
             "offline_subtitle": "When enabled, all requests to online services will be disabled.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "选择是否显示此小部件",
             "more_info": "更多信息",
-            "report_issue": "报告 Issue",
             "size": "滑动以控制该小部件的大小"
           },
           "language": {
@@ -578,25 +547,15 @@
         },
         "intro": {
           "description": "感谢您的安装。祝您使用愉快。",
-          "notices": {
-            "discord_description": "Talk with the Mue community and developers",
-            "discord_join": "Join",
-            "discord_title": "Join our Discord",
-            "github_description": "Report bugs, add features or donate",
-            "github_open": "Open",
-            "github_title": "Contribute on GitHub"
-          },
           "title": "欢迎使用 Mue 新标签插件"
         },
         "language": {
-          "description": "Mue 支持以下语言。你也可以在这里添加新的翻译",
           "title": "更改语言"
         },
         "privacy": {
           "description": "进行一些设置来和 Mue 更好的保护您的隐私",
           "links": {
             "privacy_policy": "隐私政策",
-            "source_code": "源代码",
             "title": "链接"
           },
           "offline_mode_description": "启用离线模式将会关闭所有服务的网络访问。该选项会关闭所有在线背景图片、在线名言警句、插件市场、天气、快捷方式、更新历史和一些关于信息的网络访问。",

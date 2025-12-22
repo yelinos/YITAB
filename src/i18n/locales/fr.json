@@ -112,40 +112,11 @@
           "reset": "Réinitialiser"
         },
         "enabled": "Activé",
-        "open_knowledgebase": "Ouvrir la base de connaissances",
         "reminder": {
           "message": "Pour que tous les changements prennent effet, la page doit être rafraîchie.",
           "title": "AVIS"
         },
         "sections": {
-          "about": {
-            "contact_us": "Contactez-nous",
-            "contributors": "Contributeurs",
-            "curators": "Créateurs d'add-ons",
-            "form_button": "Formulaire",
-            "no_supporters": "Il n'y a actuellement aucun supporter de Mue",
-            "photographers": "Photographes",
-            "resources_used": {
-              "bg_images": "Images de fond hors ligne",
-              "title": "Ressources utilisées"
-            },
-            "support_donate": "Faire un don",
-            "support_mue": "Soutenez Mue",
-            "support_subtitle": "Comme Mue est entièrement gratuit, nous comptons sur les dons pour couvrir les factures du serveur et financer le développement",
-            "supporters": "Supporters",
-            "title": "À propos",
-            "version": {
-              "checking_update": "Vérification des mises à jour",
-              "error": {
-                "description": "Une erreur est survenue",
-                "title": "Échec de l'obtention des informations de mise à jour"
-              },
-              "no_update": "Aucune mise à jour disponible",
-              "offline_mode": "Impossible de vérifier les mises à jour en mode hors ligne",
-              "title": "Version",
-              "update_available": "Mise à jour disponible"
-            }
-          },
           "advanced": {
             "custom_css": "CSS personnalisé",
             "custom_css_subtitle": "Personnalisez le style de Mue avec des feuilles de style en cascade (CSS).",
@@ -154,7 +125,6 @@
             "data": "Données",
             "data_description": "Choisissez d'exporter vos paramètres Mue sur votre ordinateur, d'importer un fichier de paramètres existant ou de réinitialiser vos paramètres à leurs valeurs par défaut",
             "data_subtitle": "Gérez vos données sur Mue.",
-            "experimental_warning": "Veuillez noter que l'équipe Mue ne peut pas fournir de support si vous avez le mode expérimental activé. Veuillez le désactiver d'abord et voir si le problème continue de se produire avant de contacter le support.",
             "offline_mode": "Mode hors ligne",
             "offline_subtitle": "Lorsqu'il est activé, toutes les requêtes vers les services en ligne seront désactivées.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Choisir d'afficher ou non ce widget",
             "more_info": "Plus d'infos",
-            "report_issue": "Signaler un problème",
             "size": "Curseur pour contrôler la taille du widget"
           },
           "language": {
@@ -569,25 +538,15 @@
         },
         "intro": {
           "description": "Merci d'avoir installé Mue, nous espérons que vous apprécierez votre expérience avec notre extension.",
-          "notices": {
-            "discord_description": "Discutez avec la communauté Mue et les développeurs",
-            "discord_join": "Rejoindre",
-            "discord_title": "Rejoignez notre Discord",
-            "github_description": "Signalez des bugs, ajoutez des fonctionnalités ou faites un don",
-            "github_open": "Ouvrir",
-            "github_title": "Contribuez sur GitHub"
-          },
           "title": "Bienvenue sur Mue Tab"
         },
         "language": {
-          "description": "Mue peut être affiché dans les langues listées ci-dessous. Vous pouvez également ajouter de nouvelles traductions sur notre",
           "title": "Choisissez votre langue"
         },
         "privacy": {
           "description": "Activez les paramètres pour protéger davantage votre vie privée avec Mue.",
           "links": {
             "privacy_policy": "Politique de confidentialité",
-            "source_code": "Code source",
             "title": "Liens"
           },
           "offline_mode_description": "Activer le mode hors ligne désactivera toutes les requêtes vers n'importe quel service. Cela aura pour conséquence que les fonds d'écran en ligne, les citations en ligne, le marché, la météo, les liens rapides, le journal des modifications et certaines informations de l'onglet À propos soient désactivés.",

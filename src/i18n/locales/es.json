@@ -112,40 +112,11 @@
           "reset": "Reiniciar"
         },
         "enabled": "Activado",
-        "open_knowledgebase": "Abrir la base de conocimiento",
         "reminder": {
           "message": "Para que se produzcan todos los cambios hay que recargar la página.",
           "title": "AVISO"
         },
         "sections": {
-          "about": {
-            "contact_us": "Contacto",
-            "contributors": "Contribuyentes",
-            "curators": "Add-on creators",
-            "form_button": "Formulario",
-            "no_supporters": "Actualmente no hay partidarios de Mue",
-            "photographers": "Fotógrafos",
-            "resources_used": {
-              "bg_images": "Imágenes de fondo sin conexión",
-              "title": "Recursos usados"
-            },
-            "support_donate": "Donar",
-            "support_mue": "Apoya Mue",
-            "support_subtitle": "Como Mue es totalmente gratuito, dependemos de las donaciones para cubrir las facturas del servidor y financiar el desarrollo",
-            "supporters": "Partidarios",
-            "title": "Acerca de",
-            "version": {
-              "checking_update": "Comprobando actualizaciones",
-              "error": {
-                "description": "Ha ocurrido un error",
-                "title": "Fallo al obtener la información de la actualización"
-              },
-              "no_update": "Actualizaciones no disponibles",
-              "offline_mode": "No se puede comprobar la actualización en modo sin conexión",
-              "title": "Versión",
-              "update_available": "Actualización disponible"
-            }
-          },
           "advanced": {
             "custom_css": "CSS personalizado",
             "custom_css_subtitle": "Personaliza el estilo de Mue con hojas de estilo en cascada (CSS).",
@@ -154,7 +125,6 @@
             "data": "Datos",
             "data_description": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
             "data_subtitle": "Administra tus datos en Mue.",
-            "experimental_warning": "Por favor, ten en cuenta que el equipo de Mue no puede dar soporte si tienes el modo experimental activado. Por favor, desactívalo primero y comprueba si el problema sigue ocurriendo antes de contactar con el equipo de soporte.",
             "offline_mode": "Modo sin conexión",
             "offline_subtitle": "Cuando esté activada, se desactivarán todas las solicitudes a los servicios en línea.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Elija si desea mostrar o no este widget",
             "more_info": "Más información",
-            "report_issue": "Informar del problema",
             "size": "Control del deslizamiento para controlar el tamaño del widget"
           },
           "language": {
@@ -569,25 +538,15 @@
         },
         "intro": {
           "description": "Gracias por instalar Mue, esperamos que disfrute de su tiempo con nuestra extensión.",
-          "notices": {
-            "discord_description": "Hable con la comunidad y los desarrolladores de Mue",
-            "discord_join": "Únase",
-            "discord_title": "Únase a nuestro Discord",
-            "github_description": "Informar de errores, añadir funciones o hacer donaciones",
-            "github_open": "Abrir",
-            "github_title": "Contribuir en GitHub"
-          },
           "title": "Bienvenido a Mue Tab"
         },
         "language": {
-          "description": "Mue puede mostrarse en los idiomas que se indican debajo. ¡También puedes contribuir con traducciones en nuestro",
           "title": "Elige el idioma"
         },
         "privacy": {
           "description": "Activa estos ajustes para proteger aún más tu privacidad con Mue.",
           "links": {
             "privacy_policy": "Política de privacidad",
-            "source_code": "Código fuente",
             "title": "Enlaces"
           },
           "offline_mode_description": "Al activar el modo offline se deshabilitarán todas las peticiones a cualquier servicio. Esto hará que se desactiven los fondos en línea, las citas en línea, la tienda, el tiempo, los enlaces rápidos, el registro de cambios y alguna información de la pestaña Acerca de.",

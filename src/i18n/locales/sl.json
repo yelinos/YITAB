@@ -112,40 +112,11 @@
           "reset": "Ponastavi"
         },
         "enabled": "Omogočeno",
-        "open_knowledgebase": "Odpri bazo znanja",
         "reminder": {
           "message": "Za uveljavitev vseh sprememb je potrebno osvežiti stran.",
           "title": "OPOMNIK"
         },
         "sections": {
-          "about": {
-            "contact_us": "Kontaktirajte nas",
-            "contributors": "Sodelavci",
-            "curators": "Ustvarjalci dodatkov",
-            "form_button": "Obrazec",
-            "no_supporters": "Trenutno ni podpornikov Mue",
-            "photographers": "Fotografi",
-            "resources_used": {
-              "bg_images": "Ozadne slike brez povezave",
-              "title": "Uporabljeni viri"
-            },
-            "support_donate": "Doniraj",
-            "support_mue": "Podprite Mue",
-            "support_subtitle": "Ker je Mue popolnoma brezplačen, se zanašamo na donacije za kritje stroškov strežnika in financiranje razvoja",
-            "supporters": "Podporniki",
-            "title": "O nas",
-            "version": {
-              "checking_update": "Preverjanje posodobitve",
-              "error": {
-                "description": "Prišlo je do napake",
-                "title": "Ni uspelo pridobiti informacij o posodobitvi"
-              },
-              "no_update": "Ni na voljo posodobitev",
-              "offline_mode": "V načinu brez povezave ni mogoče preveriti posodobitve",
-              "title": "Različica",
-              "update_available": "Posodobitev na voljo"
-            }
-          },
           "advanced": {
             "custom_css": "Lastni CSS",
             "custom_css_subtitle": "Naredite Mue stil prilagojen vam s kaskadnimi slogi (CSS).",
@@ -154,7 +125,6 @@
             "data": "Podatki",
             "data_description": "Izberite, ali želite izvoziti nastavitve Mue na svoj računalnik, uvoziti obstoječo datoteko nastavitev ali ponastaviti nastavitve na privzete vrednosti",
             "data_subtitle": "Upravljajte svoje podatke na Mue.",
-            "experimental_warning": "Upoštevajte, da ekipa Mue ne more nuditi podpore, če imate vklopljen eksperimentalni način. Prosimo, najprej ga onemogočite in preverite, ali se težava še vedno pojavlja, preden stopite v stik s podporo.",
             "offline_mode": "Način brez povezave",
             "offline_subtitle": "Ko je omogočen, bodo vse zahteve do spletnih storitev onemogočene.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Izberite, ali želite prikazati ta pripomoček",
             "more_info": "Več informacij",
-            "report_issue": "Prijavi težavo",
             "size": "Drsnik za nadzor velikosti pripomočka"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Hvala, ker ste namestili Mue, upamo, da boste uživali v našem razširitvi.",
-          "notices": {
-            "discord_description": "Pogovarjajte se s skupnostjo in razvijalci Mue",
-            "discord_join": "Pridruži se",
-            "discord_title": "Pridružite se našemu Discordu",
-            "github_description": "Prijavite napake, dodajte funkcije ali donirajte",
-            "github_open": "Odpri",
-            "github_title": "Prispevajte na GitHubu"
-          },
           "title": "Dobrodošli v Mue Tab"
         },
         "language": {
-          "description": "Mue je lahko prikazan v spodaj navedenih jezikih. Nove prevode lahko dodate tudi na našem",
           "title": "Izberite svoj jezik"
         },
         "privacy": {
           "description": "Omogočite nastavitve za nadaljnjo zaščito vaše zasebnosti z Mue.",
           "links": {
             "privacy_policy": "Pravilnik o zasebnosti",
-            "source_code": "Izvorna koda",
             "title": "Povezave"
           },
           "offline_mode_description": "Če omogočite način brez povezave, bodo vse zahteve do katere koli storitve onemogočene. To bo povzročilo, da bodo spletna ozadja, spletni citati, tržnica, vreme, hitre povezave, dnevnik sprememb in nekatere informacije o zavihku »O nas« onemogočene.",

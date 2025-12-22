@@ -112,40 +112,11 @@
           "reset": "Reset"
         },
         "enabled": "Enabled",
-        "open_knowledgebase": "Open Knowledgebase",
         "reminder": {
           "message": "In order for all of the changes to take place, the page must be refreshed.",
           "title": "NOTICE"
         },
         "sections": {
-          "about": {
-            "contact_us": "Contact Us",
-            "contributors": "Contributors",
-            "curators": "Add-on creators",
-            "form_button": "Form",
-            "no_supporters": "There are currently no Mue supporters",
-            "photographers": "Photographers",
-            "resources_used": {
-              "bg_images": "Offline background images",
-              "title": "Resources used"
-            },
-            "support_donate": "Donate",
-            "support_mue": "Support Mue",
-            "support_subtitle": "As Mue is entirely free, we rely on donations to cover the server bills and fund development",
-            "supporters": "Supporters",
-            "title": "About",
-            "version": {
-              "checking_update": "Checking for update",
-              "error": {
-                "description": "An error occured",
-                "title": "Failed to get update information"
-              },
-              "no_update": "No update available",
-              "offline_mode": "Cannot check for update in offline mode",
-              "title": "Version",
-              "update_available": "Update available"
-            }
-          },
           "advanced": {
             "custom_css": "Custom CSS",
             "custom_css_subtitle": "Make Mue's styling customised to you with Cascading Style Sheets (CSS).",
@@ -154,7 +125,6 @@
             "data": "Data",
             "data_description": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
             "data_subtitle": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
-            "experimental_warning": "Please note that the Mue team cannot provide support if you have experimental mode on. Please disable it first and see if the issue continues to occur before contacting support.",
             "offline_mode": "Offline mode",
             "offline_subtitle": "When enabled, all requests to online services will be disabled.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Choose whether or not to show this widget",
             "more_info": "More info",
-            "report_issue": "Report Issue",
             "size": "Slider to control how large the widget is"
           },
           "language": {
@@ -572,25 +541,15 @@
         },
         "intro": {
           "description": "Thank you for installing Mue, we hope you enjoy your time with our extension.",
-          "notices": {
-            "discord_description": "Talk with the Mue community and developers",
-            "discord_join": "Join",
-            "discord_title": "Join our Discord",
-            "github_description": "Report bugs, add features or donate",
-            "github_open": "Open",
-            "github_title": "Contribute on GitHub"
-          },
           "title": "Welcome to Mue Tab"
         },
         "language": {
-          "description": "Mue can be displayed the languages listed below. You can also add new translations on our",
           "title": "Choose your language"
         },
         "privacy": {
           "description": "Enable settings to further protect your privacy with Mue.",
           "links": {
             "privacy_policy": "Privacy Policy",
-            "source_code": "Source Code",
             "title": "Links"
           },
           "offline_mode_description": "Enabling offline mode will disable all requests to any service. This will result in online backgrounds, online quotes, marketplace, weather, quick links, change log and some about tab information to be disabled.",

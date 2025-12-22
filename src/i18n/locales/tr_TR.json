@@ -112,40 +112,11 @@
           "reset": "Sıfırla"
         },
         "enabled": "Etkinleştir",
-        "open_knowledgebase": "Bilgilendirme Sayfasını Aç",
         "reminder": {
           "message": "Tüm değişikliklerin gerçekleşmesi için sayfanın yenilenmesi gerekir.",
           "title": "BİLDİRİM"
         },
         "sections": {
-          "about": {
-            "contact_us": "Bize Ulaşın",
-            "contributors": "Katkıda Bulunanlar",
-            "curators": "Eklenti Oluşturucular",
-            "form_button": "Form",
-            "no_supporters": "Şu anda Mue destekçisi yok",
-            "photographers": "Fotoğrafçılar",
-            "resources_used": {
-              "bg_images": "Çevrimdışı Arka Plan Resim İçerikleri",
-              "title": "Kullanılan Kaynaklar"
-            },
-            "support_donate": "Bağış Yap",
-            "support_mue": "Mue Destek",
-            "support_subtitle": "Mue tamamen ücretsiz olduğu için, sunucu faturalarını karşılamak ve geliştirme masraflarını finanse etmek için bağışları kullanıyoruz.",
-            "supporters": "Destekleyenler",
-            "title": "Hakkında",
-            "version": {
-              "checking_update": "Güncellemeleri Kontrol Et",
-              "error": {
-                "description": "Bir hata oluştu",
-                "title": "Güncelleme bilgisi alınamadı"
-              },
-              "no_update": "En Güncel Sürümdesiniz",
-              "offline_mode": "Çevrimdışı modda güncelleme kontrol edilemiyor",
-              "title": "Versiyon",
-              "update_available": "Güncelleme Mevcut"
-            }
-          },
           "advanced": {
             "custom_css": "Özel CSS",
             "custom_css_subtitle": "Mue'nin stilini Cascading Style Sheets (CSS) ile özelleştirin.",
@@ -154,7 +125,6 @@
             "data": "Verileriniz",
             "data_description": "Mue ayarlarınızı bilgisayarınıza aktarmayı, mevcut bir ayar dosyasını içe aktarmayı veya ayarlarınızı varsayılan değerlerine sıfırlamayı seçin.",
             "data_subtitle": "Mue'daki verilerinizi yönetin.",
-            "experimental_warning": "Deneysel modunuz açıksa Mue ekibinin destek sağlayamadığını lütfen unutmayın. Lütfen önce devre dışı bırakın ve desteğe başvurmadan önce sorunun devam edip etmediğini görün.",
             "offline_mode": "Çevrimdışı Mod",
             "offline_subtitle": "Etkinleştirildiğinde, çevrimiçi hizmetlere yönelik tüm talepler devre dışı bırakılır.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Bu aracın gösterilip gösterilmeyeceğini seçin.",
             "more_info": "Daha fazla bilgi",
-            "report_issue": "Hata Bildir",
             "size": "Aracın büyüklüğünü kontrol etmek için kaydırın."
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Mue Tab'ı yüklediğiniz için teşekkür ederiz, umarız uzantımızla iyi vakit geçirirsiniz.",
-          "notices": {
-            "discord_description": "Mue topluluğu ve geliştiricileri ile konuşun.",
-            "discord_join": "Katıl",
-            "discord_title": "Discord Kanalımıza Katılın",
-            "github_description": "Hataları bildirin, özellikler ekleyin veya bağış yapın.",
-            "github_open": "Aç",
-            "github_title": "GitHub Üzerinden Katkıda Bulunun"
-          },
           "title": "Mue Tab'a Hoş Geldiniz"
         },
         "language": {
-          "description": "Mue, aşağıda listelenen dillerde görüntülenebilir. Ayrıca sayfamıza yeni çeviriler de ekleyebilirsiniz.",
           "title": "Dilinizi Seçin"
         },
         "privacy": {
           "description": "Mue ile gizliliğinizi daha da korumak için ayarları etkinleştirin.",
           "links": {
             "privacy_policy": "Gizlilik Politikası",
-            "source_code": "Kaynak Kodu",
             "title": "Bağlantılar"
           },
           "offline_mode_description": "Çevrimdışı modu etkinleştirmek, herhangi bir hizmete yönelik tüm istekleri devre dışı bırakır. Bu durum çevrimiçi arka planlar, çevrimiçi alıntılar, market, hava durumu, hızlı bağlantılar, değişiklik günlüğü ve bazı sekme bilgilerinin devre dışı bırakılmasıyla sonuçlanacaktır.",

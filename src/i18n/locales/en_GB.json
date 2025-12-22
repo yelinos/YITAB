@@ -93,7 +93,6 @@
       },
       "settings": {
         "enabled": "Enabled",
-        "open_knowledgebase": "Open Knowledgebase",
         "additional_settings": "Additional Settings",
         "reminder": {
           "title": "NOTICE",
@@ -102,7 +101,6 @@
         "sections": {
           "header": {
             "more_info": "More info",
-            "report_issue": "Report Issue",
             "enabled": "Choose whether or not to show this widget",
             "size": "Slider to control how large the widget is"
           },
@@ -442,7 +440,6 @@
               "subtitle": "Choose a timezone from the list instead of the automatic default from your computer",
               "automatic": "Automatic"
             },
-            "experimental_warning": "Please note that the Mue team cannot provide support if you have experimental mode on. Please disable it first and see if the issue continues to occur before contacting support.",
             "preview_data_disabled": {
               "title": "Data Settings Disabled",
               "description": "Data settings are disabled in preview mode. Please exit preview mode to use this feature."
@@ -481,34 +478,6 @@
           "changelog": {
             "title": "Change Log",
             "by": "By {author}"
-          },
-          "about": {
-            "title": "About",
-            "version": {
-              "title": "Version",
-              "checking_update": "Checking for update",
-              "update_available": "Update available",
-              "no_update": "No update available",
-              "offline_mode": "Cannot check for update in offline mode",
-              "error": {
-                "title": "Failed to get update information",
-                "description": "An error occured"
-              }
-            },
-            "contact_us": "Contact Us",
-            "support_mue": "Support Mue",
-            "support_subtitle": "As Mue is entirely free, we rely on donations to cover the server bills and fund development",
-            "support_donate": "Donate",
-            "form_button": "Form",
-            "resources_used": {
-              "title": "Resources used",
-              "bg_images": "Offline background images"
-            },
-            "contributors": "Contributors",
-            "supporters": "Supporters",
-            "no_supporters": "There are currently no Mue supporters",
-            "photographers": "Photographers",
-            "curators": "Add-on creators"
           }
         },
         "buttons": {
@@ -623,19 +592,10 @@
       "sections": {
         "intro": {
           "title": "Welcome to Mue Tab",
-          "description": "Thank you for installing Mue, we hope you enjoy your time with our extension.",
-          "notices": {
-            "discord_title": "Join our Discord",
-            "discord_description": "Talk with the Mue community and developers",
-            "discord_join": "Join",
-            "github_title": "Contribute on GitHub",
-            "github_description": "Report bugs, add features or donate",
-            "github_open": "Open"
-          }
+          "description": "Thank you for installing Mue, we hope you enjoy your time with our extension."
         },
         "language": {
-          "title": "Choose your language",
-          "description": "Mue can be displayed the languages listed below. You can also add new translations on our"
+          "title": "Choose your language"
         },
         "theme": {
           "title": "Select a theme",
@@ -659,8 +619,7 @@
           "offline_mode_description": "Enabling offline mode will disable all requests to any service. This will result in online backgrounds, online quotes, marketplace, weather, quick links, change log and some about tab information to be disabled.",
           "links": {
             "title": "Links",
-            "privacy_policy": "Privacy Policy",
-            "source_code": "Source Code"
+            "privacy_policy": "Privacy Policy"
           }
         },
         "final": {

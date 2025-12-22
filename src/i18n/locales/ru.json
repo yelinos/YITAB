@@ -112,40 +112,11 @@
           "reset": "Сбросить"
         },
         "enabled": "Включено",
-        "open_knowledgebase": "Открытая база знаний",
         "reminder": {
           "message": "Для того чтобы все изменения произошли, необходимо обновить страницу.",
           "title": "NOTICE"
         },
         "sections": {
-          "about": {
-            "contact_us": "Contact Us",
-            "contributors": "Участники",
-            "curators": "Add-on creators",
-            "form_button": "Форма",
-            "no_supporters": "В настоящее время нет поддержки Mue",
-            "photographers": "Фотографы",
-            "resources_used": {
-              "bg_images": "Фоновые изображения в оффлайне",
-              "title": "Используемые ресурсы"
-            },
-            "support_donate": "Пожертвовать",
-            "support_mue": "Support Mue",
-            "support_subtitle": "Поскольку Mue полностью бесплатен, мы полагаемся на пожертвования для покрытия счетов за сервер и финансирования развития",
-            "supporters": "Поддержка",
-            "title": "О программе",
-            "version": {
-              "checking_update": "Проверяю обновления",
-              "error": {
-                "description": "Обнаружена ошибка",
-                "title": "Не удалось получить информацию об обновлении"
-              },
-              "no_update": "Нет доступных обновлений",
-              "offline_mode": "Невозможно проверить наличие обновления в автономном режиме",
-              "title": "Version",
-              "update_available": "Обновление доступно"
-            }
-          },
           "advanced": {
             "custom_css": "Пользовательский CSS",
             "custom_css_subtitle": "Настройте стиль Mue под себя с помощью каскадных таблиц стилей (CSS).",
@@ -154,7 +125,6 @@
             "data": "Data",
             "data_description": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
             "data_subtitle": "Выберите, следует ли экспортировать настройки Mue на компьютер, импортировать существующий файл настроек или сбросить настройки до значений по умолчанию",
-            "experimental_warning": "Обратите внимание, что команда Mue не может оказать поддержку, если у вас включен экспериментальный режим. Пожалуйста, сначала отключите его и посмотрите, сохранится ли проблема, прежде чем обращаться в службу поддержки.",
             "offline_mode": "Офлайн режим",
             "offline_subtitle": "При включении все запросы к онлайн-сервисам будут отключены.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Выберите, показывать ли этот виджет",
             "more_info": "Больше информации",
-            "report_issue": "Сообщить о проблеме",
             "size": "Ползунок для управления размером виджета"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Спасибо за установку Mue, мы надеемся, что вам понравится ваше время с нашим расширением.",
-          "notices": {
-            "discord_description": "Поговорите с сообществом Mue и разработчиками",
-            "discord_join": "Присоединиться",
-            "discord_title": "Присоединяйтесь к нашему дискорду",
-            "github_description": "Сообщайте об ошибках, добавляйте функции или пожертвуйте",
-            "github_open": "Открыть",
-            "github_title": "Внесите свой вклад в GitHub"
-          },
           "title": "Добро пожаловать в Mue Tab"
         },
         "language": {
-          "description": "Mue может отображаться на языках, перечисленных ниже. Вы также можете добавить новые переводы на свой",
           "title": "Выберите свой язык"
         },
         "privacy": {
           "description": "Enable settings to further protect your privacy with Mue.",
           "links": {
             "privacy_policy": "Privacy Policy",
-            "source_code": "Source Code",
             "title": "Links"
           },
           "offline_mode_description": "Enabling offline mode will disable all requests to any service. This will result in online backgrounds, online quotes, marketplace, weather, quick links, change log and some about tab information to be disabled.",

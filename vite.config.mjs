@@ -2,8 +2,6 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import fs from 'fs';
-import ADMZip from 'adm-zip';
-import * as pkg from './package.json';
 import progress from 'vite-plugin-progress';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -69,15 +67,6 @@ const prepareBuilds = () => ({
         path.resolve(__dirname, './build/firefox/src/assets'),
         { recursive: true },
       );
-
-      // create zip
-      const zip = new ADMZip();
-      zip.addLocalFolder(path.resolve(__dirname, './build/chrome'));
-      zip.writeZip(path.resolve(__dirname, `./build/chrome-${pkg.version}.zip`));
-
-      const zip2 = new ADMZip();
-      zip2.addLocalFolder(path.resolve(__dirname, './build/firefox'));
-      zip2.writeZip(path.resolve(__dirname, `./build/firefox-${pkg.version}.zip`));
 
       //todo: fix this
       // temp copy src for /dist too

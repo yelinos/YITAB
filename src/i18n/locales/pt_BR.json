@@ -112,40 +112,11 @@
           "reset": "Redefinir"
         },
         "enabled": "Habilitado",
-        "open_knowledgebase": "Abrir base de conhecimento",
         "reminder": {
           "message": "Para que todas as alterações ocorram, a página deve ser atualizada.",
           "title": "AVISO"
         },
         "sections": {
-          "about": {
-            "contact_us": "Contate-nos",
-            "contributors": "Contribuintes",
-            "curators": "Criadores de complemento",
-            "form_button": "Formulário",
-            "no_supporters": "Atualmente não há apoiadores do Mue",
-            "photographers": "Fotógrafos",
-            "resources_used": {
-              "bg_images": "Imagens de plano de fundo offline",
-              "title": "Recursos usados"
-            },
-            "support_donate": "Doar",
-            "support_mue": "Apoie Mue",
-            "support_subtitle": "Como o Mue é totalmente gratuito, contamos com doações para cobrir as contas do servidor e financiar o desenvolvimento",
-            "supporters": "Apoiadores",
-            "title": "Sobre",
-            "version": {
-              "checking_update": "Verificando atualização",
-              "error": {
-                "description": "Ocorreu um erro",
-                "title": "Falha ao obter informações de atualização"
-              },
-              "no_update": "Nenhuma atualização disponível",
-              "offline_mode": "Não é possível verificar por atualizações no modo offline",
-              "title": "Versão",
-              "update_available": "Atualização disponível"
-            }
-          },
           "advanced": {
             "custom_css": "CSS customizado",
             "custom_css_subtitle": "Faça o estilo de Mue personalizado para você com Cascading Style Sheets (CSS).",
@@ -154,7 +125,6 @@
             "data": "Dados",
             "data_description": "Escolha se deseja exportar suas configurações do Mue para o computador, importar um arquivo de configurações existente ou redefinir suas configurações para os valores padrão",
             "data_subtitle": "Gerencie seus dados no Mue.",
-            "experimental_warning": "Observe que a equipe Mue não pode fornecer suporte se você tiver o modo experimental ativado. Desative-o primeiro e veja se o problema continua antes de entrar em contato com o suporte.",
             "offline_mode": "Modo offline",
             "offline_subtitle": "Quando ativado, todos os pedidos de serviços online serão desativados.",
             "preview_data_disabled": {
@@ -370,7 +340,6 @@
           "header": {
             "enabled": "Escolha se deseja ou não mostrar este widget",
             "more_info": "Mais informações",
-            "report_issue": "Relatório De Problema",
             "size": "Controle deslizante para controlar o tamanho do widget"
           },
           "language": {
@@ -568,25 +537,15 @@
         },
         "intro": {
           "description": "Obrigado por instalar o Mue, esperamos que você aproveite seu tempo com nossa extensão.",
-          "notices": {
-            "discord_description": "Fale com a comunidade Mue e desenvolvedores",
-            "discord_join": "Participar",
-            "discord_title": "Junte-se ao nosso Discord",
-            "github_description": "Relatar bugs, adicionar recursos ou doar",
-            "github_open": "Abrir",
-            "github_title": "Contribua no GitHub"
-          },
           "title": "Bem-vindo ao Mue Tab"
         },
         "language": {
-          "description": "Mue pode ser exibido nos idiomas listados abaixo. Você também pode adicionar novas traduções em nosso",
           "title": "Escolha seu idioma"
         },
         "privacy": {
           "description": "Ative as configurações para proteger ainda mais sua privacidade com o Mue.",
           "links": {
             "privacy_policy": "Política de Privacidade",
-            "source_code": "Código fonte",
             "title": "Links"
           },
           "offline_mode_description": "A ativação do modo offline desativará todas as solicitações para qualquer serviço. Isso resultará na desativação de planos de fundo online, citações online, marketplace, previsão do tempo, links rápidos, log de alterações e algumas informações sobre as guias.",
