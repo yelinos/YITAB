@@ -1,0 +1,50 @@
+[
+  {
+    "id": "default",
+    "name": "浏览器默认",
+    "template": "",
+    "imageTemplate": "https://www.google.com/search?tbm=isch&q={query}"
+  },
+  {
+    "id": "google",
+    "name": "谷歌",
+    "template": "https://www.google.com/search?q={query}",
+    "imageTemplate": "https://www.google.com/search?tbm=isch&q={query}"
+  },
+  {
+    "id": "duckduckgo",
+    "name": "DuckDuckGo",
+    "template": "https://duckduckgo.com/?q={query}",
+    "imageTemplate": "https://duckduckgo.com/?q={query}&iax=images&ia=images"
+  },
+  {
+    "id": "bing",
+    "name": "必应",
+    "template": "https://bing.com/search?q={query}",
+    "imageTemplate": "https://www.bing.com/images/search?q={query}"
+  },
+  {
+    "id": "yahoo",
+    "name": "雅虎",
+    "template": "https://search.yahoo.com/search?p={query}",
+    "imageTemplate": "https://images.search.yahoo.com/search/images?p={query}"
+  },
+  {
+    "id": "yahoo_jp",
+    "name": "雅虎日本",
+    "template": "https://search.yahoo.co.jp/search?p={query}",
+    "imageTemplate": "https://search.yahoo.co.jp/image/search?p={query}"
+  },
+  {
+    "id": "yandex",
+    "name": "Yandex",
+    "template": "https://yandex.ru/search/?text={query}",
+    "imageTemplate": "https://yandex.ru/images/search?text={query}"
+  },
+  {
+    "id": "baidu",
+    "name": "百度",
+    "template": "https://www.baidu.com/s?wd={query}",
+    "imageTemplate": "https://image.baidu.com/search/index?tn=baiduimage&word={query}"
+  }
+]

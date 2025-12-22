@@ -1,0 +1,328 @@
+@use 'scss/variables' as *;
+
+.searchBar {
+  display: flex;
+  border-radius: 12px;
+  justify-content: flex-start;
+  flex-direction: row;
+  width: clamp(320px, 40vw, 560px);
+
+  input[type='text'] {
+    @extend %basic;
+
+    outline: none;
+    border: none;
+    font-size: 1.2rem;
+    padding: 12px 36px 12px 20px;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+
+    &::placeholder {
+      @include themed {
+        color: t($color);
+      }
+    }
+  }
+}
+
+.searchInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.searchClear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  @include themed {
+    color: t($sub-color);
+  }
+
+  &:hover,
+  &:focus {
+    @include themed {
+      background: t($btn-background-hover);
+      color: t($color);
+    }
+  }
+
+  svg {
+    font-size: 1rem;
+  }
+}
+
+.searchIcons {
+  display: flex;
+  gap: 10px;
+  margin-top: 1px;
+  margin-right: 10px;
+
+  .tooltip {
+    max-height: 44px;
+  }
+}
+
+.searchComponents {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: flex;
+  flex-flow: column;
+
+  .searchIcons .navbarButton {
+    @include basic-icon-button(12px, 1.2rem, ui);
+  }
+}
+
+.searchComponentsCenter {
+  top: clamp(6rem, 30vh, 34vh);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.searchIcons .navbarButton.searchEngineButton {
+  @include themed {
+    color: var(--engine-accent, #{t($color)});
+  }
+
+  border: 1px solid var(--engine-accent, transparent);
+}
+
+.searchIcons .navbarButton.searchEngineButton:hover,
+.searchIcons .navbarButton.searchEngineButton:focus,
+.searchIcons .navbarButton.searchEngineButton:active {
+  @include themed {
+    box-shadow: 0 0 0 1px var(--engine-accent, #{t($color)});
+  }
+}
+
+.searchEngineSelector {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchDropdown {
+  @extend %basic;
+
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  margin-top: 8px;
+  display: flex;
+  align-content: flex-start;
+  transition: 0.5s;
+  transform-origin: top left;
+  animation: search-dropdown-in 0.16s ease-out;
+
+  button {
+    background: #fff;
+    border: 1px solid rgb(0 0 0 / 6%);
+    color: #222;
+    font: inherit;
+    padding: 0.5rem;
+    cursor: pointer;
+    border-radius: 12px;
+    display: flex;
+    gap: 8px;
+
+    &:hover,
+    &:focus {
+      background: #f3f3f3;
+    }
+  }
+}
+
+.searchDropdownVertical {
+  flex-flow: column;
+  text-align: left;
+  font-size: 0.58em;
+  width: 200px;
+  max-height: 220px;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+
+  button {
+    padding: 0.45rem;
+    width: 100%;
+    align-items: center;
+    text-align: left;
+  }
+}
+
+.searchDropdownHorizontal {
+  flex-flow: row;
+  text-align: center;
+  font-size: 0.78rem;
+  width: clamp(280px, 34vw, 480px);
+  max-width: min(88vw, 480px);
+  padding: 4px;
+  gap: 4px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+
+  button {
+    min-width: 86px;
+    padding: 0.6rem 0.4rem;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .searchDropdownLabel {
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.searchDropdownVertical,
+.searchDropdownHorizontal {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 35%) rgb(0 0 0 / 10%);
+}
+
+.searchDropdownVertical::-webkit-scrollbar,
+.searchDropdownHorizontal::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.searchDropdownVertical::-webkit-scrollbar-thumb,
+.searchDropdownHorizontal::-webkit-scrollbar-thumb {
+  background-color: rgb(0 0 0 / 35%);
+  border-radius: 999px;
+}
+
+.searchDropdownVertical::-webkit-scrollbar-track,
+.searchDropdownHorizontal::-webkit-scrollbar-track {
+  background-color: rgb(0 0 0 / 10%);
+  border-radius: 999px;
+}
+
+.searchDropdownListActive {
+  background: #e6e6e6;
+  color: #1f1f1f;
+}
+
+.searchDropdownListActive:hover,
+.searchDropdownListActive:focus {
+  background: #dedede;
+}
+
+.searchDropdownIcon {
+  font-size: 1rem;
+}
+
+.searchDropdownLabel {
+  flex: 1;
+}
+
+.searchDropdownHorizontal .searchDropdownIcon {
+  font-size: 1.2rem;
+}
+
+.searchMain {
+  display: flex;
+  flex-flow: column;
+  animation: fade-in 2s;
+  transform: scale(var(--search-scale, 1));
+  transform-origin: top left;
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+}
+
+.searchRow {
+  display: flex;
+  flex-flow: row;
+  align-items: flex-end;
+}
+
+.searchStack {
+  display: flex;
+  flex-flow: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.searchTypeToggle {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-left: 54px;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.searchTypeOption {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+
+.searchTypeOption:hover,
+.searchTypeOption:focus {
+  opacity: 0.55;
+}
+
+.searchTypeActive {
+  opacity: 0.7;
+}
+
+.searchComponentsCenter .searchMain {
+  transform-origin: top center;
+}
+
+@keyframes search-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchDropdown {
+    animation: none;
+  }
+}
