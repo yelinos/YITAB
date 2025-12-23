@@ -1,5 +1,5 @@
 import variables from 'config/variables';
-import { memo, useRef, useState, useEffect, useCallback } from 'react';
+import { memo, useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'react-toastify';
 import {
   MdCancel,
@@ -11,6 +11,7 @@ import {
 } from 'react-icons/md';
 import { compressAccurately, filetoDataURL } from 'image-conversion';
 import videoCheck from '../api/videoCheck';
+import { getOfflineImageIds, getHiddenOfflineImageIds, OFFLINE_IMAGE_HIDDEN_KEY } from '../api/offlineImage';
 
 import { Checkbox, FileUpload } from 'components/Form/Settings';
 import { Tooltip, Button } from 'components/Elements';
@@ -19,22 +20,60 @@ import { showReminder } from 'utils/reminder';
 
 import CustomURLModal from './CustomURLModal';
 
-const getCustom = () => {
-  let data;
-  try {
-    data = JSON.parse(localStorage.getItem('customBackground'));
-  } catch {
-    data = [localStorage.getItem('customBackground')];
+const normalizeStoredList = (value) => {
+  if (Array.isArray(value)) {
+    return value;
   }
-  return data;
+  if (!value) {
+    return [];
+  }
+  return [value];
+};
+
+const getCustom = () => {
+  const stored = localStorage.getItem('customBackground');
+  if (!stored) {
+    return [];
+  }
+  try {
+    return normalizeStoredList(JSON.parse(stored));
+  } catch {
+    return normalizeStoredList(stored);
+  }
 };
 
 const CustomSettings = memo(() => {
   const [customBackground, setCustomBackground] = useState(getCustom());
+  const [hiddenOffline, setHiddenOffline] = useState(getHiddenOfflineImageIds);
   const [customURLModal, setCustomURLModal] = useState(false);
   const [urlError, setUrlError] = useState('');
   const [currentBackgroundIndex, setCurrentBackgroundIndex] = useState(0);
   const customDnd = useRef(null);
+  const offlineImageIds = useMemo(() => getOfflineImageIds(), []);
+
+  const offlineBackgrounds = useMemo(() => {
+    const hiddenSet = new Set(hiddenOffline);
+    return offlineImageIds
+      .filter((id) => !hiddenSet.has(id))
+      .map((id) => ({
+        kind: 'offline',
+        id,
+        url: `src/assets/offline-images/${id}.png`,
+      }));
+  }, [hiddenOffline, offlineImageIds]);
+
+  const backgroundItems = useMemo(
+    () => [
+      ...offlineBackgrounds,
+      ...customBackground.map((url, index) => ({
+        kind: 'custom',
+        id: `custom-${index}`,
+        index,
+        url,
+      })),
+    ],
+    [customBackground, offlineBackgrounds],
+  );
 
   const handleCustomBackground = useCallback((e, index) => {
     const result = e.target.result;
@@ -57,6 +96,18 @@ const CustomSettings = memo(() => {
         updated.splice(index, 1);
       }
       localStorage.setItem('customBackground', JSON.stringify(updated));
+      showReminder();
+      return updated;
+    });
+  }, []);
+
+  const hideOfflineBackground = useCallback((id) => {
+    setHiddenOffline((prev) => {
+      if (prev.includes(id)) {
+        return prev;
+      }
+      const updated = [...prev, id];
+      localStorage.setItem(OFFLINE_IMAGE_HIDDEN_KEY, JSON.stringify(updated));
       showReminder();
       return updated;
     });
@@ -188,19 +239,20 @@ const CustomSettings = memo(() => {
           </div>
         </div>
         <div className="dropzone-content">
-          {customBackground.length > 0 ? (
+          {backgroundItems.length > 0 ? (
             <div className="images-row">
-              {customBackground.map((url, index) => (
-                <div key={index} className="customPreview">
-                  <img
-                    alt={'Custom background ' + (index || 0)}
-                    src={`${!videoCheck(url) ? customBackground[index] : ''}`}
-                    className="customPreviewImage"
-                    width="84"
-                    height="84"
-                  />
-                  {videoCheck(url) && <MdPersonalVideo className="customvideoicon" />}
-                  {customBackground.length > 0 && (
+              {backgroundItems.map((item) => {
+                const isVideo = item.kind === 'custom' && videoCheck(item.url);
+                return (
+                  <div key={item.id} className="customPreview">
+                    <img
+                      alt={variables.getMessage('modals.main.settings.sections.background.title')}
+                      src={isVideo ? '' : item.url}
+                      className="customPreviewImage"
+                      width="84"
+                      height="84"
+                    />
+                    {isVideo && <MdPersonalVideo className="customvideoicon" />}
                     <div className="customPreviewAction">
                       <Tooltip
                         title={variables.getMessage(
@@ -209,14 +261,18 @@ const CustomSettings = memo(() => {
                       >
                         <Button
                           type="settings"
-                          onClick={() => modifyCustomBackground('remove', index)}
+                          onClick={() =>
+                            item.kind === 'custom'
+                              ? modifyCustomBackground('remove', item.index)
+                              : hideOfflineBackground(item.id)
+                          }
                           icon={<MdCancel />}
                         />
                       </Tooltip>
                     </div>
-                  )}
-                </div>
-              ))}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="photosEmpty">

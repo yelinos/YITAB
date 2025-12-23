@@ -1,9 +1,7 @@
 @use 'sass:map';
 @use 'scss/variables' as *;
 @use 'modules/topBar' as *;
-@use 'modules/sidebar' as *;
 @use 'modules/modalTabContent' as *;
-@use 'modules/links' as *;
 @use 'modules/scrollbars' as *;
 @use 'settings/main' as *;
 
@@ -134,8 +132,7 @@
 
 /* fixes for font size on extension */
 label,
-p,
-span.modalLink {
+p {
   font-size: 1rem;
 }
 
@@ -171,12 +168,6 @@ h5 {
   }
 
   animation: spin 1s ease-in-out infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 @keyframes spin {
@@ -335,88 +326,6 @@ h5 {
   }
 }
 
-.reminder-info {
-  display: flex;
-  flex-flow: column;
-  position: absolute;
-  bottom: 0;
-  padding: 15px;
-  gap: 15px;
-
-  @include themed {
-    background-color: t($modal-secondary-colour);
-    border-radius: t($border-radius);
-    border: 1px solid t($modal-sidebar-active);
-  }
-
-  button {
-    @include basic-icon-button(5px, 5px, modal);
-
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-
-    svg {
-      margin: 0 !important;
-    }
-  }
-
-  svg {
-    margin: 0 !important;
-  }
-
-  @extend %tab-text;
-}
-
-.quoteSkeleton {
-  margin-top: 5px;
-  display: flex;
-  flex-flow: column;
-  gap: 5px;
-  align-items: center;
-
-  div {
-    display: flex;
-    flex-flow: row;
-  }
-
-  .text {
-    display: flex;
-    flex-flow: column;
-    padding: 5px;
-  }
-
-  .skeletonAuthor {
-    font-size: smaller;
-    display: flex;
-    flex-flow: row;
-    align-items: center;
-    gap: 25px;
-    padding: 0 20px 0 5px;
-
-    svg {
-      @include themed {
-        background-color: t($modal-sidebar);
-        padding: 10px;
-        border-radius: t($border-radius);
-        place-items: center;
-      }
-    }
-
-    @include themed {
-      background-color: t($modal-sidebar-active);
-      border-radius: t($border-radius);
-    }
-
-    .title {
-      font-size: medium !important;
-    }
-
-    .subtitle {
-      font-size: smaller !important;
-    }
-  }
-}
 
 .quickLinksSkeleton {
   .circles {

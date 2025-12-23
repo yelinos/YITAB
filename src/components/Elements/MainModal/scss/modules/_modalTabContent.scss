@@ -28,7 +28,7 @@
     .settingsRow {
       display: flex;
       align-items: flex-start;
-      gap: 1.5rem;
+      gap: 1rem;
       justify-content: space-between;
       transition: 0.3s ease-in-out;
 
@@ -44,8 +44,8 @@
       .content {
         display: flex;
         flex-flow: column;
-        max-width: 55%;
-        min-width: 0;
+        max-width: 35%;
+        min-width: 80px;
         gap: 0;
 
         .title {
@@ -59,7 +59,7 @@
         display: flex;
         flex-flow: column;
         align-items: flex-end;
-        width: min(48%, 360px);
+        flex: 1;
         min-width: 200px;
         gap: 12px;
 
@@ -75,6 +75,12 @@
           align-items: center;
         }
       }
+    }
+
+    .modalHeader + .settingsRow,
+    .modalHeader + .preferences .settingsRow:first-child,
+    .modalHeader + .preferencesInactive .settingsRow:first-child {
+      padding-top: 0.5rem;
     }
   }
 }

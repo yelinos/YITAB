@@ -1,4 +1,3 @@
-import variables from 'config/variables';
 import { memo, useState, useCallback } from 'react';
 import {
   Radio as RadioUI,
@@ -9,7 +8,6 @@ import {
 } from '@mui/material';
 
 import EventBus from 'utils/eventbus';
-import { translations } from 'lib/translations';
 import { showReminderIfMissing } from 'utils/reminder';
 
 const Radio = memo((props) => {
@@ -21,13 +19,6 @@ const Radio = memo((props) => {
 
     if (newValue === 'loading') {
       return;
-    }
-
-    if (name === 'language') {
-      // old tab name
-      if (localStorage.getItem('tabName') === variables.getMessage('tabname')) {
-        localStorage.setItem('tabName', translations[newValue.replace('-', '_')].tabname);
-      }
     }
 
     localStorage.setItem(name, newValue);

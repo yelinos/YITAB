@@ -10,7 +10,7 @@ import {
 
 import { exportSettings, importSettings } from 'utils/settings';
 
-import { FileUpload, Radio, Text } from 'components/Form/Settings';
+import { FileUpload, Radio } from 'components/Form/Settings';
 import { ResetModal, Button } from 'components/Elements';
 
 import { Header, Row, Content, Action } from 'components/Layout/Settings';
@@ -76,17 +76,6 @@ function AdvancedOptions({ onOpenStylePresets = () => {} }) {
   return (
     <>
       <Header title={variables.getMessage(`${ADVANCED_SECTION}.title`)} report={false} />
-      <Row>
-        <Content
-          title={variables.getMessage('modals.main.settings.sections.advanced.tab_name')}
-          subtitle={variables.getMessage(
-            'modals.main.settings.sections.advanced.tab_name_subtitle',
-          )}
-        />
-        <Action>
-          <Text name="tabName" default={variables.getMessage('tabname')} category="other" />
-        </Action>
-      </Row>
       <Row>
         <Content title={variables.getMessage('modals.main.settings.sections.language.title')} />
         <Action>

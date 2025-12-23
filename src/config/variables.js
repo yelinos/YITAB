@@ -1,4 +1,3 @@
-import * as constants from 'config/constants';
 import { getSupportedLanguageCode, initTranslations } from 'lib/translations';
 
 const DEFAULT_LANGUAGE = 'en_GB';
@@ -22,7 +21,6 @@ const language = initTranslations(languagecode);
 const variables = {
   language,
   languagecode,
-  constants,
 };
 
 variables.getMessage = (text, optional) =>

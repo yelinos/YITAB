@@ -28,6 +28,16 @@
       "confirm": "Confirm"
     },
     "search": "Search",
+    "search_type": {
+      "label": "Search type",
+      "web": "Web",
+      "images": "Images",
+      "clear": "Clear search"
+    },
+    "search_position": {
+      "hint": "Drag to move · Scroll to resize",
+      "done": "Done"
+    },
     "quicklinks": {
       "new": "New Link",
       "edit": "Edit Link",
@@ -101,7 +111,9 @@
           "header": {
             "more_info": "More info",
             "enabled": "Choose whether or not to show this widget",
-            "size": "Slider to control how large the widget is"
+            "size": "Slider to control how large the widget is",
+            "hide": "Hide",
+            "show": "Show"
           },
           "time": {
             "title": "Time",
@@ -286,11 +298,21 @@
             "title": "Search",
             "search_engine": "Search Engine",
             "search_engine_subtitle": "Choose search engine to use in the search bar",
+            "search_engine_layout": "Search engine list layout",
+            "search_engine_layout_subtitle": "Choose a horizontal or vertical layout for the search engine list",
+            "search_engine_layout_vertical": "Vertical",
+            "search_engine_layout_horizontal": "Horizontal",
             "custom": "Custom Search URL",
             "autocomplete": "Autocomplete",
             "autocomplete_provider": "Autocomplete Provider",
             "autocomplete_provider_subtitle": "Search engine to use for autocomplete dropdown results",
             "dropdown": "Search Dropdown",
+            "position": "Search position",
+            "position_subtitle": "Click to set, then drag the search bar on the main page",
+            "position_action": "Set position",
+            "position_reset": "Reset",
+            "size": "Search size",
+            "size_subtitle": "Adjust the size of the search bar",
             "chrome_policy_warning": "In version 7.2, the ability to choose your search engine within YITAB was removed to comply with new Chrome Web Store guidelines. YITAB now uses your browser's default search engine. You can change this in Chrome Settings."
           },
           "weather": {
@@ -445,8 +467,6 @@
             "custom_css": "Custom CSS",
             "custom_css_subtitle": "Make YITAB's styling customised to you with Cascading Style Sheets (CSS).",
             "custom_js": "Custom JS",
-            "tab_name": "Tab name",
-            "tab_name_subtitle": "Change the name of the tab that appears in your browser",
             "style_presets": "Style presets",
             "style_presets_action": "Open",
             "timezone": {

@@ -247,33 +247,14 @@ h4 {
   animation-delay: calc(var(--card-index, 0) * 60ms);
 }
 
-.settingsCard--reminder {
-  padding: 0;
-
-  .reminder-info {
-    position: static;
-    width: 100%;
-    border: none;
-    box-shadow: none;
-
-    .title {
-      font-size: 1rem;
-    }
-
-    .subtitle {
-      font-size: 0.85rem;
-    }
-  }
-}
-
 .settingsCard {
   .modalHeader {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 0.85rem;
-    padding-bottom: 0.85rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--settings-card-divider, #e5e5e5);
 
     .mainTitle {

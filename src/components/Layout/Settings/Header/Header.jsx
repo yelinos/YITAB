@@ -7,6 +7,7 @@ import {
 import EventBus from 'utils/eventbus';
 import { Button } from 'components/Elements';
 import { showReminderIfMissing } from 'utils/reminder';
+import variables from 'config/variables';
 
 export const CustomActions = ({ children }) => {
   return children;
@@ -17,7 +18,11 @@ const VisibilityToggle = ({ isVisible, onToggle }) => (
     type="settings"
     onClick={onToggle}
     icon={isVisible ? <MdOutlineVisibilityOff /> : <MdOutlineVisibility />}
-    label={isVisible ? 'Hide' : 'Show'}
+    label={
+      isVisible
+        ? variables.getMessage('modals.main.settings.sections.header.hide') || 'Hide'
+        : variables.getMessage('modals.main.settings.sections.header.show') || 'Show'
+    }
   />
 );
 

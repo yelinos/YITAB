@@ -136,8 +136,6 @@
               "question": "您想要重置依依标签页的所有设置吗？",
               "title": "警告"
             },
-            "tab_name": "新标签页名称",
-            "tab_name_subtitle": "Change the name of the tab that appears in your browser",
             "style_presets": "样式预设",
             "style_presets_action": "打开",
             "timezone": {
@@ -410,7 +408,9 @@
           "header": {
             "enabled": "选择是否显示此小部件",
             "more_info": "更多信息",
-            "size": "滑动以控制该小部件的大小"
+            "size": "滑动以控制该小部件的大小",
+            "hide": "隐藏",
+            "show": "显示"
           },
           "language": {
             "quote": "名言语言",
@@ -481,9 +481,9 @@
             "search_engine_layout_vertical": "竖排",
             "search_engine_layout_horizontal": "横排",
             "position": "搜索栏位置",
-            "position_subtitle": "将搜索栏移动到屏幕上方居中",
-            "position_left": "左上",
-            "position_top_center": "顶部居中",
+            "position_subtitle": "点击设置后在主页面拖动搜索栏来调整位置",
+            "position_action": "设置位置",
+            "position_reset": "重置",
             "size": "搜索栏大小",
             "size_subtitle": "调整搜索栏的大小",
             "title": "搜索栏"
@@ -729,6 +729,16 @@
       "unfavourite": "不感兴趣"
     },
     "search": "搜索",
+    "search_type": {
+      "label": "搜索类型",
+      "web": "网页",
+      "images": "图片",
+      "clear": "清空搜索"
+    },
+    "search_position": {
+      "hint": "拖动移动 · 滚轮缩放",
+      "done": "完成"
+    },
     "weather": {
       "extra_information": "更多信息",
       "feels_like": "体感温度 {amount}",

@@ -23,7 +23,10 @@ export function loadSettings(hotreload) {
       document.body.classList.remove('dark');
   }
 
-  document.title = localStorage.getItem('tabName') || variables.getMessage('tabname');
+  document.title = variables.getMessage('tabname');
+  if (localStorage.getItem('tabName')) {
+    localStorage.removeItem('tabName');
+  }
 
   if (hotreload === true) {
     // remove old custom stuff and add new

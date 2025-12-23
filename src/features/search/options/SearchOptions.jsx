@@ -2,6 +2,8 @@ import variables from 'config/variables';
 
 import { Header, Row, Content, Action, PreferencesWrapper } from 'components/Layout/Settings';
 import { Dropdown, Slider } from 'components/Form/Settings';
+import { Button } from 'components/Elements';
+import EventBus from 'utils/eventbus';
 
 import searchEngines from '../search_engines.json';
 
@@ -61,7 +63,19 @@ const SearchEngineLayoutOptions = () => (
   </Row>
 );
 
-const SearchLayoutOptions = () => (
+const startPositionEdit = () => {
+  localStorage.setItem('searchPositionEditing', 'true');
+  EventBus.emit('refresh', 'search');
+  EventBus.emit('search-position-edit');
+};
+
+const resetPositionToDefault = () => {
+  localStorage.removeItem('searchPositionCustom');
+  localStorage.setItem('searchSize', '100');
+  EventBus.emit('refresh', 'search');
+};
+
+const SearchPositionOptions = () => (
   <Row>
     <Content
       title={
@@ -70,27 +84,19 @@ const SearchLayoutOptions = () => (
       }
       subtitle={
         variables.getMessage(`${SEARCH_SECTION}.position_subtitle`) ||
-        'Move the search bar to the top center of the screen'
+        'Click to set, then drag the search bar on the main page'
       }
     />
     <Action>
-      <Dropdown
-        name="searchPosition"
-        category="search"
-        items={[
-          {
-            value: 'left',
-            text:
-              variables.getMessage(`${SEARCH_SECTION}.position_left`) ||
-              'Top left',
-          },
-          {
-            value: 'center',
-            text:
-              variables.getMessage(`${SEARCH_SECTION}.position_top_center`) ||
-              'Top center',
-          },
-        ]}
+      <Button
+        type="settings"
+        label={variables.getMessage(`${SEARCH_SECTION}.position_action`) || 'Set position'}
+        onClick={startPositionEdit}
+      />
+      <Button
+        type="secondary"
+        label={variables.getMessage(`${SEARCH_SECTION}.position_reset`) || 'Reset'}
+        onClick={resetPositionToDefault}
       />
     </Action>
   </Row>
@@ -109,7 +115,7 @@ const SearchSizeOptions = () => (
       <Slider
         name="searchSize"
         min="50"
-        max="220"
+        max="300"
         step="5"
         default="100"
         category="search"
@@ -131,7 +137,7 @@ const SearchOptions = () => {
       <PreferencesWrapper setting="searchBar" category="widgets" visibilityToggle={true}>
         <SearchEngineOptions />
         <SearchEngineLayoutOptions />
-        <SearchLayoutOptions />
+        <SearchPositionOptions />
         <SearchSizeOptions />
       </PreferencesWrapper>
     </>

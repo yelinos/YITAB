@@ -1,6 +1,5 @@
 import defaultSettings from 'utils/data/default_settings.json';
 import languages from 'i18n/languages.json';
-import variables from 'config/variables';
 
 /**
  * It sets the default settings for the extension
@@ -21,8 +20,6 @@ export function setDefaultSettings() {
   } else {
     localStorage.setItem('language', 'en_GB');
   }
-
-  localStorage.setItem('tabName', variables.getMessage('tabname'));
 
   // finally we set this to true so it doesn't run the function on every load
   localStorage.setItem('firstRun', true);

@@ -157,7 +157,7 @@ const ScaleOptions = ({ final = false }) => (
         min="50"
         max="200"
         step="5"
-        default="100"
+        default="120"
         marks={SCALE_MARKS}
         category="other"
       />

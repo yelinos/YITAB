@@ -79,20 +79,96 @@
 
 .searchComponents {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
   display: flex;
   flex-flow: column;
+  transform: scale(var(--search-scale, 1));
+  transform-origin: top left;
 
   .searchIcons .navbarButton {
     @include basic-icon-button(12px, 1.2rem, ui);
   }
 }
 
-.searchComponentsCenter {
-  top: clamp(6rem, 30vh, 34vh);
-  left: 50%;
-  transform: translateX(-50%);
+.searchComponentsInitializing {
+  visibility: hidden;
+}
+
+.searchComponentsEditable {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.searchComponentsDragging {
+  cursor: grabbing;
+}
+
+.searchComponentsEditable .searchMain {
+  pointer-events: none;
+  outline: 1px dashed rgb(255 255 255 / 45%);
+  outline-offset: 6px;
+}
+
+.searchPositionToolbar {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  font-size: 1rem;
+  white-space: nowrap;
+  z-index: 9999;
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+  animation: toolbar-fade-in 0.3s ease;
+
+  @include themed {
+    background: rgb(0 0 0 / 65%);
+    color: #fff;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 25%), 0 0 0 1px rgb(255 255 255 / 10%);
+  }
+}
+
+@keyframes toolbar-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.searchPositionHint {
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+.searchPositionDone {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #fff;
+  color: #111;
+  transition: all 0.2s ease;
+
+  &:hover,
+  &:focus {
+    background: #f0f0f0;
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 }
 
 .searchIcons .navbarButton.searchEngineButton {
@@ -248,8 +324,6 @@
   display: flex;
   flex-flow: column;
   animation: fade-in 2s;
-  transform: scale(var(--search-scale, 1));
-  transform-origin: top left;
 
   @keyframes fade-in {
     0% {
@@ -303,10 +377,6 @@
 
 .searchTypeActive {
   opacity: 0.7;
-}
-
-.searchComponentsCenter .searchMain {
-  transform-origin: top center;
 }
 
 @keyframes search-dropdown-in {

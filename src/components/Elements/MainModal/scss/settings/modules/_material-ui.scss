@@ -3,13 +3,9 @@
 @use 'scss/variables' as *;
 
 .MuiCheckbox-colorPrimary.Mui-checked,
-.MuiSwitch-colorPrimary.Mui-checked,
-.MuIconButton-colorPrimary.Mui-checked,
-.MuiSwitch-thumb,
 .MuiRadio-colorSecondary.Mui-checked,
 .PrivateSwitchBase-input-4,
 .MuiRadio-root,
-.aboutLink,
 .MuiSlider-colorPrimary,
 legend {
   @include themed {
@@ -20,24 +16,6 @@ legend {
 .MuiFormControlLabel-labelPlacementStart {
   margin-left: 0 !important;
   justify-content: flex-end;
-}
-
-.MuiSwitch-colorPrimary.Mui-checked + .MuiSwitch-track {
-  @include themed {
-    background-color: t($sub-color) !important;
-  }
-}
-
-.MuiSwitch-track {
-  @include themed {
-    background-color: t($sub-color) !important;
-  }
-}
-
-.MuiIconButton-label > svg.MuiSvgIcon-root {
-  @include themed {
-    color: t($color) !important;
-  }
 }
 
 .MuiTouchRipple-root {
@@ -157,25 +135,5 @@ legend,
     justify-content: space-between;
     width: 100%;
     margin-left: 0;
-  }
-}
-
-.css-w66kx-MuiChip-root {
-  @include themed {
-    color: t($color) !important;
-    border: 1px solid t($modal-sidebar-active);
-    background: t($modal-sidebar) !important;
-    border-radius: t($border-radius);
-  }
-
-  text-transform: capitalize;
-}
-
-.MuiChip-root {
-  text-transform: capitalize;
-
-  @include themed {
-    background: t($modal-sidebar-active) !important;
-    color: t($color) !important;
   }
 }

@@ -1,15 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Modal from 'react-modal';
 import { MdSettings } from 'react-icons/md';
 
 import { Tooltip } from 'components/Elements';
 import { MainModal } from 'components/Elements';
 import variables from 'config/variables';
+import EventBus from 'utils/eventbus';
 
 import './settingsLauncher.scss';
 
 export default function SettingsLauncher() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const handlePositionEdit = () => setOpen(false);
+    EventBus.on('search-position-edit', handlePositionEdit);
+    return () => EventBus.off('search-position-edit', handlePositionEdit);
+  }, []);
 
   return (
     <>
