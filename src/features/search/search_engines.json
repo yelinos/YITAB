@@ -2,49 +2,79 @@
   {
     "id": "default",
     "name": "浏览器默认",
+    "types": ["web", "images", "translate"],
     "template": "",
-    "imageTemplate": "https://www.google.com/search?tbm=isch&q={query}"
+    "imageTemplate": "https://www.google.com/search?tbm=isch&q={query}",
+    "translateToEn": "https://translate.google.com/?sl=auto&tl=en&text={query}",
+    "translateToZh": "https://translate.google.com/?sl=auto&tl=zh-CN&text={query}"
   },
   {
     "id": "bing",
     "name": "必应",
+    "types": ["web", "images", "translate"],
     "template": "https://bing.com/search?q={query}",
-    "imageTemplate": "https://www.bing.com/images/search?q={query}"
+    "imageTemplate": "https://www.bing.com/images/search?q={query}",
+    "translateToEn": "https://www.bing.com/translator?from=auto&to=en&text={query}",
+    "translateToZh": "https://www.bing.com/translator?from=auto&to=zh-Hans&text={query}"
   },
   {
     "id": "google",
     "name": "谷歌",
+    "types": ["web", "images", "translate"],
     "template": "https://www.google.com/search?q={query}",
-    "imageTemplate": "https://www.google.com/search?tbm=isch&q={query}"
+    "imageTemplate": "https://www.google.com/search?tbm=isch&q={query}",
+    "translateToEn": "https://translate.google.com/?sl=auto&tl=en&text={query}",
+    "translateToZh": "https://translate.google.com/?sl=auto&tl=zh-CN&text={query}"
   },
   {
     "id": "baidu",
     "name": "百度",
+    "types": ["web", "images", "translate"],
     "template": "https://www.baidu.com/s?wd={query}",
-    "imageTemplate": "https://image.baidu.com/search/index?tn=baiduimage&word={query}"
+    "imageTemplate": "https://image.baidu.com/search/index?tn=baiduimage&word={query}",
+    "translateToEn": "https://fanyi.baidu.com/#zh/en/{query}",
+    "translateToZh": "https://fanyi.baidu.com/#en/zh/{query}"
   },
   {
     "id": "duckduckgo",
     "name": "DuckDuckGo",
+    "types": ["web", "images"],
     "template": "https://duckduckgo.com/?q={query}",
     "imageTemplate": "https://duckduckgo.com/?q={query}&iax=images&ia=images"
   },
   {
     "id": "yahoo",
     "name": "雅虎",
+    "types": ["web", "images"],
     "template": "https://search.yahoo.com/search?p={query}",
     "imageTemplate": "https://images.search.yahoo.com/search/images?p={query}"
   },
   {
     "id": "yahoo_jp",
     "name": "雅虎日本",
+    "types": ["web", "images"],
     "template": "https://search.yahoo.co.jp/search?p={query}",
     "imageTemplate": "https://search.yahoo.co.jp/image/search?p={query}"
   },
   {
     "id": "yandex",
     "name": "Yandex",
+    "types": ["web", "images"],
     "template": "https://yandex.ru/search/?text={query}",
     "imageTemplate": "https://yandex.ru/images/search?text={query}"
+  },
+  {
+    "id": "youdao",
+    "name": "有道翻译",
+    "types": ["translate"],
+    "translateToEn": "https://www.youdao.com/result?word={query}&lang=en",
+    "translateToZh": "https://www.youdao.com/result?word={query}&lang=en"
+  },
+  {
+    "id": "iciba",
+    "name": "金山词霸",
+    "types": ["translate"],
+    "translateToEn": "https://www.iciba.com/word?w={query}",
+    "translateToZh": "https://www.iciba.com/word?w={query}"
   }
 ]

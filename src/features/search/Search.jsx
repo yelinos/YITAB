@@ -2,7 +2,7 @@
 import variables from 'config/variables';
 import { memo, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { MdSearch, MdClose } from 'react-icons/md';
+import { MdSearch, MdClose, MdTranslate } from 'react-icons/md';
 import { SiBaidu, SiDuckduckgo, SiGoogle } from 'react-icons/si';
 import { TbBrandBing, TbBrandYahoo, TbBrandYandex } from 'react-icons/tb';
 import { Tooltip } from 'components/Elements';
@@ -11,6 +11,22 @@ import EventBus from 'utils/eventbus';
 import './search.scss';
 
 import searchEngines from './search_engines.json';
+
+// Custom icon for Youdao (有道)
+const YoudaoIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" {...props}>
+    <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.15" />
+    <text x="12" y="16" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">有</text>
+  </svg>
+);
+
+// Custom icon for Iciba/Kingsoft (金山词霸)
+const IcibaIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" {...props}>
+    <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.15" />
+    <text x="12" y="16" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">金</text>
+  </svg>
+);
 
 const SEARCH_SIZE_DEFAULT = 100;
 const SEARCH_SIZE_MIN = 50;
@@ -50,6 +66,8 @@ const ENGINE_STYLES = {
   yahoo_jp: { Icon: TbBrandYahoo, accent: '#ff0033' },
   yandex: { Icon: TbBrandYandex, accent: '#ff0000' },
   baidu: { Icon: SiBaidu, accent: '#2932e1' },
+  youdao: { Icon: YoudaoIcon, accent: '#e53935' },
+  iciba: { Icon: IcibaIcon, accent: '#f57c00' },
 };
 
 function Search() {
@@ -57,22 +75,45 @@ function Search() {
     localStorage.getItem('widgetStyle') === 'legacy' ? 'searchIcons old' : 'searchIcons',
   );
 
-  const resolveSearchEngine = useCallback((id) => {
-    return (
-      searchEngines.find((engine) => engine.id === id) ||
-      searchEngines.find((engine) => engine.id === 'google') ||
-      searchEngines[0]
-    );
+  // Get storage key for each search mode
+  const getEngineStorageKey = useCallback((mode) => {
+    switch (mode) {
+      case 'images':
+        return 'imageEngine';
+      case 'translate':
+        return 'translateEngine';
+      default:
+        return 'searchEngine';
+    }
   }, []);
 
-  const getSearchEngine = useCallback(() => {
-    const id = localStorage.getItem('searchEngine') || 'google';
-    return resolveSearchEngine(id);
-  }, [resolveSearchEngine]);
+  // Filter engines by search mode
+  const getEnginesForMode = useCallback((mode) => {
+    return searchEngines.filter((engine) => {
+      if (!engine.types) return true;
+      return engine.types.includes(mode);
+    });
+  }, []);
 
-  const [currentEngine, setCurrentEngine] = useState(() => getSearchEngine());
-  const [showEngineList, setShowEngineList] = useState(false);
+  const resolveSearchEngine = useCallback((id, mode = 'web') => {
+    const availableEngines = getEnginesForMode(mode);
+    return (
+      availableEngines.find((engine) => engine.id === id) ||
+      availableEngines.find((engine) => engine.id === 'google') ||
+      availableEngines.find((engine) => engine.id === 'default') ||
+      availableEngines[0]
+    );
+  }, [getEnginesForMode]);
+
+  const getSearchEngine = useCallback((mode = 'web') => {
+    const storageKey = getEngineStorageKey(mode);
+    const id = localStorage.getItem(storageKey) || 'default';
+    return resolveSearchEngine(id, mode);
+  }, [getEngineStorageKey, resolveSearchEngine]);
+
   const [searchMode, setSearchMode] = useState('web');
+  const [currentEngine, setCurrentEngine] = useState(() => getSearchEngine('web'));
+  const [showEngineList, setShowEngineList] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const engineDropdownRef = useRef(null);
   const resolveSearchEngineLayout = useCallback(() => {
@@ -245,14 +286,22 @@ function Search() {
     return () => window.removeEventListener('resize', handleResize);
   }, [applyPositionFromRatio]);
 
+  // Detect if text contains Chinese characters
+  const containsChinese = useCallback((text) => {
+    // Match CJK Unified Ideographs and common Chinese punctuation
+    const chineseRegex = /[\u4e00-\u9fff\u3400-\u4dbf]/;
+    return chineseRegex.test(text);
+  }, []);
+
   const runSearch = useCallback((value) => {
     const query = value || 'yitab fast';
     const engine = currentEngine || getSearchEngine();
     const isImageSearch = searchMode === 'images';
+    const isTranslate = searchMode === 'translate';
 
     if (engine.id === 'default') {
       // Use Chrome Search API - respects user's default search engine (Chrome-only)
-      if (!isImageSearch && typeof chrome !== 'undefined' && chrome.search && chrome.search.query) {
+      if (!isImageSearch && !isTranslate && typeof chrome !== 'undefined' && chrome.search && chrome.search.query) {
         try {
           const result = chrome.search.query({
             text: query,
@@ -270,23 +319,41 @@ function Search() {
         }
         return;
       }
-      const fallbackUrl = isImageSearch
-        ? `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`
-        : `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      let fallbackUrl;
+      if (isTranslate) {
+        // Auto detect: Chinese -> English, Others -> Chinese
+        const targetLang = containsChinese(query) ? 'en' : 'zh-CN';
+        fallbackUrl = `https://translate.google.com/?sl=auto&tl=${targetLang}&text=${encodeURIComponent(query)}`;
+      } else if (isImageSearch) {
+        fallbackUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
+      } else {
+        fallbackUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      }
       // Fallback to Google if API not available
       window.location.href = fallbackUrl;
       return;
     }
 
-    const fallbackTemplate = isImageSearch
-      ? 'https://www.google.com/search?tbm=isch&q={query}'
-      : 'https://www.google.com/search?q={query}';
-    const template =
-      isImageSearch && engine.imageTemplate
-        ? engine.imageTemplate
-        : engine.template || fallbackTemplate;
+    let fallbackTemplate;
+    let template;
+    if (isTranslate) {
+      // Auto detect: Chinese -> English, Others -> Chinese
+      const isChinese = containsChinese(query);
+      fallbackTemplate = isChinese
+        ? 'https://translate.google.com/?sl=auto&tl=en&text={query}'
+        : 'https://translate.google.com/?sl=auto&tl=zh-CN&text={query}';
+      template = isChinese
+        ? (engine.translateToEn || fallbackTemplate)
+        : (engine.translateToZh || fallbackTemplate);
+    } else if (isImageSearch) {
+      fallbackTemplate = 'https://www.google.com/search?tbm=isch&q={query}';
+      template = engine.imageTemplate || fallbackTemplate;
+    } else {
+      fallbackTemplate = 'https://www.google.com/search?q={query}';
+      template = engine.template || fallbackTemplate;
+    }
     window.location.href = template.replace('{query}', encodeURIComponent(query));
-  }, [currentEngine, getSearchEngine, searchMode]);
+  }, [containsChinese, currentEngine, getSearchEngine, searchMode]);
 
   const toggleSearchEngineList = useCallback(() => {
     setShowEngineList((previous) => !previous);
@@ -415,11 +482,17 @@ function Search() {
   }, [getPositionBounds, isPositionEditing, persistRatio, searchSize]);
 
   const selectSearchEngine = useCallback((engine) => {
-    localStorage.setItem('searchEngine', engine.id);
+    const storageKey = getEngineStorageKey(searchMode);
+    localStorage.setItem(storageKey, engine.id);
     setCurrentEngine(engine);
     setShowEngineList(false);
-    EventBus.emit('refresh', 'search');
-  }, []);
+    // Don't emit refresh here - we've already updated the state directly
+  }, [getEngineStorageKey, searchMode]);
+
+  // Switch engine when search mode changes
+  useEffect(() => {
+    setCurrentEngine(getSearchEngine(searchMode));
+  }, [searchMode, getSearchEngine]);
 
   const handleSearchEngineKeyDown = useCallback((event, engine) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -431,7 +504,8 @@ function Search() {
   useEffect(() => {
     const handleRefresh = (category) => {
       if (category === 'search') {
-        setCurrentEngine(getSearchEngine());
+        // Re-read engine from storage for current mode
+        setCurrentEngine(getSearchEngine(searchMode));
         setSearchSize(resolveSearchSize());
         setSearchEngineLayout(resolveSearchEngineLayout());
         setIsPositionEditing(localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true');
@@ -443,7 +517,7 @@ function Search() {
 
     EventBus.on('refresh', handleRefresh);
     return () => EventBus.off('refresh', handleRefresh);
-  }, [getSearchEngine, resolveSearchSize, resolveSearchEngineLayout, applyPositionFromRatio]);
+  }, [searchMode, getSearchEngine, resolveSearchSize, resolveSearchEngineLayout, applyPositionFromRatio]);
 
   useEffect(() => {
     if (!isPositionEditing) {
@@ -587,6 +661,14 @@ function Search() {
                 >
                   {variables.getMessage('widgets.search_type.images')}
                 </button>
+                <button
+                  type="button"
+                  className={`searchTypeOption${searchMode === 'translate' ? ' searchTypeActive' : ''}`}
+                  onClick={() => setSearchMode('translate')}
+                  aria-pressed={searchMode === 'translate'}
+                >
+                  {variables.getMessage('widgets.search_type.translate')}
+                </button>
               </div>
               <form onSubmit={searchButton} className="searchBar">
                 <div className={classList}>
@@ -620,7 +702,7 @@ function Search() {
                         )}
                         id="search-engine-list"
                       >
-                        {searchEngines.map((engine) => {
+                        {getEnginesForMode(searchMode).map((engine) => {
                           const isActive = engine.id === currentEngine?.id;
                           const entryStyle = ENGINE_STYLES[engine.id] || ENGINE_STYLES.default;
                           const EntryIcon = entryStyle.Icon || MdSearch;

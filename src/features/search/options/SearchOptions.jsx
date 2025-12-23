@@ -9,24 +9,13 @@ import searchEngines from '../search_engines.json';
 
 const SEARCH_SECTION = 'modals.main.settings.sections.search';
 
-const SearchEngineOptions = () => (
-  <Row>
-    <Content
-      title={variables.getMessage(`${SEARCH_SECTION}.search_engine`)}
-      subtitle={variables.getMessage(`${SEARCH_SECTION}.search_engine_subtitle`)}
-    />
-    <Action>
-      <Dropdown
-        name="searchEngine"
-        category="search"
-        items={searchEngines.map((engine) => ({
-          value: engine.id,
-          text: engine.name,
-        }))}
-      />
-    </Action>
-  </Row>
-);
+// Filter engines by mode type
+const getEnginesForMode = (mode) => {
+  return searchEngines.filter((engine) => {
+    if (!engine.types) return true;
+    return engine.types.includes(mode);
+  });
+};
 
 const SearchEngineLayoutOptions = () => (
   <Row>
@@ -124,8 +113,23 @@ const SearchSizeOptions = () => (
   </Row>
 );
 
-const SearchOptions = () => {
+const SearchEngineEntry = ({ onOpen }) => (
+  <Row>
+    <Content
+      title={variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'}
+      subtitle={variables.getMessage(`${SEARCH_SECTION}.engines_subtitle`) || '分别配置网页、图片和翻译使用的搜索引擎'}
+    />
+    <Action>
+      <Button
+        type="settings"
+        label={variables.getMessage(`${SEARCH_SECTION}.engines_action`) || '打开'}
+        onClick={onOpen}
+      />
+    </Action>
+  </Row>
+);
 
+const SearchOptions = ({ onOpenEngines }) => {
   return (
     <>
       <Header
@@ -135,7 +139,7 @@ const SearchOptions = () => {
         visibilityToggle={true}
       />
       <PreferencesWrapper setting="searchBar" category="widgets" visibilityToggle={true}>
-        <SearchEngineOptions />
+        <SearchEngineEntry onOpen={onOpenEngines} />
         <SearchEngineLayoutOptions />
         <SearchPositionOptions />
         <SearchSizeOptions />
@@ -144,4 +148,75 @@ const SearchOptions = () => {
   );
 };
 
-export { SearchOptions as default, SearchOptions };
+// Secondary page component for engine settings
+const SearchEngineSettings = ({ onBack }) => {
+  const showSecondaryHeader = typeof onBack === 'function';
+
+  return (
+    <>
+      <Header
+        title={
+          showSecondaryHeader
+            ? variables.getMessage('modals.main.navbar.settings')
+            : variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'
+        }
+        secondaryTitle={
+          showSecondaryHeader
+            ? variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'
+            : undefined
+        }
+        goBack={showSecondaryHeader ? onBack : undefined}
+      />
+      <Row>
+        <Content
+          title={variables.getMessage(`${SEARCH_SECTION}.web_engine`) || '网页搜索引擎'}
+          subtitle={variables.getMessage(`${SEARCH_SECTION}.web_engine_subtitle`) || '选择网页搜索使用的引擎'}
+        />
+        <Action>
+          <Dropdown
+            name="searchEngine"
+            category="search"
+            items={getEnginesForMode('web').map((engine) => ({
+              value: engine.id,
+              text: engine.name,
+            }))}
+          />
+        </Action>
+      </Row>
+      <Row>
+        <Content
+          title={variables.getMessage(`${SEARCH_SECTION}.image_engine`) || '图片搜索引擎'}
+          subtitle={variables.getMessage(`${SEARCH_SECTION}.image_engine_subtitle`) || '选择图片搜索使用的引擎'}
+        />
+        <Action>
+          <Dropdown
+            name="imageEngine"
+            category="search"
+            items={getEnginesForMode('images').map((engine) => ({
+              value: engine.id,
+              text: engine.name,
+            }))}
+          />
+        </Action>
+      </Row>
+      <Row final={true}>
+        <Content
+          title={variables.getMessage(`${SEARCH_SECTION}.translate_engine`) || '翻译引擎'}
+          subtitle={variables.getMessage(`${SEARCH_SECTION}.translate_engine_subtitle`) || '选择翻译使用的引擎'}
+        />
+        <Action>
+          <Dropdown
+            name="translateEngine"
+            category="search"
+            items={getEnginesForMode('translate').map((engine) => ({
+              value: engine.id,
+              text: engine.name,
+            }))}
+          />
+        </Action>
+      </Row>
+    </>
+  );
+};
+
+export { SearchOptions as default, SearchOptions, SearchEngineSettings };

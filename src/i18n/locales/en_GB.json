@@ -32,6 +32,7 @@
       "label": "Search type",
       "web": "Web",
       "images": "Images",
+      "translate": "Translate",
       "clear": "Clear search"
     },
     "search_position": {
@@ -298,6 +299,15 @@
             "title": "Search",
             "search_engine": "Search Engine",
             "search_engine_subtitle": "Choose search engine to use in the search bar",
+            "engines_title": "Search Engine Settings",
+            "engines_subtitle": "Configure search engines for web, image, and translate modes",
+            "engines_action": "Open",
+            "web_engine": "Web Search Engine",
+            "web_engine_subtitle": "Choose search engine to use for web search",
+            "image_engine": "Image Search Engine",
+            "image_engine_subtitle": "Choose search engine to use for image search",
+            "translate_engine": "Translation Engine",
+            "translate_engine_subtitle": "Choose engine to use for translation",
             "search_engine_layout": "Search engine list layout",
             "search_engine_layout_subtitle": "Choose a horizontal or vertical layout for the search engine list",
             "search_engine_layout_vertical": "Vertical",

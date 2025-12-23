@@ -476,6 +476,15 @@
             "dropdown": "搜索框左侧显示搜索引擎选择框",
             "search_engine": "搜索引擎",
             "search_engine_subtitle": "Choose search engine to use in the search bar",
+            "engines_title": "搜索引擎设置",
+            "engines_subtitle": "分别配置网页、图片和翻译使用的搜索引擎",
+            "engines_action": "打开",
+            "web_engine": "网页搜索引擎",
+            "web_engine_subtitle": "选择网页搜索使用的引擎",
+            "image_engine": "图片搜索引擎",
+            "image_engine_subtitle": "选择图片搜索使用的引擎",
+            "translate_engine": "翻译引擎",
+            "translate_engine_subtitle": "选择翻译使用的引擎",
             "search_engine_layout": "搜索引擎列表布局",
             "search_engine_layout_subtitle": "选择搜索引擎列表的横排或竖排布局",
             "search_engine_layout_vertical": "竖排",
@@ -733,6 +742,7 @@
       "label": "搜索类型",
       "web": "网页",
       "images": "图片",
+      "translate": "翻译",
       "clear": "清空搜索"
     },
     "search_position": {
