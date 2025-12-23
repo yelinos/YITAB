@@ -1,7 +1,7 @@
 /* global chrome */
 import variables from 'config/variables';
-import { memo, createRef, useEffect, useState, useCallback, useRef } from 'react';
-import { MdSearch, MdMic, MdClose } from 'react-icons/md';
+import { memo, useEffect, useState, useCallback, useRef } from 'react';
+import { MdSearch, MdClose } from 'react-icons/md';
 import { SiBaidu, SiDuckduckgo, SiGoogle } from 'react-icons/si';
 import { TbBrandBing, TbBrandYahoo, TbBrandYandex } from 'react-icons/tb';
 import { Tooltip } from 'components/Elements';
@@ -27,12 +27,9 @@ const ENGINE_STYLES = {
 };
 
 function Search() {
-  const [microphone, setMicrophone] = useState(null);
   const [classList] = useState(
     localStorage.getItem('widgetStyle') === 'legacy' ? 'searchIcons old' : 'searchIcons',
   );
-
-  const micIcon = createRef();
 
   const resolveSearchEngine = useCallback((id) => {
     return (
@@ -73,7 +70,7 @@ function Search() {
   );
 
   const runSearch = useCallback((value) => {
-    const query = value || 'mue fast';
+    const query = value || 'yitab fast';
     const engine = currentEngine || getSearchEngine();
     const isImageSearch = searchMode === 'images';
 
@@ -146,57 +143,6 @@ function Search() {
     }
   }, [selectSearchEngine]);
 
-  const startSpeechRecognition = useCallback(() => {
-    const voiceSearch = new window.webkitSpeechRecognition();
-    voiceSearch.start();
-
-    micIcon.current.classList.add('micActive');
-
-    const searchText = document.getElementById('searchtext');
-
-    voiceSearch.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      searchText.value = transcript;
-      setSearchValue(transcript);
-    };
-
-    voiceSearch.onend = () => {
-      micIcon.current.classList.remove('micActive');
-      if (searchText.value === '') {
-        return;
-      }
-
-      setTimeout(() => {
-        runSearch(searchText.value);
-      }, 1000);
-    };
-  }, [micIcon, runSearch]);
-
-  const init = useCallback(() => {
-    if (localStorage.getItem('voiceSearch') === 'true') {
-      setMicrophone(
-        <button
-          className="navbarButton"
-          onClick={startSpeechRecognition}
-          ref={micIcon}
-          aria-label="Microphone Search"
-        >
-          <MdMic className="micIcon" />
-        </button>,
-      );
-    }
-  }, [micIcon, startSpeechRecognition]);
-
-  useEffect(() => {
-    init();
-    if (localStorage.getItem('searchFocus') === 'true') {
-      const element = document.getElementById('searchtext');
-      if (element) {
-        element.focus();
-      }
-    }
-  }, [init]);
-
   useEffect(() => {
     const handleRefresh = (category) => {
       if (category === 'search') {
@@ -243,7 +189,7 @@ function Search() {
   function searchButton(e) {
     e.preventDefault();
     const value =
-      searchValue || document.getElementById('searchtext')?.value || 'mue fast';
+      searchValue || document.getElementById('searchtext')?.value || 'yitab fast';
     runSearch(value);
   }
 
@@ -271,13 +217,6 @@ function Search() {
     >
       <div className="searchMain" style={{ '--search-scale': searchScale }}>
         <div className="searchRow">
-          <div className={classList}>
-            <Tooltip
-              title={variables.getMessage('modals.main.settings.sections.search.voice_search')}
-            >
-              {microphone}
-            </Tooltip>
-          </div>
           <div className="searchStack">
             <div className="searchTypeToggle" role="group" aria-label="搜索类型">
               <button

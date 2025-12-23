@@ -10,7 +10,6 @@ import { showReminderIfMissing } from 'utils/reminder';
 const Text = memo((props) => {
   const {
     name,
-    upperCaseFirst,
     element,
     category,
     onChange,
@@ -25,11 +24,6 @@ const Text = memo((props) => {
   const handleChange = useCallback((e) => {
     let { value } = e.target;
 
-    // Alex wanted font to work with montserrat and Montserrat, so I made it work
-    if (upperCaseFirst === true) {
-      value = value.charAt(0).toUpperCase() + value.slice(1);
-    }
-
     localStorage.setItem(name, value);
     setValue(value);
 
@@ -43,7 +37,7 @@ const Text = memo((props) => {
     }
 
     EventBus.emit('refresh', category);
-  }, [name, upperCaseFirst, element, category, onChange]);
+  }, [name, element, category, onChange]);
 
   const resetItem = useCallback(() => {
     handleChange({

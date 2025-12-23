@@ -1,7 +1,7 @@
 import variables from 'config/variables';
 
 import { Header, Row, Content, Action, PreferencesWrapper } from 'components/Layout/Settings';
-import { Checkbox, Dropdown, Slider } from 'components/Form/Settings';
+import { Dropdown, Slider } from 'components/Form/Settings';
 
 import searchEngines from '../search_engines.json';
 
@@ -97,7 +97,7 @@ const SearchLayoutOptions = () => (
 );
 
 const SearchSizeOptions = () => (
-  <Row>
+  <Row final={true}>
     <Content
       title={variables.getMessage(`${SEARCH_SECTION}.size`) || 'Search size'}
       subtitle={
@@ -118,31 +118,6 @@ const SearchSizeOptions = () => (
   </Row>
 );
 
-const AdditionalOptions = () => (
-  <Row final={true}>
-    <Content
-      title={variables.getMessage('modals.main.settings.additional_settings')}
-      subtitle={variables.getMessage(`${SEARCH_SECTION}.additional`)}
-    />
-    <Action>
-      {/* not supported on firefox */}
-      {navigator.userAgent.includes('Chrome') && typeof InstallTrigger === 'undefined' ? (
-        <Checkbox
-          name="voiceSearch"
-          text={variables.getMessage(`${SEARCH_SECTION}.voice_search`)}
-          category="search"
-        />
-      ) : null}
-      <Checkbox
-        name="searchFocus"
-        text={variables.getMessage(`${SEARCH_SECTION}.focus`)}
-        category="search"
-        element=".other"
-      />
-    </Action>
-  </Row>
-);
-
 const SearchOptions = () => {
 
   return (
@@ -158,7 +133,6 @@ const SearchOptions = () => {
         <SearchEngineLayoutOptions />
         <SearchLayoutOptions />
         <SearchSizeOptions />
-        <AdditionalOptions />
       </PreferencesWrapper>
     </>
   );

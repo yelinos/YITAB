@@ -1,54 +1,76 @@
 import variables from 'config/variables';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 
-import Tabs from 'components/Elements/MainModal/backend/Tabs';
-
-import { BackgroundOptions } from 'features/background';
 import { SearchOptions } from 'features/search';
-import {
-  AdvancedOptions,
-  AppearanceOptions,
-  LanguageOptions,
-} from '../sections';
+import { BackgroundOptions } from 'features/background';
+import { AdvancedOptions, AppearanceOptions, BackgroundEntry, StylePresets } from '../sections';
 
-const sections = [
-  {
-    label: 'modals.main.settings.sections.background.title',
-    name: 'background',
-    component: BackgroundOptions,
-  },
-  { label: 'modals.main.settings.sections.search.title', name: 'search', component: SearchOptions },
-  {
-    label: 'modals.main.settings.sections.appearance.title',
-    name: 'appearance',
-    component: AppearanceOptions,
-  },
-  {
-    label: 'modals.main.settings.sections.language.title',
-    name: 'language',
-    component: LanguageOptions,
-  },
-  {
-    label: 'modals.main.settings.sections.advanced.title',
-    name: 'advanced',
-    component: AdvancedOptions,
-  },
-];
+function Settings() {
+  const [secondaryPage, setSecondaryPage] = useState(null);
 
-function Settings(props) {
-  return (
-    <Tabs
-      changeTab={(type) => props.changeTab(type)}
-      current="settings"
-      currentTab={props.currentTab}
-      onSectionChange={props.onSectionChange}
-    >
-      {sections.map(({ label, name, component: Component }) => (
-        <div key={name} label={variables.getMessage(label)} name={name}>
-          <Component />
+  const sections = [
+    {
+      label: 'modals.main.settings.sections.appearance.title',
+      name: 'appearance',
+      component: AppearanceOptions,
+    },
+    {
+      label: 'modals.main.settings.sections.background.title',
+      name: 'background-entry',
+      component: BackgroundEntry,
+      props: {
+        onOpen: () => setSecondaryPage('background'),
+      },
+    },
+    { label: 'modals.main.settings.sections.search.title', name: 'search', component: SearchOptions },
+    {
+      label: 'modals.main.settings.sections.advanced.title',
+      name: 'advanced',
+      component: AdvancedOptions,
+      props: {
+        onOpenStylePresets: () => setSecondaryPage('style-presets'),
+      },
+    },
+  ];
+
+  if (secondaryPage === 'style-presets') {
+    return (
+      <div className="modalTabContent settingsPanel">
+        <div className="settingsPanelScroll">
+          <section className="settingsCard" aria-label={variables.getMessage('modals.main.settings.sections.presets.title')}>
+            <StylePresets onBack={() => setSecondaryPage(null)} />
+          </section>
         </div>
-      ))}
-    </Tabs>
+      </div>
+    );
+  }
+
+  if (secondaryPage === 'background') {
+    return (
+      <div className="modalTabContent settingsPanel">
+        <div className="settingsPanelScroll">
+          <BackgroundOptions onBack={() => setSecondaryPage(null)} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="modalTabContent settingsPanel">
+      <div className="settingsPanelScroll">
+        {sections.map(({ label, name, component: Component, props }, index) => (
+          <section
+            key={name}
+            id={`settings-${name}`}
+            className="settingsCard"
+            style={{ '--card-index': index }}
+            aria-label={variables.getMessage(label)}
+          >
+            <Component {...props} />
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }
 

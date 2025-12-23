@@ -2,55 +2,66 @@
 
 .modalTabContent {
   width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
 
   /* button {
     @include modal-button(standard);
   } */
 
   @include themed {
-    padding: 1rem 3rem 3rem;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    background: t($modal-background);
-    margin: 0 1rem;
-    border-radius: t($border-radius);
-
-    @extend %tab-text;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 0;
+    color: t($color);
 
     hr {
       width: 100%;
-      background: rgb(196 196 196 / 74%);
+      background: var(--settings-card-divider, #e5e5e5);
       outline: none;
     }
 
     .settingsRow {
       display: flex;
-      align-items: center;
-      min-height: 100px;
+      align-items: flex-start;
+      gap: 1.5rem;
       justify-content: space-between;
-      transition: 0.4s ease-in-out;
+      transition: 0.3s ease-in-out;
 
       /* border-top: 1px solid #ccc; */
-      border-bottom: 1px solid #676767;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--settings-card-divider, #e5e5e5);
+      padding: 0.85rem 0;
 
       &.settingsNoBorder {
         border-bottom: none;
+        padding-bottom: 0;
       }
 
       .content {
         display: flex;
         flex-flow: column;
-        max-width: 50%;
+        max-width: 55%;
+        min-width: 0;
+        gap: 0;
+
+        .title {
+          font-size: 0.98rem;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+        }
       }
 
       .action {
         display: flex;
         flex-flow: column;
         align-items: flex-end;
-        width: 300px;
+        width: min(48%, 360px);
+        min-width: 200px;
+        gap: 12px;
 
         button {
           margin-top: 10px;
@@ -77,10 +88,9 @@
     grid-column: span 2;
   }
 
-  button {
-    @include modal-button(standard);
-
-    padding: 5px 10px;
+  button,
+  a {
+    width: 100%;
   }
 }
 

@@ -27,12 +27,10 @@ export function useBackgroundRenderer(backgroundData) {
 
     const applyBackground = async () => {
       if (backgroundData.url) {
-        const hasTransition = localStorage.getItem('bgtransition') !== 'false';
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        if (!hasTransition || prefersReducedMotion) {
+        if (prefersReducedMotion) {
           element.style.background = `url(${backgroundData.url})`;
-          document.querySelector('.photoInformation')?.style.setProperty('display', 'flex');
           return;
         }
 

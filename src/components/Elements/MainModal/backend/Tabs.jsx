@@ -51,7 +51,14 @@ const Tabs = ({ children, navbar = false, currentTab: activeTab, onSectionChange
   const showSidebar = activeTab === TAB_TYPES.SETTINGS;
 
   return (
-    <div style={{ display: 'flex', width: '100%', minHeight: '100%' }}>
+    <div
+      style={{
+        display: 'flex',
+        width: '100%',
+        minHeight: '100%',
+        flexDirection: showSidebar ? 'row-reverse' : 'row',
+      }}
+    >
       {showSidebar ? (
         <div className="modalSidebar">
           {children.map((tab, index) => (
@@ -66,7 +73,7 @@ const Tabs = ({ children, navbar = false, currentTab: activeTab, onSectionChange
           <ReminderInfo isVisible={showReminder} onHide={handleHideReminder} />
         </div>
       ) : null}
-      <div className="modalTabContent" style={{ marginLeft: showSidebar ? '1rem' : '0' }}>
+      <div className="modalTabContent">
         {children.map((tab, index) => {
           if (tab.props.label !== resolvedTab) {
             return null;

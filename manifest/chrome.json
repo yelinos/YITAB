@@ -5,12 +5,10 @@
   "name": "__MSG_name__",
   "description": "__MSG_description__",
   "version": "7.1.2",
-  "homepage_url": "https://muetab.com",
-  "permissions": ["search"],
-  "host_permissions": [
-    "https://api.muetab.com/*",
-    "https://cdn.muetab.com/*"
+  "permissions": [
+    "search"
   ],
+  "host_permissions": [],
   "action": {
     "default_icon": "icons/128x128.png"
   },

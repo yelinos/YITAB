@@ -39,3 +39,18 @@
 
   height: 28px;
 }
+
+.colourModeControls,
+.colourPickerControls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.colourModeControls {
+  .MuiFormControl-root {
+    width: 100% !important;
+  }
+}

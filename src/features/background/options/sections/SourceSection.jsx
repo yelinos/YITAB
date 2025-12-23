@@ -3,9 +3,9 @@ import { Dropdown } from 'components/Form/Settings';
 import { Row, Content, Action } from 'components/Layout/Settings/Item';
 import { getBackgroundOptionItems } from '../optionTypes';
 
-const SourceSection = ({ backgroundType, onTypeChange }) => {
+const SourceSection = ({ onTypeChange, final = false }) => {
   return (
-    <Row final={backgroundType === 'random_colour' || backgroundType === 'random_gradient'}>
+    <Row final={final}>
       <Content
         title={variables.getMessage('modals.main.settings.sections.background.source.title')}
         subtitle={variables.getMessage(

@@ -8,9 +8,10 @@ import './scss/index.scss';
 // the toast css is based on default so we need to import it
 import 'react-toastify/dist/ReactToastify.css';
 
-import { initTranslations } from 'lib/translations';
+import { getSupportedLanguageCode, initTranslations } from 'lib/translations';
 
-const languagecode = localStorage.getItem('language') || 'en_GB';
+const storedLanguage = localStorage.getItem('language');
+const languagecode = getSupportedLanguageCode(storedLanguage, 'en_GB');
 variables.language = initTranslations(languagecode);
 variables.languagecode = languagecode;
 document.documentElement.lang = languagecode.replace('_', '-');

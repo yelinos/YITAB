@@ -39,6 +39,48 @@ const App = () => {
   const [showSearch, setShowSearch] = useState(localStorage.getItem('searchBar') !== 'false');
 
   useEffect(() => {
+    const handleWheel = (event) => {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+      }
+    };
+    const handleKeydown = (event) => {
+      if (!event.ctrlKey && !event.metaKey) {
+        return;
+      }
+
+      const zoomKeys = new Set(['+', '-', '=', '_', '0']);
+      const zoomCodes = new Set([
+        'Equal',
+        'Minus',
+        'NumpadAdd',
+        'NumpadSubtract',
+        'Numpad0',
+      ]);
+      if (zoomKeys.has(event.key) || zoomCodes.has(event.code)) {
+        event.preventDefault();
+      }
+    };
+    const handleGesture = (event) => {
+      event.preventDefault();
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('keydown', handleKeydown);
+    window.addEventListener('gesturestart', handleGesture);
+    window.addEventListener('gesturechange', handleGesture);
+    window.addEventListener('gestureend', handleGesture);
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeydown);
+      window.removeEventListener('gesturestart', handleGesture);
+      window.removeEventListener('gesturechange', handleGesture);
+      window.removeEventListener('gestureend', handleGesture);
+    };
+  }, []);
+
+  useEffect(() => {
     const refreshHandler = () => {
       setToastDisplayTime(Number(localStorage.getItem('toastDisplayTime') || 2500));
       setShowBackground(localStorage.getItem('background') === 'true');
@@ -67,8 +109,8 @@ const App = () => {
       />
       <div id="center">
         {showSearch && <Search />}
-        <SettingsLauncher />
       </div>
+      <SettingsLauncher />
     </>
   );
 };

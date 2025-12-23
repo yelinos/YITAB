@@ -1,5 +1,5 @@
 {
-  "name": "mue",
+  "name": "yitab",
   "private": true,
   "description": "面向现代浏览器的快速、开放、免费新标签页。",
   "version": "7.1.2",
@@ -19,7 +19,7 @@
     "@mui/material": "7.3.6",
     "fast-blurhash": "^1.1.4",
     "image-conversion": "^2.1.1",
-    "mue": "file:",
+    "yitab": "file:",
     "react": "^19",
     "react-best-gradient-color-picker": "^3.0.14",
     "react-dom": "^19",

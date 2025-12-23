@@ -53,7 +53,7 @@ function ShareModal({ modalClose, data }) {
           onClick={() =>
             window
               .open(
-                `https://x.com/intent/tweet?text=Check out ${data.name} on @getmue: ${data.url}`,
+                `https://x.com/intent/tweet?text=Check out ${data.name} on @YITAB_App: ${data.url}`,
                 '_blank',
               )
               .focus()
@@ -76,9 +76,9 @@ function ShareModal({ modalClose, data }) {
           onClick={() =>
             window
               .open(
-                'mailto:email@example.com?subject=Check%20out%20this%20%on%20%Mue!&body=' +
+                'mailto:email@example.com?subject=Check%20out%20this%20%on%20%YITAB!&body=' +
                   data.name +
-                  'on Mue: ' +
+                  'on YITAB: ' +
                   data.url,
                 '_blank',
               )

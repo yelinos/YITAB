@@ -16,7 +16,7 @@
         },
         "no_updates": "No updates available",
         "sideload": {
-          "description": "Install a Mue addon not on the marketplace from your computer",
+          "description": "Install a YITAB addon not on the marketplace from your computer",
           "errors": {
             "invalid_photos": "Invalid photos object",
             "invalid_quotes": "Invalid quotes object",
@@ -37,7 +37,7 @@
         "updates_available": "Updates available {amount}"
       },
       "error_boundary": {
-        "message": "无法载入该Mue组件",
+        "message": "无法载入该依依标签页组件",
         "refresh": "刷新",
         "report_error": "发送错误报告",
         "sent": "已发送！",
@@ -46,7 +46,7 @@
       "file_upload_error": "大小超过了 2MB",
       "loading": "载入中...",
       "marketplace": {
-        "add_all": "Add All To Mue",
+        "add_all": "Add All To YITAB",
         "all": "All",
         "by": "by {author}",
         "cant_find": "Can't find what you're looking for?",
@@ -67,7 +67,7 @@
         "preset_settings": "预设设定",
         "product": {
           "buttons": {
-            "addtomue": "添加至 Mue",
+            "addtoyitab": "添加至依依标签页",
             "back": "Back",
             "not_available_preview": "Unavailable on Preview",
             "remove": "卸载",
@@ -105,7 +105,6 @@
         "settings": "设置"
       },
       "settings": {
-        "additional_settings": "更多设置",
         "buttons": {
           "export": "导出",
           "import": "导入",
@@ -119,12 +118,12 @@
         "sections": {
           "advanced": {
             "custom_css": "自定义 CSS",
-            "custom_css_subtitle": "Make Mue's styling customised to you with Cascading Style Sheets (CSS).",
+            "custom_css_subtitle": "Make YITAB's styling customised to you with Cascading Style Sheets (CSS).",
             "custom_js": "自定义 JS",
             "customisation": "自定义",
             "data": "数据和设置",
-            "data_description": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
-            "data_subtitle": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
+            "data_description": "Choose whether to export your YITAB settings to your computer, import an existing settings file, or reset your settings to their default values",
+            "data_subtitle": "Choose whether to export your YITAB settings to your computer, import an existing settings file, or reset your settings to their default values",
             "offline_mode": "启用离线模式",
             "offline_subtitle": "When enabled, all requests to online services will be disabled.",
             "preview_data_disabled": {
@@ -134,11 +133,13 @@
             "reset_modal": {
               "cancel": "取消",
               "information": "本操作将删除所有数据。若您想保留数据及设置，请先将其导出。",
-              "question": "您想要重置 Mue 的所有设置吗？",
+              "question": "您想要重置依依标签页的所有设置吗？",
               "title": "警告"
             },
             "tab_name": "新标签页名称",
             "tab_name_subtitle": "Change the name of the tab that appears in your browser",
+            "style_presets": "样式预设",
+            "style_presets_action": "打开",
             "timezone": {
               "automatic": "自动",
               "subtitle": "Choose a timezone from the list instead of the automatic default from your computer",
@@ -146,10 +147,63 @@
             },
             "title": "高级"
           },
+          "presets": {
+            "title": "样式预设",
+            "subtitle": "选择内置风格或创建自定义预设，无需编写代码。",
+            "legacy": "旧版自定义样式",
+            "legacy_desc": "从旧版自定义 CSS 迁移的样式。",
+            "preview": "预览效果",
+            "unnamed": "未命名预设",
+            "copy_suffix": "副本",
+            "actions": {
+              "new": "新建预设",
+              "apply": "应用",
+              "applied": "已应用",
+              "edit": "编辑",
+              "duplicate": "复制",
+              "delete": "删除",
+              "save_apply": "保存并应用",
+              "cancel": "取消",
+              "reset": "重置"
+            },
+            "editor": {
+              "title_new": "新建预设",
+              "title_edit": "编辑预设",
+              "name": "名称",
+              "accent": "强调色",
+              "panel_bg": "面板背景",
+              "card_bg": "卡片背景",
+              "divider": "分隔线颜色",
+              "text": "正文颜色",
+              "muted": "辅助文字颜色",
+              "overlay_start": "遮罩起始色",
+              "overlay_end": "遮罩结束色",
+              "overlay_strength": "遮罩强度",
+              "search_style": "搜索框风格",
+              "search_style_glass": "玻璃",
+              "search_style_solid": "纯色",
+              "search_style_outline": "描边",
+              "search_style_dark": "深色",
+              "radius": "圆角",
+              "shadow": "阴影强度"
+            },
+            "builtins": {
+              "default": "默认",
+              "default_desc": "保持原始样式",
+              "mist": "雾白纸感",
+              "mist_desc": "柔和暖调与纸本质感",
+              "jade": "青瓷玻璃",
+              "jade_desc": "清透冷感与玻璃光泽",
+              "obsidian": "深夜曜石",
+              "obsidian_desc": "高对比暗色与冷光",
+              "coral": "珊瑚晨曦",
+              "coral_desc": "明亮暖色与轻快节奏"
+            }
+          },
           "appearance": {
             "accessibility": {
               "animations": "动画效果",
-              "description": "Accessibility settings for Mue",
+              "description": "Accessibility settings for YITAB",
               "milliseconds": "毫秒",
               "text_shadow": {
                 "new": "New",
@@ -162,11 +216,11 @@
               "widget_zoom": "小部件缩放"
             },
             "font": {
-              "custom": "自定义字体",
-              "description": "Change the font used in Mue",
-              "google": "从 Google Fonts 导入",
+              "description": "设置中英文的显示字体",
+              "english": "英文字体",
+              "chinese": "中文字体",
               "style": {
-                "italic": "意大利斜体",
+                "italic": "斜体",
                 "normal": "常规",
                 "oblique": "伪斜体",
                 "title": "字体样式"
@@ -183,6 +237,11 @@
                 "thin": "极细",
                 "title": "字体粗细"
               }
+            },
+            "scale": {
+              "title": "缩放",
+              "main": "主屏幕缩放",
+              "settings": "设置页面缩放"
             },
             "navbar": {
               "additional": "Modify navbar style and which buttons you want to display",
@@ -207,13 +266,16 @@
             "theme": {
               "auto": "自动选择",
               "dark": "夜间主题",
-              "description": "Change the theme of the Mue widgets and modals",
+              "description": "Change the theme of the YITAB widgets and modals",
               "light": "日间主题",
               "title": "主题"
             },
             "title": "外观"
           },
           "background": {
+            "manage_title": "背景设置",
+            "manage_subtitle": "进入背景设置以管理自定义图片、纯色和效果。",
+            "manage_action": "打开",
             "api": "API Settings",
             "api_subtitle": "Options for getting an image from an external service (API)",
             "buttons": {
@@ -223,8 +285,6 @@
               "view": "仅显示背景"
             },
             "categories": "分类",
-            "display": "显示",
-            "display_subtitle": "Change how background and photo information are loaded",
             "effects": {
               "blur": "模糊程度",
               "brightness": "更改亮度",
@@ -240,15 +300,13 @@
               "subtitle": "为背景图片添加特效",
               "title": "背景特效"
             },
-            "photo_information": "显示图片信息",
-            "show_map": "在图片信息内显示位置信息 (如果可用)",
             "source": {
               "add_background": "继续添加背景",
               "add_colour": "添加颜色",
               "add_url": "添加 URL",
               "api": "背景来源",
               "custom_background": "自定义背景 (支持图片/视频)",
-              "custom_colour": "自定义背景颜色",
+              "custom_colour": "自定义颜色",
               "custom_description": "从你的计算机本地选择图片",
               "custom_title": "自定义图片",
               "disabled": "已禁用",
@@ -270,14 +328,26 @@
               "upload": "选择"
             },
             "title": "背景",
-            "transition": "过渡动画",
             "type": {
               "api": "网络图像库API",
-              "custom_colour": "自定义纯色背景",
-              "custom_image": "自定义图像/视频",
+              "custom_colour": "纯色背景",
+              "custom_image": "本地图像/视频",
               "random_colour": "随机纯色背景",
               "random_gradient": "随机渐变色背景",
               "title": "来源"
+            },
+            "colour": {
+              "title": "纯色背景",
+              "subtitle": "选择自定义颜色或随机颜色/渐变",
+              "mode": {
+                "title": "模式",
+                "custom": "自定义颜色",
+                "random": "随机纯色",
+                "gradient": "随机渐变"
+              },
+              "picker": {
+                "subtitle": "选择要使用的纯色"
+              }
             },
             "unsplash": {
               "id": "分类 ID",
@@ -330,7 +400,7 @@
             "enable_events": "在特定的事件显示节日问候",
             "event_name": "时间名",
             "events": "节日问候",
-            "events_description": "设定 Mue 上的时间，如生日",
+            "events_description": "设定依依标签页上的时间，如生日",
             "month": "月",
             "name": "您在问候中的名字",
             "no_events": "没有事件",
@@ -399,13 +469,11 @@
             "title": "名言警句"
           },
           "search": {
-            "additional": "Additional options for search widget display and functionality",
             "autocomplete": "搜索联想",
             "autocomplete_provider": "联想功能提供引擎",
             "autocomplete_provider_subtitle": "Search engine to use for autocomplete dropdown results",
             "custom": "自定义搜索链接",
             "dropdown": "搜索框左侧显示搜索引擎选择框",
-            "focus": "Focus on tab open",
             "search_engine": "搜索引擎",
             "search_engine_subtitle": "Choose search engine to use in the search bar",
             "search_engine_layout": "搜索引擎列表布局",
@@ -418,8 +486,7 @@
             "position_top_center": "顶部居中",
             "size": "搜索栏大小",
             "size_subtitle": "调整搜索栏的大小",
-            "title": "搜索栏",
-            "voice_search": "语音搜索"
+            "title": "搜索栏"
           },
           "stats": {
             "achievement_unlocked": "Achievement Unlocked: {name}",
@@ -541,19 +608,19 @@
         "final": {
           "changes": "更改的设置",
           "changes_description": "如果需要进一步设置，点击右上角的设置图标即可弹出完整设置对话框。如果显示不正常，刷新即可。",
-          "description": "马上即可开始使用 Mue！",
+          "description": "马上即可开始使用依依标签页！",
           "imported": "导入{amount}设置",
           "title": "最后一步"
         },
         "intro": {
           "description": "感谢您的安装。祝您使用愉快。",
-          "title": "欢迎使用 Mue 新标签插件"
+          "title": "欢迎使用依依标签页新标签插件"
         },
         "language": {
           "title": "更改语言"
         },
         "privacy": {
-          "description": "进行一些设置来和 Mue 更好的保护您的隐私",
+          "description": "进行一些设置来和依依标签页更好的保护您的隐私",
           "links": {
             "privacy_policy": "隐私政策",
             "title": "链接"
@@ -562,18 +629,18 @@
           "title": "隐私设置"
         },
         "settings": {
-          "description": "在新设备上安装 Mue? 可以直接导入之前的设置！",
+          "description": "在新设备上安装依依标签页? 可以直接导入之前的设置！",
           "tip": "您可以通过在之前设备上点击右上角的设置，打开高级选项卡，然后点击导出按钮，浏览器将自动下载一个 json 文件。你可以在上面点击导入按钮导入该 json 文件来导入你之前的设置和偏好。",
           "title": "导入设置"
         },
         "style": {
-          "description": "Mue currently offers the choice between the legacy styling and the newly released modern styling.",
+          "description": "YITAB currently offers the choice between the legacy styling and the newly released modern styling.",
           "legacy": "Legacy",
           "modern": "Modern",
           "title": "Choose a style"
         },
         "theme": {
-          "description": "Mue 支持日间和夜间主题，或者设置为自动选择，主题将跟随系统主题自动切换",
+          "description": "依依标签页支持日间和夜间主题，或者设置为自动选择，主题将跟随系统主题自动切换",
           "tip": "使用自动选择将使用您的电脑的主题。这个设置也会影响设置界面和一些小组件的主题，比如天气和便签。",
           "title": "选择一个主题"
         }

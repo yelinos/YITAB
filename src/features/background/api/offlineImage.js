@@ -11,16 +11,13 @@ export function getOfflineImage(type) {
 
   const randomImage =
     offlineImages[photographer].photo[
-      Math.floor(Math.random() * offlineImages[photographer].photo.length)
+    Math.floor(Math.random() * offlineImages[photographer].photo.length)
     ];
 
   const object = {
-    url: `src/assets/offline-images/${randomImage}.webp`,
+    url: `src/assets/offline-images/${randomImage}.png`,
     type,
-    photoInfo: {
-      offline: true,
-      credit: photographer,
-    },
+    photoInfo: {},
   };
 
   localStorage.setItem('currentBackground', JSON.stringify(object));

@@ -3,31 +3,35 @@
 .modalSidebar {
   @include themed {
     top: 0;
-    left: 0;
+    right: 0;
+    left: auto;
     position: sticky;
     margin: 0;
     padding: 0 5px;
-    border-radius: 12px 0 0 12px;
+    border-radius: 0 12px 12px 0;
     overflow: hidden auto;
     height: 80vh;
     min-width: 250px;
+    background: #fff;
+    color: #1b1f24;
+    box-shadow: 0 0 0 1px #e7e7e7;
 
     svg {
       margin-left: 20px;
       margin-right: 20px;
-      color: t($sub-color);
+      color: #1b1f24;
       font-size: 17px;
     }
 
     hr {
       height: 1px;
-      background: #ccc;
+      background: #e5e5e5;
       margin: 0 1.75rem;
       border: none;
     }
 
     button {
-      color: t($color);
+      color: #1b1f24;
       font-size: 18px;
       list-style: none;
       cursor: pointer;
@@ -44,22 +48,22 @@
       text-align: left;
 
       &:hover {
-        background: t($modal-sidebar-active);
+        background: #f2f2f2;
       }
 
       &:active {
-        background: t($modal-sidebar-active);
-        box-shadow: 0 0 0 0.5px t($color);
+        background: #eaeaea;
+        box-shadow: 0 0 0 0.5px #1b1f24;
       }
 
       &:focus {
-        background: t($modal-sidebar-active);
-        box-shadow: 0 0 0 0.5px t($color);
+        background: #f2f2f2;
+        box-shadow: 0 0 0 0.5px #1b1f24;
       }
     }
 
     .tab-list-active {
-      background: t($modal-sidebar-active);
+      background: #ededed;
     }
   }
 }

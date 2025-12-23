@@ -1,13 +1,31 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 
 import variables from 'config/variables';
 
-import { Checkbox, Dropdown, Radio, Slider, Text } from 'components/Form/Settings';
-import { Header, Section, Row, Content, Action } from 'components/Layout/Settings';
-
-import { MdAccessibility } from 'react-icons/md';
-
+import { Checkbox, Dropdown, Radio, Slider } from 'components/Form/Settings';
+import { Header, Row, Content, Action } from 'components/Layout/Settings';
 import values from 'utils/data/slider_values.json';
+
+const ENGLISH_FONTS = [
+  { value: 'system', text: 'System Default' },
+  { value: 'Lexend Deca', text: 'Lexend Deca' },
+  { value: 'Montserrat', text: 'Montserrat' },
+  { value: 'Arial', text: 'Arial' },
+  { value: 'Helvetica', text: 'Helvetica' },
+  { value: 'Georgia', text: 'Georgia' },
+  { value: 'Times New Roman', text: 'Times New Roman' },
+];
+
+const CHINESE_FONTS = [
+  { value: 'system', text: '系统默认' },
+  { value: 'KaiTi', text: '楷体' },
+  { value: 'STKaiti', text: '华文楷体' },
+  { value: 'SimSun', text: '宋体' },
+  { value: 'Microsoft YaHei', text: '微软雅黑' },
+  { value: 'PingFang SC', text: '苹方' },
+  { value: 'Noto Serif SC', text: '思源宋体' },
+];
+const SCALE_MARKS = values.zoom.filter((mark) => mark.value >= 50 && mark.value <= 200);
 
 const ThemeSelection = () => (
   <Row>
@@ -40,10 +58,10 @@ const ThemeSelection = () => (
   </Row>
 );
 
-const FontOptions = () => {
+const FontOptions = ({ final = false }) => {
   const fontWeight = 'modals.main.settings.sections.appearance.font.weight';
   return (
-    <Row>
+    <Row final={final}>
       <Content
         title={variables.getMessage('modals.main.settings.sections.appearance.font.title')}
         subtitle={variables.getMessage(
@@ -51,16 +69,17 @@ const FontOptions = () => {
         )}
       />
       <Action>
-        <Checkbox
-          name="fontGoogle"
-          text={variables.getMessage('modals.main.settings.sections.appearance.font.google')}
+        <Dropdown
+          label={variables.getMessage('modals.main.settings.sections.appearance.font.english')}
+          name="fontEnglish"
           category="other"
+          items={ENGLISH_FONTS}
         />
-        <Text
-          title={variables.getMessage('modals.main.settings.sections.appearance.font.custom')}
-          name="font"
-          upperCaseFirst={true}
+        <Dropdown
+          label={variables.getMessage('modals.main.settings.sections.appearance.font.chinese')}
+          name="fontChinese"
           category="other"
+          items={CHINESE_FONTS}
         />
         {/* names are taken from https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight */}
         <Dropdown
@@ -104,175 +123,58 @@ const FontOptions = () => {
             },
           ]}
         />
-        <Dropdown
-          label={variables.getMessage(
-            'modals.main.settings.sections.appearance.font.style.title',
+        <Checkbox
+          name="fontItalic"
+          text={variables.getMessage(
+            'modals.main.settings.sections.appearance.font.style.italic',
           )}
-          name="fontstyle"
           category="other"
-          items={[
-            {
-              value: 'normal',
-              text: variables.getMessage(
-                'modals.main.settings.sections.appearance.font.style.normal',
-              ),
-            },
-            {
-              value: 'italic',
-              text: variables.getMessage(
-                'modals.main.settings.sections.appearance.font.style.italic',
-              ),
-            },
-            {
-              value: 'oblique',
-              text: variables.getMessage(
-                'modals.main.settings.sections.appearance.font.style.oblique',
-              ),
-            },
-          ]}
         />
       </Action>
     </Row>
   );
 };
 
-const WidgetStyle = () => (
-  <Row final={true}>
+const ScaleOptions = ({ final = false }) => (
+  <Row final={final}>
     <Content
-      title={variables.getMessage('modals.main.settings.sections.appearance.style.title')}
-      subtitle={variables.getMessage(
-        'modals.main.settings.sections.appearance.style.description',
-      )}
+      title={variables.getMessage('modals.main.settings.sections.appearance.scale.title')}
     />
     <Action>
-      <Radio
-        name="widgetStyle"
-        element=".other"
-        options={[
-          {
-            name: variables.getMessage('modals.main.settings.sections.appearance.style.legacy'),
-            value: 'legacy',
-          },
-          {
-            name: variables.getMessage('modals.main.settings.sections.appearance.style.new'),
-            value: 'new',
-          },
-        ]}
-        category="widgets"
-      />
-    </Action>
-  </Row>
-);
-
-const AccessibilityOptions = () => (
-  <Row final={true}>
-    <Content
-      title={variables.getMessage('modals.main.settings.sections.appearance.accessibility.title')}
-      subtitle={variables.getMessage(
-        'modals.main.settings.sections.appearance.accessibility.description',
-      )}
-    />
-    <Action>
-      <Dropdown
-        label={variables.getMessage(
-          'modals.main.settings.sections.appearance.accessibility.text_shadow.title',
-        )}
-        name="textBorder"
-        category="other"
-        items={[
-          {
-            value: 'new',
-            text: variables.getMessage(
-              'modals.main.settings.sections.appearance.accessibility.text_shadow.new',
-            ),
-          },
-          {
-            value: 'true',
-            text: variables.getMessage(
-              'modals.main.settings.sections.appearance.accessibility.text_shadow.old',
-            ),
-          },
-          {
-            value: 'none',
-            text: variables.getMessage(
-              'modals.main.settings.sections.appearance.accessibility.text_shadow.none',
-            ),
-          },
-        ]}
-      />
-      <Checkbox
-        text={variables.getMessage(
-          'modals.main.settings.sections.appearance.accessibility.animations',
-        )}
-        name="animations"
+      <Slider
+        title={variables.getMessage('modals.main.settings.sections.appearance.scale.main')}
+        name="screenScale"
+        min="50"
+        max="200"
+        step="5"
+        default="100"
+        marks={SCALE_MARKS}
         category="other"
       />
       <Slider
-        title={variables.getMessage(
-          'modals.main.settings.sections.appearance.accessibility.toast_duration',
-        )}
-        name="toastDisplayTime"
-        default="2500"
-        step="100"
-        min="500"
-        max="5000"
-        marks={values.toast}
-        display={
-          ' ' +
-          variables.getMessage(
-            'modals.main.settings.sections.appearance.accessibility.milliseconds',
-          )
-        }
+        title={variables.getMessage('modals.main.settings.sections.appearance.scale.settings')}
+        name="settingsScale"
+        min="50"
+        max="200"
+        step="5"
+        default="100"
+        marks={SCALE_MARKS}
+        category="other"
       />
     </Action>
   </Row>
 );
 
 function AppearanceOptions() {
-  const [accessibility, setAccessibility] = useState(false);
-
-  let header;
-  if (accessibility) {
-    header = (
-      <Header
-        title={variables.getMessage('modals.main.settings.sections.appearance.title')}
-        secondaryTitle={variables.getMessage(
-          'modals.main.settings.sections.appearance.accessibility.title',
-        )}
-        goBack={() => setAccessibility(false)}
-        report={false}
-      />
-    );
-  } else {
-    header = (
-      <Header
-        title={variables.getMessage('modals.main.settings.sections.appearance.title')}
-        report={false}
-      />
-    );
-  }
   return (
     <>
-      {header}
-      {accessibility ? (
-        <AccessibilityOptions />
-      ) : (
-        <>
-          <Section
-            title={variables.getMessage(
-              'modals.main.settings.sections.appearance.accessibility.title',
-            )}
-            subtitle={variables.getMessage(
-              'modals.main.settings.sections.appearance.accessibility.description',
-            )}
-            icon={<MdAccessibility />}
-            onClick={() => setAccessibility(true)}
-          />
-          <ThemeSelection />
-          <FontOptions />
-          <WidgetStyle />
-        </>
-      )}
+      <Header
+        title={variables.getMessage('modals.main.settings.sections.appearance.title')}
+        report={false}
+      />
+      <ThemeSelection />
+      <FontOptions />
+      <ScaleOptions final={true} />
     </>
   );
 }

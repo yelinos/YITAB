@@ -86,14 +86,13 @@
       },
       "error_boundary": {
         "title": "Error",
-        "message": "Failed to load this component of Mue",
+        "message": "Failed to load this component of YITAB",
         "report_error": "Send Error Report",
         "sent": "Sent!",
         "refresh": "Refresh"
       },
       "settings": {
         "enabled": "Enabled",
-        "additional_settings": "Additional Settings",
         "reminder": {
           "title": "NOTICE",
           "message": "In order for all of the changes to take place, the page must be refreshed."
@@ -182,7 +181,7 @@
           "greeting": {
             "title": "Greeting",
             "events": "Events",
-            "events_description": "Control events on Mue such as birthdays.",
+            "events_description": "Control events on YITAB such as birthdays.",
             "enable_events": "Show messages on special days",
             "default": "Default greeting message",
             "name": "Name for greeting",
@@ -200,10 +199,10 @@
             "add_event": "Add Event"
           },
           "background": {
+            "manage_title": "Background settings",
+            "manage_subtitle": "Manage custom images, solid colours, and background effects.",
+            "manage_action": "Open",
             "title": "Background",
-            "transition": "Fade-in transition",
-            "photo_information": "Show photo information",
-            "show_map": "Show location map on photo information if available",
             "categories": "Categories",
             "buttons": {
               "title": "Buttons",
@@ -229,10 +228,23 @@
             "type": {
               "title": "Type",
               "api": "API",
-              "custom_image": "Custom image",
-              "custom_colour": "Custom colour/gradient",
+              "custom_image": "Local image/video",
+              "custom_colour": "Solid colour",
               "random_colour": "Random colour",
               "random_gradient": "Random gradient"
+            },
+            "colour": {
+              "title": "Solid colour background",
+              "subtitle": "Choose a custom colour or use a random colour/gradient",
+              "mode": {
+                "title": "Mode",
+                "custom": "Custom colour",
+                "random": "Random colour",
+                "gradient": "Random gradient"
+              },
+              "picker": {
+                "subtitle": "Select a solid colour for your background"
+              }
             },
             "unsplash": {
               "title": "Unsplash Collection(s)",
@@ -245,7 +257,7 @@
               "subtitle": "Select where to get background images from",
               "api": "Background API",
               "custom_background": "Custom background",
-              "custom_colour": "Custom background colour",
+              "custom_colour": "Custom colour",
               "upload": "Upload",
               "add_colour": "Add colour",
               "add_background": "Add background",
@@ -267,24 +279,19 @@
               "custom_description": "Select images from your local computer",
               "remove": "Remove Image"
             },
-            "display": "Display",
-            "display_subtitle": "Change how background and photo information are loaded",
             "api": "API Settings",
             "api_subtitle": "Options for getting an image from an external service (API)"
           },
           "search": {
             "title": "Search",
-            "additional": "Additional options for search widget display and functionality",
             "search_engine": "Search Engine",
             "search_engine_subtitle": "Choose search engine to use in the search bar",
             "custom": "Custom Search URL",
             "autocomplete": "Autocomplete",
             "autocomplete_provider": "Autocomplete Provider",
             "autocomplete_provider_subtitle": "Search engine to use for autocomplete dropdown results",
-            "voice_search": "Voice search",
             "dropdown": "Search Dropdown",
-            "focus": "Focus on tab open",
-            "chrome_policy_warning": "In version 7.2, the ability to choose your search engine within Mue was removed to comply with new Chrome Web Store guidelines. Mue now uses your browser's default search engine. You can change this in Chrome Settings."
+            "chrome_policy_warning": "In version 7.2, the ability to choose your search engine within YITAB was removed to comply with new Chrome Web Store guidelines. YITAB now uses your browser's default search engine. You can change this in Chrome Settings."
           },
           "weather": {
             "title": "Weather",
@@ -356,7 +363,7 @@
             },
             "theme": {
               "title": "Theme",
-              "description": "Change the theme of the Mue widgets and modals",
+              "description": "Change the theme of the YITAB widgets and modals",
               "auto": "Auto",
               "light": "Light",
               "dark": "Dark"
@@ -377,9 +384,9 @@
             },
             "font": {
               "title": "Font",
-              "description": "Change the font used in Mue",
-              "custom": "Custom font",
-              "google": "Import from Google Fonts",
+              "description": "Choose fonts for English and Chinese text",
+              "english": "English font",
+              "chinese": "Chinese font",
               "weight": {
                 "title": "Font weight",
                 "thin": "Thin",
@@ -398,9 +405,14 @@
                 "oblique": "Oblique"
               }
             },
+            "scale": {
+              "title": "Scale",
+              "main": "Main screen scale",
+              "settings": "Settings panel scale"
+            },
             "accessibility": {
               "title": "Accessibility",
-              "description": "Make Mue comfortable and accessible",
+              "description": "Make YITAB comfortable and accessible",
               "animations": "Animations",
               "text_shadow": {
                 "title": "Widget text shadow",
@@ -421,20 +433,22 @@
             "offline_mode": "Offline mode",
             "offline_subtitle": "When enabled, all requests to online services will be disabled.",
             "data": "Data",
-            "data_description": "Choose whether to export your Mue settings to your computer, import an existing settings file, or reset your settings to their default values",
-            "data_subtitle": "Manage your data on Mue.",
+            "data_description": "Choose whether to export your YITAB settings to your computer, import an existing settings file, or reset your settings to their default values",
+            "data_subtitle": "Manage your data on YITAB.",
             "reset_modal": {
               "title": "WARNING",
-              "question": "Do you want to reset Mue?",
+              "question": "Do you want to reset YITAB?",
               "information": "This will delete all data. If you wish to keep your data and preferences, please export them first.",
               "cancel": "Cancel"
             },
             "customisation": "Customisation",
             "custom_css": "Custom CSS",
-            "custom_css_subtitle": "Make Mue's styling customised to you with Cascading Style Sheets (CSS).",
+            "custom_css_subtitle": "Make YITAB's styling customised to you with Cascading Style Sheets (CSS).",
             "custom_js": "Custom JS",
             "tab_name": "Tab name",
             "tab_name_subtitle": "Change the name of the tab that appears in your browser",
+            "style_presets": "Style presets",
+            "style_presets_action": "Open",
             "timezone": {
               "title": "Time Zone",
               "subtitle": "Choose a timezone from the list instead of the automatic default from your computer",
@@ -443,6 +457,59 @@
             "preview_data_disabled": {
               "title": "Data Settings Disabled",
               "description": "Data settings are disabled in preview mode. Please exit preview mode to use this feature."
+            }
+          },
+          "presets": {
+            "title": "Style presets",
+            "subtitle": "Pick a built-in look or create your own preset without writing code.",
+            "legacy": "Legacy custom style",
+            "legacy_desc": "Style migrated from the previous custom CSS setting.",
+            "preview": "Preview",
+            "unnamed": "Untitled preset",
+            "copy_suffix": "Copy",
+            "actions": {
+              "new": "New preset",
+              "apply": "Apply",
+              "applied": "Applied",
+              "edit": "Edit",
+              "duplicate": "Duplicate",
+              "delete": "Delete",
+              "save_apply": "Save & Apply",
+              "cancel": "Cancel",
+              "reset": "Reset"
+            },
+            "editor": {
+              "title_new": "New preset",
+              "title_edit": "Edit preset",
+              "name": "Name",
+              "accent": "Accent",
+              "panel_bg": "Panel background",
+              "card_bg": "Card background",
+              "divider": "Divider",
+              "text": "Text",
+              "muted": "Muted text",
+              "overlay_start": "Overlay start",
+              "overlay_end": "Overlay end",
+              "overlay_strength": "Overlay strength",
+              "search_style": "Search style",
+              "search_style_glass": "Glass",
+              "search_style_solid": "Solid",
+              "search_style_outline": "Outline",
+              "search_style_dark": "Dark",
+              "radius": "Radius",
+              "shadow": "Shadow strength"
+            },
+            "builtins": {
+              "default": "Default",
+              "default_desc": "Keep the original look",
+              "mist": "Mist Paper",
+              "mist_desc": "Warm matte paper textures",
+              "jade": "Jade Glass",
+              "jade_desc": "Cool glass clarity",
+              "obsidian": "Obsidian Night",
+              "obsidian_desc": "High contrast dark look",
+              "coral": "Coral Morning",
+              "coral_desc": "Bright warm energy"
             }
           },
           "stats": {
@@ -496,7 +563,7 @@
         "no_items": "No items in this category",
         "collection": "Collection",
         "explore_collection": "Explore Collection",
-        "add_all": "Add All To Mue",
+        "add_all": "Add All To YITAB",
         "collections": "Collections",
         "cant_find": "Can't find what you're looking for?",
         "knowledgebase_one": "Visit the",
@@ -522,7 +589,7 @@
           "part_of": "Part of",
           "explore": "Explore",
           "buttons": {
-            "addtomue": "Add To",
+            "addtoyitab": "Add To",
             "remove": "Remove",
             "update_addon": "Update Add-on",
             "back": "Back",
@@ -551,7 +618,7 @@
         },
         "sideload": {
           "title": "Sideload",
-          "description": "Install a Mue addon not on the marketplace from your computer",
+          "description": "Install a YITAB addon not on the marketplace from your computer",
           "failed": "Failed to sideload addon",
           "errors": {
             "no_name": "No name provided",
@@ -591,31 +658,31 @@
       "tip": "Quick Tip",
       "sections": {
         "intro": {
-          "title": "Welcome to Mue Tab",
-          "description": "Thank you for installing Mue, we hope you enjoy your time with our extension."
+          "title": "Welcome to YITAB",
+          "description": "Thank you for installing YITAB, we hope you enjoy your time with our extension."
         },
         "language": {
           "title": "Choose your language"
         },
         "theme": {
           "title": "Select a theme",
-          "description": "Mue is available in both light and dark theme, or this can be automatically set depending on your system theme.",
+          "description": "YITAB is available in both light and dark theme, or this can be automatically set depending on your system theme.",
           "tip": "Using the Auto settings will use the theme on your computer. This setting will impact the modals and some of the widgets displayed on the screen, such as weather and notes."
         },
         "style": {
           "title": "Choose a style",
-          "description": "Mue currently offers the choice between the legacy styling and the newly released modern styling.",
+          "description": "YITAB currently offers the choice between the legacy styling and the newly released modern styling.",
           "legacy": "Legacy",
           "modern": "Modern"
         },
         "settings": {
           "title": "Import Settings",
-          "description": "Installing Mue on a new device? Feel free to import your old settings!",
-          "tip": "You can export your old settings by navigating to the Advanced tab in your old Mue setup. Then you need to click the export button which will download the JSON file. You can upload this file here to carry across your settings and preferences from your previous Mue installation."
+          "description": "Installing YITAB on a new device? Feel free to import your old settings!",
+          "tip": "You can export your old settings by navigating to the Advanced tab in your old YITAB setup. Then you need to click the export button which will download the JSON file. You can upload this file here to carry across your settings and preferences from your previous YITAB installation."
         },
         "privacy": {
           "title": "Privacy Options",
-          "description": "Enable settings to further protect your privacy with Mue.",
+          "description": "Enable settings to further protect your privacy with YITAB.",
           "offline_mode_description": "Enabling offline mode will disable all requests to any service. This will result in online backgrounds, online quotes, marketplace, weather, quick links, change log and some about tab information to be disabled.",
           "links": {
             "title": "Links",
@@ -624,7 +691,7 @@
         },
         "final": {
           "title": "Final step",
-          "description": "Your Mue Tab experience is about to begin.",
+          "description": "Your YITAB Tab experience is about to begin.",
           "changes": "Changes",
           "changes_description": "To change settings later click on the settings icon in the top right corner of your tab.",
           "imported": "Imported {amount} settings"

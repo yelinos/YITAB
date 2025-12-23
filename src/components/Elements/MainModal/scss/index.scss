@@ -17,6 +17,18 @@
   place-items: center;
 }
 
+.settingsOverlay {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+  backdrop-filter: blur(6px) saturate(120%);
+
+  @include themed {
+    background: radial-gradient(circle at 20% 20%, rgb(15 23 42 / 20%), rgb(0 0 0 / 45%));
+  }
+}
+
 .Modal {
   @include themed {
     color: t($color);
@@ -82,14 +94,42 @@
 }
 
 #modal {
-  height: 80vh;
-  width: clamp(60vw, 1400px, 90vw);
-  background-color: rgb(1 1 1 / 70%);
-  backdrop-filter: blur(16px) saturate(180%);
+  @include themed {
+    --settings-panel-bg: #{t($modal-background)};
+    --settings-panel-border: #{t($modal-sidebar-active)};
+    --settings-panel-shadow: 0 24px 60px rgb(0 0 0 / 30%);
+    --settings-card-bg: #{t($modal-background)};
+    --settings-card-border: #{t($modal-sidebar-active)};
+    --settings-card-divider: #{t($modal-sidebar-active)};
+    --settings-card-shadow: 0 12px 30px rgb(0 0 0 / 10%);
+    --settings-muted: #{t($sub-color)};
+  }
 
-  // @include themed {
-  //   background-color: t($modal-background);
-  // }
+  width: 800px;
+  height: 100%;
+  margin: 0;
+  background: var(--settings-panel-bg, #f6f5f2);
+  border-radius: 0;
+  border: none;
+  box-shadow: var(--settings-panel-shadow, 0 24px 60px rgb(0 0 0 / 30%));
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  zoom: var(--settings-scale, 1);
+  transform: translateX(40px);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+#modal.ReactModal__Content--after-open {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+#modal.ReactModal__Content--before-close {
+  opacity: 0;
+  transform: translateX(40px);
 }
 
 /* fixes for font size on extension */

@@ -8,7 +8,7 @@ function MainModal({ modalClose }) {
   return (
     <div className="frame">
       <ModalTopBar onClose={modalClose} />
-      <Settings changeTab={() => {}} currentTab="settings" onSectionChange={() => {}} />
+      <Settings />
     </div>
   );
 }

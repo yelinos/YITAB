@@ -8,7 +8,6 @@ function Section({ title, subtitle, icon, onClick, children }) {
         {icon}
         <div className="content">
           <span className="title">{title}</span>
-          <span className="subtitle">{subtitle}</span>
         </div>
       </div>
       <div className="action">

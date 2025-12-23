@@ -1,9 +1,9 @@
 /**
  * It returns a random colour or random gradient as a style object
- * @param type - The type of the style. This is used to determine which style builder to use.
+ * @param mode - The colour mode.
  * @returns An object with two properties: type and style.
  */
-export function randomColourStyleBuilder(type) {
+export function randomColourStyleBuilder(mode) {
   // randomColour based on https://stackoverflow.com/a/5092872
   const randomColour = () =>
     '#000000'.replace(/0/g, () => {
@@ -11,7 +11,7 @@ export function randomColourStyleBuilder(type) {
     });
   let style = `background:${randomColour()};`;
 
-  if (type === 'random_gradient') {
+  if (mode === 'random_gradient') {
     const directions = [
       'to right',
       'to left',
@@ -29,6 +29,7 @@ export function randomColourStyleBuilder(type) {
 
   return {
     type: 'colour',
+    colourMode: mode,
     style,
   };
 }

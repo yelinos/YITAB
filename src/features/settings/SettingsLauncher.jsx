@@ -30,7 +30,7 @@ export default function SettingsLauncher() {
         onRequestClose={() => setOpen(false)}
         isOpen={open}
         className="Modal mainModal"
-        overlayClassName="Overlay"
+        overlayClassName="Overlay settingsOverlay"
         ariaHideApp={false}
       >
         <MainModal modalClose={() => setOpen(false)} />
@@ -38,4 +38,3 @@ export default function SettingsLauncher() {
     </>
   );
 }
-

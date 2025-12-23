@@ -10,7 +10,7 @@ import './scss/index.scss';
 
 /**
  * Background component - Manages and displays backgrounds
- * Supports: API images, custom images, colors, gradients, videos, and photo packs
+ * Supports: custom images, colors, gradients, and videos
  */
 export default function Background() {
   const { backgroundData, updateBackground, resetBackground } = useBackgroundState();
@@ -26,11 +26,7 @@ export default function Background() {
       {backgroundData.video ? (
         <BackgroundVideo url={backgroundData.url} filterStyle={filterStyle} />
       ) : (
-        <BackgroundImage
-          photoInfo={backgroundData.photoInfo}
-          currentAPI={backgroundData.currentAPI}
-          url={backgroundData.url}
-        />
+        <BackgroundImage />
       )}
       <div id="backgroundFilterOverlay" style={overlayFilterStyle} />
     </>

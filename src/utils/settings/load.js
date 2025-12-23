@@ -59,27 +59,193 @@ export function loadSettings(hotreload) {
     document.head.insertAdjacentHTML('beforeend', '<style id="customcss">' + css + '</style>');
   }
 
-  const font = localStorage.getItem('font');
-  if (font) {
-    let url = '';
-    if (localStorage.getItem('fontGoogle') === 'true') {
-      url = `@import url('https://fonts.googleapis.com/css2?family=${font}&display=swap');`;
-    }
-
-    document.head.insertAdjacentHTML(
-      'beforeend',
-      `
-        <style id='customfont'>
-          ${url}
-          * {
-            font-family: '${font}', 'Lexend Deca', 'Montserrat', sans-serif !important;
-            font-weight: ${localStorage.getItem('fontweight')};
-            font-style: ${localStorage.getItem('fontstyle')};
-          }
-        </style>
-      `,
-    );
+  const legacyFont = localStorage.getItem('font');
+  if (!localStorage.getItem('fontEnglish') && legacyFont) {
+    localStorage.setItem('fontEnglish', legacyFont);
   }
+  if (!localStorage.getItem('fontChinese')) {
+    localStorage.setItem('fontChinese', 'system');
+  }
+  if (localStorage.getItem('font')) {
+    localStorage.removeItem('font');
+  }
+  if (localStorage.getItem('fontGoogle')) {
+    localStorage.removeItem('fontGoogle');
+  }
+  if (localStorage.getItem('fontstyle')) {
+    const legacyStyle = localStorage.getItem('fontstyle');
+    localStorage.setItem('fontItalic', legacyStyle === 'italic' || legacyStyle === 'oblique');
+    localStorage.removeItem('fontstyle');
+  }
+
+  const allowedEnglishFonts = [
+    'system',
+    'Lexend Deca',
+    'Montserrat',
+    'Arial',
+    'Helvetica',
+    'Georgia',
+    'Times New Roman',
+  ];
+  const allowedChineseFonts = [
+    'system',
+    'KaiTi',
+    'STKaiti',
+    'SimSun',
+    'Microsoft YaHei',
+    'PingFang SC',
+    'Noto Serif SC',
+  ];
+  const rawEnglish = localStorage.getItem('fontEnglish') || 'system';
+  const rawChinese = localStorage.getItem('fontChinese') || 'system';
+  const safeEnglish = allowedEnglishFonts.includes(rawEnglish) ? rawEnglish : 'system';
+  const safeChinese = allowedChineseFonts.includes(rawChinese) ? rawChinese : 'system';
+  if (safeEnglish !== rawEnglish) {
+    localStorage.setItem('fontEnglish', safeEnglish);
+  }
+  if (safeChinese !== rawChinese) {
+    localStorage.setItem('fontChinese', safeChinese);
+  }
+  const fontWeight = localStorage.getItem('fontweight') || 400;
+  const fontStyle = localStorage.getItem('fontItalic') === 'true' ? 'italic' : 'normal';
+  const webFonts = ['Lexend Deca', 'Montserrat'];
+  const latinRange =
+    'U+0000-00FF, U+0100-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2070-209F, ' +
+    'U+20A0-20CF, U+2113, U+2122, U+2190-21FF, U+2C60-2C7F, U+A720-A7FF, ' +
+    'U+FEFF, U+FFFD';
+  const cjkRange =
+    'U+2E80-2FFF, U+3000-303F, U+3040-30FF, U+3100-312F, U+3130-318F, ' +
+    'U+31A0-31BF, U+31C0-31EF, U+3200-33FF, U+3400-4DBF, U+4E00-9FFF, ' +
+    'U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+1F200-1F2FF, ' +
+    'U+20000-2A6DF, U+2A700-2B73F, U+2B740-2B81F, U+2B820-2CEAF, U+2CEB0-2EBEF, ' +
+    'U+30000-3134F';
+  const systemEnglishFonts = [
+    'SF Pro Text',
+    'SF Pro Display',
+    'Segoe UI',
+    'Helvetica Neue',
+    'Arial',
+    'Noto Sans',
+    'Roboto',
+    'Ubuntu',
+    'Cantarell',
+    'Fira Sans',
+    'Droid Sans',
+  ];
+  const systemChineseFonts = [
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'SimSun',
+    'STHeiti',
+    'Heiti SC',
+    'WenQuanYi Micro Hei',
+    'Noto Sans CJK SC',
+    'Noto Sans SC',
+    'Source Han Sans SC',
+    'Noto Serif SC',
+  ];
+  const genericFamilies = new Set([
+    'serif',
+    'sans-serif',
+    'monospace',
+    'cursive',
+    'fantasy',
+    'system-ui',
+    'ui-serif',
+    'ui-sans-serif',
+    'ui-monospace',
+    'ui-rounded',
+    'emoji',
+    'math',
+    'fangsong',
+  ]);
+  const uniqueFonts = (list) => [...new Set(list.filter(Boolean))];
+  const formatFamily = (name) =>
+    genericFamilies.has(name) ? name : `'${name.replace(/'/g, "\\'")}'`;
+  const buildLocalSource = (list) =>
+    uniqueFonts(list).map((name) => `local('${name.replace(/'/g, "\\'")}')`).join(', ');
+
+  const englishCandidates =
+    safeEnglish === 'system'
+      ? systemEnglishFonts
+      : [safeEnglish, ...systemEnglishFonts];
+  const chineseCandidates =
+    safeChinese === 'system'
+      ? systemChineseFonts
+      : [safeChinese, ...systemChineseFonts];
+  const useEnglishAlias = !webFonts.includes(safeEnglish);
+  const englishFamily = useEnglishAlias ? 'YitabEnglish' : safeEnglish;
+  const chineseFamily = 'YitabChinese';
+  const fallbackStack = [
+    'system-ui',
+    '-apple-system',
+    'BlinkMacSystemFont',
+    'Segoe UI',
+    'Helvetica Neue',
+    'Arial',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'SimSun',
+    'Noto Sans CJK SC',
+    'Noto Sans SC',
+    'Noto Serif SC',
+    'sans-serif',
+  ]
+    .map(formatFamily)
+    .join(', ');
+
+  document.head.insertAdjacentHTML(
+    'beforeend',
+    `
+      <style id='customfont'>
+        * {
+          font-family: ${formatFamily(englishFamily)}, ${formatFamily(
+      chineseFamily,
+    )}, ${fallbackStack} !important;
+          font-weight: ${fontWeight};
+          font-style: ${fontStyle};
+        }
+        ${useEnglishAlias
+      ? `@font-face {
+          font-family: 'YitabEnglish';
+          src: ${buildLocalSource(englishCandidates)};
+          font-display: swap;
+          unicode-range: ${latinRange};
+        }`
+      : ''}
+        @font-face {
+          font-family: 'YitabChinese';
+          src: ${buildLocalSource(chineseCandidates)};
+          font-display: swap;
+          unicode-range: ${cjkRange};
+        }
+      </style>
+    `,
+  );
+
+  const clampScale = (value, min, max, fallback) => {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) {
+      return fallback;
+    }
+    return Math.min(max, Math.max(min, numeric));
+  };
+  const rawScreenScale = localStorage.getItem('screenScale');
+  const rawSettingsScale = localStorage.getItem('settingsScale');
+  const screenScale = clampScale(rawScreenScale ?? 100, 50, 200, 100);
+  const settingsScale = clampScale(rawSettingsScale ?? 100, 50, 200, 100);
+
+  if (String(screenScale) !== rawScreenScale) {
+    localStorage.setItem('screenScale', screenScale);
+  }
+  if (String(settingsScale) !== rawSettingsScale) {
+    localStorage.setItem('settingsScale', settingsScale);
+  }
+
+  document.documentElement.style.setProperty('--screen-scale', `${screenScale / 100}`);
+  document.documentElement.style.setProperty('--settings-scale', `${settingsScale / 100}`);
 
   // everything below this shouldn't run on a hot reload event
   if (hotreload === true) {

@@ -7,7 +7,6 @@ function Content(props) {
   return (
     <div className="content">
       <span className="title">{props.title}</span>
-      <span className="subtitle">{props.subtitle}</span>
     </div>
   );
 }

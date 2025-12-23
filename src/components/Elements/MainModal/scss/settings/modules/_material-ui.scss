@@ -120,6 +120,14 @@ legend,
   width: 300px !important;
 }
 
+#modal {
+  .MuiTextField-root,
+  .MuiFormControl-root,
+  .MuiSlider-root {
+    width: 100% !important;
+  }
+}
+
 .Mui-disabled {
   color: #818181 !important;
   cursor: not-allowed;

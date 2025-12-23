@@ -8,25 +8,20 @@ export function useBackgroundState() {
     url: '',
     style: '',
     type: '',
-    currentAPI: '',
     video: false,
-    photoInfo: {
-      hidden: false,
-      offline: false,
-      photographerURL: '',
-      photoURL: '',
-    },
+    photoInfo: {},
   });
 
   const updateBackground = useCallback((newData) => {
-    setBackgroundData((prev) => ({
-      ...prev,
-      ...newData,
-      photoInfo: {
-        ...prev.photoInfo,
-        ...(newData.photoInfo || {}),
-      },
-    }));
+    setBackgroundData((prev) => {
+      const next = { ...prev, ...newData };
+      if ('photoInfo' in newData) {
+        next.photoInfo = newData.photoInfo || {};
+      } else {
+        next.photoInfo = prev.photoInfo;
+      }
+      return next;
+    });
   }, []);
 
   const resetBackground = useCallback(() => {
@@ -34,9 +29,8 @@ export function useBackgroundState() {
       url: '',
       style: '',
       type: '',
-      currentAPI: '',
       video: false,
-      photoInfo: { hidden: true },
+      photoInfo: {},
     });
   }, []);
 

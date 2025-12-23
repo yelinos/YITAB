@@ -4,9 +4,9 @@ import { Row, Content, Action } from 'components/Layout/Settings/Item';
 import values from 'utils/data/slider_values.json';
 import { backgroundImageEffects } from '../optionTypes';
 
-const EffectsSettings = ({ backgroundFilter, onFilterChange }) => {
+const EffectsSettings = ({ backgroundFilter, onFilterChange, final = true }) => {
   return (
-    <Row final={true}>
+    <Row final={final}>
       <Content
         title={variables.getMessage('modals.main.settings.sections.background.effects.title')}
         subtitle={variables.getMessage(

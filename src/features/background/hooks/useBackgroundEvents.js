@@ -20,26 +20,23 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
     };
 
     const handleVisibilityToggle = () => {
-      const element = document.getElementById(backgroundData.video ? 'backgroundVideo' : 'backgroundImage');
-      const photoInfo = document.querySelector('.photoInformation');
+      const element = document.getElementById(
+        backgroundData.video ? 'backgroundVideo' : 'backgroundImage',
+      );
       const isEnabled = localStorage.getItem('background') !== 'false';
 
       if (!isEnabled) {
         element?.style.setProperty('display', 'none');
-        if (!backgroundData.photoInfo?.hidden) photoInfo?.style.setProperty('display', 'none');
         return;
       }
 
       element?.style.setProperty('display', 'block');
-      if (!backgroundData.photoInfo?.hidden) photoInfo?.style.setProperty('display', 'flex');
 
       // Check if refresh needed
       const type = localStorage.getItem('backgroundType');
       const needsRefresh =
-        (type !== backgroundData.type && !(backgroundData.photoInfo?.offline && type === backgroundData.type)) ||
-        (backgroundData.type === 'api' && localStorage.getItem('backgroundAPI') !== backgroundData.currentAPI) ||
-        (backgroundData.type === 'custom' && localStorage.getItem('customBackground') !== backgroundData.url) ||
-        (backgroundData.photoInfo?.pun && JSON.parse(localStorage.getItem('backgroundExclude') || '[]').includes(backgroundData.photoInfo.pun));
+        type !== backgroundData.type ||
+        (backgroundData.type === 'custom' && localStorage.getItem('customBackground') !== backgroundData.url);
 
       if (needsRefresh) refreshBackground();
     };
