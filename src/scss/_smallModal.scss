@@ -1,69 +1,88 @@
 @use 'variables' as *;
+@use 'mixins' as *;
 
 .smallModal {
   @extend %tab-text;
 
+  @include glass($opacity: 0.9, $blur: 40px);
+  border-radius: $radius-xl;
+  padding: 24px;
+  width: 340px;
   display: flex;
-  flex-flow: column;
-  gap: 15px;
-  padding: 15px;
-  width: 320px;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: $shadow-lg;
+  animation: popIn 0.35s $ease-spring;
 
-  @include themed {
-    background: t($modal-secondary-colour);
+  // Title area
+  .shareHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .close {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.05);
+      transition: all 0.2s;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.1);
+        transform: rotate(90deg);
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+
+  // Inputs
+  input[type='text'] {
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid transparent;
+    border-radius: $radius-md;
+    padding: 12px 16px;
+    font-size: 1rem;
+    color: inherit;
+    transition: all 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+
+    &:focus {
+      background: #fff;
+      border-color: $harmony-blue;
+      box-shadow: 0 0 0 4px rgba(10, 89, 247, 0.1);
+    }
+
+    @include themed {
+      color: t($color);
+    }
   }
 
   .resetFooter {
     display: flex;
-    flex-flow: row;
     justify-content: flex-end;
-    gap: 20px;
+    gap: 12px;
+    margin-top: 8px;
   }
 
   .tooltipTitle {
-    @include themed {
-      background: t($modal-sidebar);
-      box-shadow: 0 0 0 1px t($modal-sidebar-active);
-      color: t($color);
-    }
-  }
-
-  input[type='text'] {
-    @include themed {
-      background: t($modal-sidebar);
-      border-radius: t($border-radius);
-      box-shadow: 0 0 0 1px t($modal-sidebar-active);
-      padding: 11px;
-      flex: 1;
-      color: t($color);
-    }
-
-    border: none;
-    outline: none;
-  }
-}
-
-.shareHeader {
-  display: flex;
-  flex-flow: row;
-  justify-content: space-between;
-  align-items: center;
-
-  .close {
-    padding: 15px;
-    place-items: center;
-    display: grid;
-    cursor: pointer;
-    transition: 0.3s;
-
-    @include themed {
-      border-radius: t($border-radius);
-    }
-
-    &:hover {
-      @include themed {
-        background: t($modal-sidebar-active);
-      }
-    }
+    @include glass($opacity: 0.9, $border: false);
+    border-radius: $radius-sm;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    box-shadow: $shadow-sm;
   }
 }

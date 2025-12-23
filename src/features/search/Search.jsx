@@ -12,19 +12,27 @@ import './search.scss';
 
 import searchEngines from './search_engines.json';
 
-// Custom icon for Youdao (有道)
+// Custom icon for Youdao (有) - Stylized Character (Official Stroke Data)
 const YoudaoIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" {...props}>
-    <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.15" />
-    <text x="12" y="16" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">有</text>
+  <svg viewBox="0 0 1024 1024" fill="currentColor" width="1em" height="1em" {...props}>
+    <g transform="translate(0, 900) scale(1, -1)">
+      <path d="M 472 626 Q 601 647 868 646 Q 890 646 896 656 Q 902 669 883 684 Q 817 730 754 712 Q 714 705 486 666 L 435 659 Q 306 644 162 625 Q 138 622 156 603 Q 190 572 233 581 Q 321 606 421 619 L 472 626 Z" />
+      <path d="M 411 492 Q 442 549 472 626 L 486 666 Q 513 750 539 800 Q 546 810 540 821 Q 533 831 500 849 Q 476 861 466 857 Q 453 853 455 837 Q 465 753 437 664 Q 436 663 435 659 L 421 619 Q 354 462 198 305 Q 149 259 79 199 Q 72 190 78 188 Q 87 185 98 191 Q 291 290 388 451 L 411 492 Z" />
+      <path d="M 426 226 Q 430 283 435 324 L 438 351 Q 442 421 448 444 Q 449 451 449 456 C 451 474 451 474 427 485 Q 418 491 411 492 C 383 504 381 480 388 451 Q 418 337 366 150 Q 356 120 344 99 Q 323 63 353 17 L 355 15 Q 362 0 372 6 Q 408 27 424 197 L 426 226 Z" />
+      <path d="M 449 456 Q 525 472 604 489 Q 625 495 630 484 Q 651 429 649 119 Q 643 50 639 43 Q 635 37 615 41 Q 587 48 559 55 Q 540 61 540 51 Q 598 2 631 -35 Q 644 -54 660 -58 Q 670 -62 678 -52 Q 717 -1 716 52 Q 680 424 707 473 Q 719 492 707 503 Q 685 522 648 536 Q 629 543 614 536 Q 542 497 427 485 C 397 481 420 450 449 456 Z" />
+      <path d="M 435 324 Q 441 323 452 324 Q 531 337 590 346 Q 615 350 605 364 Q 593 379 567 383 Q 536 386 438 351 C 410 341 405 326 435 324 Z" />
+      <path d="M 424 197 Q 428 197 435 197 Q 526 209 593 215 Q 618 218 609 232 Q 599 248 572 253 Q 539 259 426 226 C 397 218 394 197 424 197 Z" />
+    </g>
   </svg>
 );
 
-// Custom icon for Iciba/Kingsoft (金山词霸)
+// Custom icon for Iciba (金山词霸) - Stylized Dictionary/Book
 const IcibaIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" {...props}>
-    <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.15" />
-    <text x="12" y="16" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">金</text>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="1em" height="1em" {...props}>
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    <path d="M9 7h6" />
+    <path d="M9 11h6" />
   </svg>
 );
 
@@ -115,6 +123,8 @@ function Search() {
   const [currentEngine, setCurrentEngine] = useState(() => getSearchEngine('web'));
   const [showEngineList, setShowEngineList] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [dropdownPlacement, setDropdownPlacement] = useState('bottom');
+  const [dropdownMaxHeight, setDropdownMaxHeight] = useState(null);
   const engineDropdownRef = useRef(null);
   const resolveSearchEngineLayout = useCallback(() => {
     return localStorage.getItem('searchEngineLayout') === 'horizontal' ? 'horizontal' : 'vertical';
@@ -355,6 +365,11 @@ function Search() {
     window.location.href = template.replace('{query}', encodeURIComponent(query));
   }, [containsChinese, currentEngine, getSearchEngine, searchMode]);
 
+  const searchScale = Math.max(
+    SEARCH_SIZE_MIN,
+    Math.min(SEARCH_SIZE_MAX, Number(searchSize) || SEARCH_SIZE_DEFAULT),
+  ) / 100;
+
   const toggleSearchEngineList = useCallback(() => {
     setShowEngineList((previous) => !previous);
   }, []);
@@ -489,6 +504,29 @@ function Search() {
     // Don't emit refresh here - we've already updated the state directly
   }, [getEngineStorageKey, searchMode]);
 
+  const updateDropdownLayout = useCallback(() => {
+    if (!engineDropdownRef.current) {
+      return;
+    }
+    const anchor = engineDropdownRef.current.closest('.searchBar');
+    if (!anchor) {
+      return;
+    }
+    const rect = anchor.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const offset = 12;
+    const availableBelow = Math.max(0, viewportHeight - rect.bottom - offset);
+    const availableAbove = Math.max(0, rect.top - offset);
+    const totalScale = getScreenScale() * searchScale || 1;
+    const flipThreshold = 140;
+    const shouldFlip = availableBelow < flipThreshold && availableAbove > availableBelow;
+    const maxHeight = shouldFlip ? availableAbove : availableBelow;
+    const normalizedMaxHeight = maxHeight / totalScale;
+
+    setDropdownPlacement(shouldFlip ? 'top' : 'bottom');
+    setDropdownMaxHeight(normalizedMaxHeight > 0 ? normalizedMaxHeight : null);
+  }, [getScreenScale, searchScale]);
+
   // Switch engine when search mode changes
   useEffect(() => {
     setCurrentEngine(getSearchEngine(searchMode));
@@ -538,6 +576,24 @@ function Search() {
     }
   }, [isPositionEditing, showEngineList]);
 
+  useLayoutEffect(() => {
+    if (!showEngineList) {
+      setDropdownPlacement('bottom');
+      setDropdownMaxHeight(null);
+      return;
+    }
+    updateDropdownLayout();
+  }, [position.left, position.top, searchEngineLayout, searchMode, searchSize, showEngineList, updateDropdownLayout]);
+
+  useEffect(() => {
+    if (!showEngineList) {
+      return;
+    }
+    const handleResize = () => updateDropdownLayout();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [showEngineList, updateDropdownLayout]);
+
   useEffect(() => {
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
@@ -586,14 +642,17 @@ function Search() {
   const engineButtonStyle = engineStyle.accent
     ? { '--engine-accent': engineStyle.accent }
     : undefined;
-  const searchScale = Math.max(
-    SEARCH_SIZE_MIN,
-    Math.min(SEARCH_SIZE_MAX, Number(searchSize) || SEARCH_SIZE_DEFAULT),
-  ) / 100;
-  const searchDropdownClass =
-    searchEngineLayout === 'horizontal'
-      ? 'searchDropdown searchDropdownHorizontal'
-      : 'searchDropdown searchDropdownVertical';
+  const searchDropdownPlacementClass = dropdownPlacement === 'top' ? 'searchDropdownTop' : '';
+  const searchDropdownClass = [
+    'searchDropdown',
+    searchEngineLayout === 'horizontal' ? 'searchDropdownHorizontal' : 'searchDropdownVertical',
+    searchDropdownPlacementClass,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const searchDropdownStyle = dropdownMaxHeight
+    ? { '--dropdown-max-height': `${dropdownMaxHeight}px` }
+    : undefined;
   const searchComponentClass = [
     'searchComponents',
     isPositionEditing ? 'searchComponentsEditable' : '',
@@ -612,20 +671,20 @@ function Search() {
     <>
       {isPositionEditing
         ? createPortal(
-            <div className="searchPositionToolbar">
-              <span className="searchPositionHint">
-                {variables.getMessage('widgets.search_position.hint')}
-              </span>
-              <button
-                type="button"
-                className="searchPositionDone"
-                onClick={endPositionEditing}
-              >
-                {variables.getMessage('widgets.search_position.done')}
-              </button>
-            </div>,
-            document.body,
-          )
+          <div className="searchPositionToolbar">
+            <span className="searchPositionHint">
+              {variables.getMessage('widgets.search_position.hint')}
+            </span>
+            <button
+              type="button"
+              className="searchPositionDone"
+              onClick={endPositionEditing}
+            >
+              {variables.getMessage('widgets.search_position.done')}
+            </button>
+          </div>,
+          document.body,
+        )
         : null}
       <div
         ref={searchContainerRef}
@@ -701,6 +760,7 @@ function Search() {
                           'modals.main.settings.sections.search.search_engine',
                         )}
                         id="search-engine-list"
+                        style={searchDropdownStyle}
                       >
                         {getEnginesForMode(searchMode).map((engine) => {
                           const isActive = engine.id === currentEngine?.id;

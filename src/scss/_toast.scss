@@ -1,41 +1,45 @@
 @use 'variables' as *;
+@use 'mixins' as *;
 
-.Toastify__toast-body {
-  font-size: 16px !important;
-  padding: 15px 20px !important;
+.Toastify__toast-container {
+  padding: 16px !important;
+  width: auto !important;
 }
 
 .Toastify__toast {
-  border-radius: 12px !important;
-  height: auto !important;
-  width: auto !important;
-  min-width: auto !important;
-  padding: 10px !important;
+  @include glass($opacity: 0.85, $blur: 24px);
+  border-radius: $radius-lg !important;
+  padding: 12px 16px !important;
+  box-shadow: $shadow-lg !important;
+  margin-bottom: 12px !important;
+  font-family: inherit !important;
+  overflow: hidden;
+  cursor: pointer;
+
+  // Dark mode adjustment via mixins
+  @include themed {
+    color: t($color) !important;
+  }
+}
+
+.Toastify__toast-body {
+  font-size: 0.95rem !important;
+  font-weight: 500;
+  padding: 0 !important;
+  color: #333;
 }
 
 .Toastify__close-button {
-  align-self: center !important;
-  color: var(--modal-text) !important;
+  color: rgba(0, 0, 0, 0.4) !important;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #000 !important;
+  }
 }
 
-/* .Toastify__progress-bar--default {
+.Toastify__progress-bar {
+  background: linear-gradient(90deg, $harmony-blue, $harmony-cyan) !important;
   height: 3px !important;
-  background: var(--modal-text) !important;
-  color: var(--modal-text) !important;
-} */
-
-.Toastify__toast-container {
-  width: auto !important;
-}
-
-.Toastify__toast--default {
-  @extend %basic;
-}
-
-.Toastify__toast--info {
-  @extend %basic;
-}
-
-.Toastify__progress-bar--info {
-  background-color: gold !important;
+  border-radius: 2px;
 }

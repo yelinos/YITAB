@@ -1,27 +1,46 @@
 @use 'scss/variables' as *;
+@use 'scss/mixins' as *;
 
 .searchBar {
   display: flex;
-  border-radius: 12px;
-  justify-content: flex-start;
-  flex-direction: row;
-  width: clamp(320px, 40vw, 560px);
+  position: relative;
+  align-items: center;
+  width: clamp(320px, 45vw, 600px);
+  height: 52px;
+  padding: 4px;
+
+  // Glassmorphism Pill
+  @include glass($opacity: 0.7, $blur: 40px);
+  border-radius: $radius-full;
+  transition: all 0.3s $ease-spring;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.85);
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+
+  &:focus-within {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: $shadow-lg;
+    transform: scale(1.02);
+  }
 
   input[type='text'] {
-    @extend %basic;
-
-    outline: none;
+    background: transparent;
     border: none;
-    font-size: 1.2rem;
-    padding: 12px 36px 12px 20px;
+    outline: none;
+    font-size: 1.1rem;
+    font-weight: 500;
+    padding: 0 16px;
     flex: 1;
-    min-width: 0;
-    width: 100%;
+    height: 100%;
+    color: #333; // Always dark text inside the light pill for contrast
+    caret-color: $harmony-blue;
 
     &::placeholder {
-      @include themed {
-        color: t($color);
-      }
+      color: rgba(0, 0, 0, 0.4);
+      font-weight: 400;
     }
   }
 }
@@ -31,49 +50,49 @@
   display: flex;
   align-items: center;
   flex: 1;
-  min-width: 0;
+  height: 100%;
 }
 
 .searchClear {
   position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.1);
   border: none;
-  background: transparent;
-  padding: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  cursor: pointer;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  transition: all 0.2s;
+  color: #555;
 
-  @include themed {
-    color: t($sub-color);
-  }
-
-  &:hover,
-  &:focus {
-    @include themed {
-      background: t($btn-background-hover);
-      color: t($color);
-    }
+  &:hover {
+    background: rgba(0, 0, 0, 0.2);
+    transform: scale(1.1);
   }
 
   svg {
-    font-size: 1rem;
+    width: 14px;
+    height: 14px;
   }
 }
 
 .searchIcons {
   display: flex;
-  gap: 10px;
-  margin-top: 1px;
-  margin-right: 10px;
+  align-items: center;
+  padding-left: 6px;
 
-  .tooltip {
-    max-height: 44px;
+  .navbarButton {
+    @include basic-icon-button(10px, 1.3rem, ui);
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--engine-accent, rgba(0, 0, 0, 0.6)) !important;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.05) !important;
+      color: var(--engine-accent, $harmony-blue) !important;
+    }
   }
 }
 
@@ -83,316 +102,164 @@
   flex-flow: column;
   transform: scale(var(--search-scale, 1));
   transform-origin: top left;
+  z-index: 100;
 
-  .searchIcons .navbarButton {
-    @include basic-icon-button(12px, 1.2rem, ui);
-  }
-}
+  &.searchComponentsEditable {
+    cursor: grab;
 
-.searchComponentsInitializing {
-  visibility: hidden;
-}
-
-.searchComponentsEditable {
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-}
-
-.searchComponentsDragging {
-  cursor: grabbing;
-}
-
-.searchComponentsEditable .searchMain {
-  pointer-events: none;
-  outline: 1px dashed rgb(255 255 255 / 45%);
-  outline-offset: 6px;
-}
-
-.searchPositionToolbar {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 20px;
-  border-radius: 16px;
-  font-size: 1rem;
-  white-space: nowrap;
-  z-index: 9999;
-  pointer-events: auto;
-  backdrop-filter: blur(12px);
-  animation: toolbar-fade-in 0.3s ease;
-
-  @include themed {
-    background: rgb(0 0 0 / 65%);
-    color: #fff;
-    box-shadow: 0 8px 32px rgb(0 0 0 / 25%), 0 0 0 1px rgb(255 255 255 / 10%);
-  }
-}
-
-@keyframes toolbar-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.searchPositionHint {
-  opacity: 0.85;
-  font-weight: 500;
-}
-
-.searchPositionDone {
-  border: none;
-  border-radius: 10px;
-  padding: 8px 16px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  background: #fff;
-  color: #111;
-  transition: all 0.2s ease;
-
-  &:hover,
-  &:focus {
-    background: #f0f0f0;
-    transform: scale(1.02);
-  }
-
-  &:active {
-    transform: scale(0.98);
-  }
-}
-
-.searchIcons .navbarButton.searchEngineButton {
-  @include themed {
-    color: var(--engine-accent, #{t($color)});
-  }
-
-  border: 1px solid var(--engine-accent, transparent);
-}
-
-.searchIcons .navbarButton.searchEngineButton:hover,
-.searchIcons .navbarButton.searchEngineButton:focus,
-.searchIcons .navbarButton.searchEngineButton:active {
-  @include themed {
-    box-shadow: 0 0 0 1px var(--engine-accent, #{t($color)});
-  }
-}
-
-.searchEngineSelector {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.searchDropdown {
-  @extend %basic;
-
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 10;
-  margin-top: 8px;
-  display: flex;
-  align-content: flex-start;
-  transition: 0.5s;
-  transform-origin: top left;
-  animation: search-dropdown-in 0.16s ease-out;
-
-  button {
-    background: #fff;
-    border: 1px solid rgb(0 0 0 / 6%);
-    color: #222;
-    font: inherit;
-    padding: 0.5rem;
-    cursor: pointer;
-    border-radius: 12px;
-    display: flex;
-    gap: 8px;
-
-    &:hover,
-    &:focus {
-      background: #f3f3f3;
+    .searchMain {
+      pointer-events: none;
+      outline: 2px dashed rgba(255, 255, 255, 0.5);
+      border-radius: $radius-lg;
+      padding: 20px;
     }
   }
-}
-
-.searchDropdownVertical {
-  flex-flow: column;
-  text-align: left;
-  font-size: 0.58em;
-  width: 200px;
-  max-height: 220px;
-  overflow-y: scroll;
-  overflow-x: hidden;
-  scrollbar-gutter: stable;
-
-  button {
-    padding: 0.45rem;
-    width: 100%;
-    align-items: center;
-    text-align: left;
-  }
-}
-
-.searchDropdownHorizontal {
-  flex-flow: row;
-  text-align: center;
-  font-size: 0.78rem;
-  width: clamp(280px, 34vw, 480px);
-  max-width: min(88vw, 480px);
-  padding: 4px;
-  gap: 4px;
-  overflow-x: scroll;
-  overflow-y: hidden;
-  scrollbar-gutter: stable;
-
-  button {
-    min-width: 86px;
-    padding: 0.6rem 0.4rem;
-    align-items: center;
-    flex-direction: column;
-    justify-content: center;
-    text-align: center;
-    gap: 4px;
-  }
-
-  .searchDropdownLabel {
-    text-align: center;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.searchDropdownVertical,
-.searchDropdownHorizontal {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(0 0 0 / 35%) rgb(0 0 0 / 10%);
-}
-
-.searchDropdownVertical::-webkit-scrollbar,
-.searchDropdownHorizontal::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.searchDropdownVertical::-webkit-scrollbar-thumb,
-.searchDropdownHorizontal::-webkit-scrollbar-thumb {
-  background-color: rgb(0 0 0 / 35%);
-  border-radius: 999px;
-}
-
-.searchDropdownVertical::-webkit-scrollbar-track,
-.searchDropdownHorizontal::-webkit-scrollbar-track {
-  background-color: rgb(0 0 0 / 10%);
-  border-radius: 999px;
-}
-
-.searchDropdownListActive {
-  background: #e6e6e6;
-  color: #1f1f1f;
-}
-
-.searchDropdownListActive:hover,
-.searchDropdownListActive:focus {
-  background: #dedede;
-}
-
-.searchDropdownIcon {
-  font-size: 1rem;
-}
-
-.searchDropdownLabel {
-  flex: 1;
-}
-
-.searchDropdownHorizontal .searchDropdownIcon {
-  font-size: 1.2rem;
-}
-
-.searchMain {
-  display: flex;
-  flex-flow: column;
-  animation: fade-in 2s;
-
-  @keyframes fade-in {
-    0% {
-      opacity: 0;
-    }
-
-    100% {
-      opacity: 1;
-    }
-  }
-}
-
-.searchRow {
-  display: flex;
-  flex-flow: row;
-  align-items: flex-end;
 }
 
 .searchStack {
   display: flex;
-  flex-flow: column;
-  gap: 14px;
-  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
 }
 
+// Search Type Toggles (Web, Image, Translate)
 .searchTypeToggle {
   display: flex;
+  gap: 20px;
+  padding-left: 24px;
+  margin-bottom: 4px;
+
+  .searchTypeOption {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    position: relative;
+    padding: 4px 0;
+    transition: all 0.3s;
+
+    &.searchTypeActive {
+      color: #fff;
+      font-weight: 600;
+      transform: scale(1.05);
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: $harmony-cyan;
+        border-radius: 2px;
+        box-shadow: 0 0 8px $harmony-cyan;
+      }
+    }
+
+    &:hover:not(.searchTypeActive) {
+      color: rgba(255, 255, 255, 0.9);
+    }
+  }
+}
+
+// Dropdowns
+.searchDropdown {
+  @include glass($opacity: 0.9, $blur: 30px);
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  border-radius: $radius-md;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+  max-height: var(--dropdown-max-height, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  animation: popIn 0.3s $ease-spring;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-track {
+    margin: 6px 0;
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+  }
+
+  button {
+    background: transparent;
+    border: none;
+    padding: 10px 14px;
+    border-radius: $radius-sm;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: #333;
+    transition: background 0.2s;
+
+    &:hover,
+    &:focus {
+      background: rgba(0, 0, 0, 0.05);
+      color: $harmony-blue;
+    }
+
+    &.searchDropdownListActive {
+      background: rgba(10, 89, 247, 0.1);
+      color: $harmony-blue;
+      font-weight: 600;
+    }
+  }
+}
+
+.searchDropdownTop {
+  top: auto;
+  bottom: calc(100% + 12px);
+  transform-origin: bottom left;
+}
+
+.searchPositionToolbar {
+  @include glass($opacity: 0.8, $blur: 20px);
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  padding: 12px 24px;
+  border-radius: $radius-full;
+  display: flex;
   align-items: center;
-  gap: 24px;
-  padding-left: 54px;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
+  gap: 16px;
+  z-index: 9999;
+  box-shadow: $shadow-lg;
   color: #fff;
-}
 
-.searchTypeOption {
-  background: none;
-  border: none;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  opacity: 0.35;
-  transition: opacity 0.2s ease;
-}
+  .searchPositionDone {
+    background: $harmony-blue;
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: $radius-full;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s $ease-spring;
 
-.searchTypeOption:hover,
-.searchTypeOption:focus {
-  opacity: 0.55;
-}
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(10, 89, 247, 0.4);
+    }
 
-.searchTypeActive {
-  opacity: 0.7;
-}
-
-@keyframes search-dropdown-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .searchDropdown {
-    animation: none;
+    &:active {
+      transform: scale(0.95);
+    }
   }
 }

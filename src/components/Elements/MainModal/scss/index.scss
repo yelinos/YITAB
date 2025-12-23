@@ -1,5 +1,6 @@
 @use 'sass:map';
 @use 'scss/variables' as *;
+@use 'scss/mixins' as *;
 @use 'modules/topBar' as *;
 @use 'modules/modalTabContent' as *;
 @use 'modules/scrollbars' as *;
@@ -13,6 +14,7 @@
   height: 100vh;
   display: grid;
   place-items: center;
+  transition: all 0.35s ease;
 }
 
 .settingsOverlay {
@@ -20,58 +22,49 @@
   align-items: stretch;
   justify-content: flex-end;
   padding: 0;
-  backdrop-filter: blur(6px) saturate(120%);
-
-  @include themed {
-    background: radial-gradient(circle at 20% 20%, rgb(15 23 42 / 20%), rgb(0 0 0 / 45%));
-  }
+  background: rgba(0, 0, 0, 0.2); // Subtle overlay
+  backdrop-filter: blur(8px);
 }
 
 .Modal {
-  @include themed {
-    color: t($color);
-  }
-
-  box-shadow: 0 0 20px rgb(0 0 0 / 30%);
-  opacity: 1;
-  z-index: -2;
-  border-radius: map.get($modal, 'border-radius');
+  @include glass($opacity: 0.85, $blur: 40px);
+  position: relative;
+  box-shadow: $shadow-lg;
+  border-radius: $radius-lg;
   user-select: none;
-  overflow-y: auto;
-  transform: scale(0);
-  transition: all 0.3s cubic-bezier(0.47, 1.64, 0.41, 0.8);
+  overflow: hidden; // Clean containment
+  transform: scale(0.95);
+  opacity: 0;
+  transition: all 0.4s $ease-spring;
 
   &:focus {
     outline: 0;
-  }
-
-  .modalInfoPage {
-    user-select: text;
   }
 }
 
 .closePositioning {
   position: absolute;
-  top: 3rem;
-  right: 3rem;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
 }
 
 .closeModal {
   display: grid;
   place-items: center;
-  padding: 0.5em;
-  border-radius: 12px;
+  padding: 8px;
+  border-radius: 50%;
   cursor: pointer;
-  transition: 0.5s;
+  transition: all 0.3s;
+  background: rgba(0, 0, 0, 0.05);
 
   svg {
-    font-size: 2em;
+    font-size: 1.5em;
   }
 
   &:hover {
-    @include themed {
-      background: t($modal-sidebar-active);
-    }
+    background: rgba(0, 0, 0, 0.1);
+    transform: rotate(90deg);
   }
 }
 
@@ -88,86 +81,79 @@
 
 .ReactModal__Content--before-close {
   opacity: 0;
-  transform: scale(0);
+  transform: scale(0.95);
 }
 
 #modal {
-  @include themed {
-    --settings-panel-bg: #{t($modal-background)};
-    --settings-panel-border: #{t($modal-sidebar-active)};
-    --settings-panel-shadow: 0 24px 60px rgb(0 0 0 / 30%);
-    --settings-card-bg: #{t($modal-background)};
-    --settings-card-border: #{t($modal-sidebar-active)};
-    --settings-card-divider: #{t($modal-sidebar-active)};
-    --settings-card-shadow: 0 12px 30px rgb(0 0 0 / 10%);
-    --settings-muted: #{t($sub-color)};
-  }
-
-  width: 800px;
+  width: 900px; // Slightly wider for modern feel
   height: 100%;
+  max-width: 95vw;
   margin: 0;
-  background: var(--settings-panel-bg, #f6f5f2);
-  border-radius: 0;
-  border: none;
-  box-shadow: var(--settings-panel-shadow, 0 24px 60px rgb(0 0 0 / 30%));
+  @include glass($opacity: 0.95, $blur: 50px);
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  opacity: 0;
-  zoom: var(--settings-scale, 1);
-  transform: translateX(40px);
-  transition: transform 0.35s ease, opacity 0.35s ease;
+  transform: translateX(100%);
+  transition: transform 0.4s $ease-spring;
+
+  @include themed {
+    background: t($modal-background);
+    color: t($color);
+  }
 }
 
 #modal.ReactModal__Content--after-open {
-  opacity: 1;
   transform: translateX(0);
 }
 
 #modal.ReactModal__Content--before-close {
-  opacity: 0;
-  transform: translateX(40px);
+  transform: translateX(100%);
 }
 
-/* fixes for font size on extension */
-label,
-p {
-  font-size: 1rem;
-}
-
+/* Typography Scale */
 h2 {
-  font-size: 2rem;
-  margin-bottom: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
 }
 
 h3 {
-  font-size: 1.17rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
 }
 
-h5 {
-  font-size: 0.8rem;
+label,
+p {
+  font-size: 1rem;
+  line-height: 1.6;
+  opacity: 0.9;
 }
 
+input[type="text"] {
+  font-family: inherit;
+}
+
+// Loader
 .loaderHolder {
   display: flex;
   gap: 15px;
   flex-flow: column;
   align-items: center;
+  justify-content: center;
+  height: 200px;
 }
 
 #loader {
   display: inline-block;
-  width: 50px;
-  height: 50px;
-
-  @include themed {
-    border: 3px solid t($modal-sidebar);
-    border-radius: 50%;
-    border-top-color: t($modal-sidebar-active);
-  }
-
-  animation: spin 1s ease-in-out infinite;
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  border-top-color: $harmony-blue;
+  animation: spin 0.8s linear infinite;
 }
 
 @keyframes spin {
@@ -176,180 +162,69 @@ h5 {
   }
 }
 
-.headerExtras {
-  display: flex;
-  flex-flow: column;
-  gap: -1px;
-  padding: 10px 0;
+// Settings Item Containers
+.languageSettings,
+.moreSettings {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: $radius-md;
+  transition: background 0.2s;
 
-  div:nth-child(1) {
-    display: flex;
-    flex-flow: column;
-    gap: 10px;
-  }
-
-  form {
-    margin-top: 10px;
-  }
-
-  .link {
-    display: flex;
-    flex-flow: row;
-    gap: 15px;
-    align-items: center;
-  }
-
-  .MuiOutlinedInput-notchedOutline {
-    @include themed {
-      border-color: t($modal-sidebar-active) !important;
-    }
-  }
-}
-
-.headerActions {
-  display: flex;
-  flex-flow: row;
-  gap: 20px;
-  justify-content: center;
-  align-items: center;
-
-  .link {
-    display: flex;
-    flex-flow: row;
-    gap: 15px;
-    align-items: center;
-  }
-}
-
-.marketplaceCondition {
-  display: flex;
-  flex-flow: row !important;
-  gap: -1px;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.languageSettings {
-  margin-bottom: 15px;
-
-  .MuiFormGroup-root {
-    gap: 5px;
-  }
-
-  .MuiFormControl-root {
-    width: 100% !important;
-    gap: 15px;
-
-    .MuiFormControlLabel-root {
-      display: flex;
-      flex-direction: row-reverse;
-      justify-content: space-between;
-      padding: 5px 5px 5px 20px;
-      transition: 0.3s;
-
-      @include themed {
-        background: t($modal-sidebar);
-        border-radius: t($border-radius);
-
-        &:hover {
-          background: t($modal-sidebar-active);
-        }
-      }
-    }
-  }
-}
-
-.sliderTitle {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  padding: 15px 0;
-
-  .link {
-    display: flex;
-    flex-flow: row;
-    gap: 15px;
-    align-items: center;
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
   }
 }
 
 .moreSettings {
+  padding: 20px;
+  margin-top: 16px;
   cursor: pointer;
   display: flex;
-  flex-flow: row;
   justify-content: space-between;
-  padding: 25px;
-  margin-top: 20px;
-  transition: 0.5s;
+  align-items: center;
+  border: 1px solid transparent;
 
-  @include themed {
-    background: t($modal-sidebar);
-    border-radius: t($border-radius);
-    box-shadow: 0 0 0 1px t($modal-sidebar-active);
-
-    &:hover {
-      background: t($modal-sidebar-active);
-    }
-  }
-
-  svg {
-    font-size: 20px;
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: $shadow-sm;
   }
 
   .left {
     display: flex;
-    flex-flow: row;
     align-items: center;
-    gap: 25px;
+    gap: 16px;
 
     svg {
-      @include themed {
-        background-image: t($slight-gradient);
-        box-shadow: t($box-shadow);
-      }
-
-      padding: 15px;
-      border-radius: 100%;
+      padding: 10px;
+      background: rgba(10, 89, 247, 0.1);
+      color: $harmony-blue;
+      border-radius: 12px;
+      font-size: 1.5rem;
     }
   }
 
   .content {
     display: flex;
-    flex-flow: column;
-  }
+    flex-direction: column;
 
-  .action {
-    display: flex;
-    flex-flow: row;
-    gap: 20px;
-    align-items: center;
-  }
-}
+    span:first-child {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
 
-
-.quickLinksSkeleton {
-  .circles {
-    display: flex;
-    flex-flow: row;
-    gap: 5px;
-
-    div {
-      margin-top: 10px;
-      padding: 3px;
-      height: 20px;
-      width: 20px;
-      border-radius: 100%;
-      display: grid;
-      place-items: center;
-
-      @include themed {
-        background-color: t($modal-sidebar-active);
-      }
+    span:last-child {
+      font-size: 0.9rem;
+      opacity: 0.7;
     }
   }
 }
 
-.clockSkeleton {
-  font-size: 30px !important;
-  font-weight: bold;
+.MuiFormControlLabel-root {
+  transition: all 0.2s;
+  border-radius: $radius-md;
+  margin: 4px 0;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.03);
+  }
 }
