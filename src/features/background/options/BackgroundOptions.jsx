@@ -1,8 +1,6 @@
 import variables from 'config/variables';
 import { memo, useState } from 'react';
 
-import { Header } from 'components/Layout/Settings';
-
 import ColourSettings from './Colour';
 import CustomSettings from './Custom';
 import EffectsSettings from './sections/EffectsSettings';
@@ -55,22 +53,7 @@ const BackgroundOptions = memo(({ onBack }) => {
       key: 'background-source',
       content: (
         <>
-          <Header
-            title={
-              showSecondaryHeader
-                ? variables.getMessage('modals.main.navbar.settings')
-                : variables.getMessage('modals.main.settings.sections.background.title')
-            }
-            secondaryTitle={
-              showSecondaryHeader
-                ? variables.getMessage('modals.main.settings.sections.background.title')
-                : undefined
-            }
-            goBack={showSecondaryHeader ? onBack : undefined}
-            setting="background"
-            category="background"
-            element="#backgroundImage"
-          />
+
           <SourceSection
             onTypeChange={(value) => {
               if (value === 'colour' && !localStorage.getItem('backgroundColourMode')) {
@@ -107,7 +90,7 @@ const BackgroundOptions = memo(({ onBack }) => {
       {sections.map((section, index) => (
         <section
           key={section.key}
-          className="settingsCard"
+          className="settingsCard settings-section"
           style={{ '--card-index': index }}
         >
           {section.content}

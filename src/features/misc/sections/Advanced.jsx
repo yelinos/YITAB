@@ -10,11 +10,10 @@ import {
 
 import { exportSettings, importSettings } from 'utils/settings';
 
-import { FileUpload, Radio } from 'components/Form/Settings';
+import { FileUpload } from 'components/Form/Settings';
 import { ResetModal, Button } from 'components/Elements';
 
 import { Header, Row, Content, Action } from 'components/Layout/Settings';
-import languages from '@/i18n/languages.json';
 
 const ADVANCED_SECTION = 'modals.main.settings.sections.advanced';
 
@@ -70,32 +69,29 @@ const DataSection = ({ onOpenResetModal, final = true }) =>
     </div>
   );
 
-function AdvancedOptions({ onOpenStylePresets = () => {} }) {
+const StylePresetsEntry = ({ onOpenStylePresets = () => {}, final = false }) => (
+  <Row final={final}>
+    <Content title={variables.getMessage('modals.main.settings.sections.advanced.style_presets')} />
+    <Action>
+      <Button
+        type="settings"
+        label={variables.getMessage(
+          'modals.main.settings.sections.advanced.style_presets_action',
+        )}
+        onClick={onOpenStylePresets}
+      />
+    </Action>
+  </Row>
+);
+
+function AdvancedDataOptions({ showHeader = true }) {
   const [resetModal, setResetModal] = useState(false);
 
   return (
     <>
-      <Header title={variables.getMessage(`${ADVANCED_SECTION}.title`)} report={false} />
-      <Row>
-        <Content title={variables.getMessage('modals.main.settings.sections.language.title')} />
-        <Action>
-          <div className="languageSettings">
-            <Radio name="language" options={languages} element=".other" />
-          </div>
-        </Action>
-      </Row>
-      <Row>
-        <Content title={variables.getMessage('modals.main.settings.sections.advanced.style_presets')} />
-        <Action>
-          <Button
-            type="settings"
-            label={variables.getMessage(
-              'modals.main.settings.sections.advanced.style_presets_action',
-            )}
-            onClick={onOpenStylePresets}
-          />
-        </Action>
-      </Row>
+      {showHeader ? (
+        <Header title={variables.getMessage(`${ADVANCED_SECTION}.title`)} report={false} />
+      ) : null}
       <DataSection onOpenResetModal={() => setResetModal(true)} final={true} />
       <Modal
         closeTimeoutMS={100}
@@ -111,4 +107,34 @@ function AdvancedOptions({ onOpenStylePresets = () => {} }) {
   );
 }
 
-export { AdvancedOptions as default, AdvancedOptions };
+function AdvancedOptions({ onOpenStylePresets = () => {}, showHeader = true }) {
+  const [resetModal, setResetModal] = useState(false);
+
+  return (
+    <>
+      {showHeader ? (
+        <Header title={variables.getMessage(`${ADVANCED_SECTION}.title`)} report={false} />
+      ) : null}
+      <StylePresetsEntry onOpenStylePresets={onOpenStylePresets} />
+      <DataSection onOpenResetModal={() => setResetModal(true)} final={true} />
+      <Modal
+        closeTimeoutMS={100}
+        onRequestClose={() => setResetModal(false)}
+        isOpen={resetModal}
+        className="Modal resetmodal mainModal"
+        overlayClassName="Overlay resetoverlay"
+        ariaHideApp={false}
+      >
+        <ResetModal modalClose={() => setResetModal(false)} />
+      </Modal>
+    </>
+  );
+}
+
+export {
+  AdvancedOptions as default,
+  AdvancedOptions,
+  AdvancedDataOptions,
+  DataSection,
+  StylePresetsEntry,
+};

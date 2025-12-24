@@ -358,7 +358,7 @@ const buildPreviewStyle = (tokens) => ({
   )})`,
 });
 
-function StylePresets({ onBack }) {
+function StylePresets({ onBack, compactHeader = false }) {
   const [customPresets, setCustomPresets] = useState(loadCustomPresets);
   const [activePresetId, setActivePresetId] = useState(
     (() => {
@@ -604,6 +604,7 @@ function StylePresets({ onBack }) {
         title={variables.getMessage('modals.main.settings.sections.advanced.title')}
         secondaryTitle={variables.getMessage('modals.main.settings.sections.presets.title')}
         goBack={onBack}
+        hideTitle={compactHeader}
       >
         <Button
           type="settings"

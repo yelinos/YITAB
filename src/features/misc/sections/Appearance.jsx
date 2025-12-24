@@ -1,9 +1,11 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 
 import variables from 'config/variables';
 
-import { Checkbox, Dropdown, Radio, Slider } from 'components/Form/Settings';
+import { Checkbox, Dropdown, Slider, Switch } from 'components/Form/Settings';
 import { Header, Row, Content, Action } from 'components/Layout/Settings';
+import { Button } from 'components/Elements';
+import EventBus from 'utils/eventbus';
 import values from 'utils/data/slider_values.json';
 
 const ENGLISH_FONTS = [
@@ -26,40 +28,45 @@ const CHINESE_FONTS = [
   { value: 'Noto Serif SC', text: '思源宋体' },
 ];
 const SCALE_MARKS = values.zoom.filter((mark) => mark.value >= 50 && mark.value <= 200);
-
-const ThemeSelection = () => (
-  <Row>
-    <Content
-      title={variables.getMessage('modals.main.settings.sections.appearance.theme.title')}
-      subtitle={variables.getMessage(
-        'modals.main.settings.sections.appearance.theme.description',
-      )}
-    />
-    <Action>
-      <Radio
-        name="theme"
-        options={[
-          {
-            name: variables.getMessage('modals.main.settings.sections.appearance.theme.auto'),
-            value: 'auto',
-          },
-          {
-            name: variables.getMessage('modals.main.settings.sections.appearance.theme.light'),
-            value: 'light',
-          },
-          {
-            name: variables.getMessage('modals.main.settings.sections.appearance.theme.dark'),
-            value: 'dark',
-          },
-        ]}
-        category="other"
-      />
-    </Action>
-  </Row>
-);
+const LIGHT_UNSUPPORTED_CHINESE_FONTS = new Set(['KaiTi']);
 
 const FontOptions = ({ final = false }) => {
   const fontWeight = 'modals.main.settings.sections.appearance.font.weight';
+  const [chineseFont, setChineseFont] = useState(
+    () => localStorage.getItem('fontChinese') || 'system',
+  );
+  const [weightKey, setWeightKey] = useState(0);
+  const supportsLightWeight = !LIGHT_UNSUPPORTED_CHINESE_FONTS.has(chineseFont);
+  const weightItems = [
+    {
+      value: '300',
+      text: variables.getMessage(fontWeight + '.light'),
+    },
+    {
+      value: '400',
+      text: variables.getMessage(fontWeight + '.normal'),
+    },
+    {
+      value: '700',
+      text: variables.getMessage(fontWeight + '.semi_bold'),
+    },
+  ];
+  const weightOptions = supportsLightWeight
+    ? weightItems
+    : weightItems.filter((item) => item.value !== '300');
+
+  useEffect(() => {
+    if (supportsLightWeight) {
+      return;
+    }
+
+    if (localStorage.getItem('fontweight') === '300') {
+      localStorage.setItem('fontweight', '400');
+      EventBus.emit('refresh', 'other');
+      setWeightKey((value) => value + 1);
+    }
+  }, [supportsLightWeight]);
+
   return (
     <Row final={final}>
       <Content
@@ -80,50 +87,18 @@ const FontOptions = ({ final = false }) => {
           name="fontChinese"
           category="other"
           items={CHINESE_FONTS}
+          onChange={setChineseFont}
         />
-        {/* names are taken from https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight */}
         <Dropdown
+          key={`fontweight-${chineseFont}-${weightKey}`}
           label={variables.getMessage(
             'modals.main.settings.sections.appearance.font.weight.title',
           )}
           name="fontweight"
           category="other"
-          items={[
-            {
-              value: '100',
-              text: variables.getMessage(fontWeight + '.thin'),
-            },
-            {
-              value: '200',
-              text: variables.getMessage(fontWeight + '.extra_light'),
-            },
-            {
-              value: '300',
-              text: variables.getMessage(fontWeight + '.light'),
-            },
-            {
-              value: '400',
-              text: variables.getMessage(fontWeight + '.normal'),
-            },
-            {
-              value: '500',
-              text: variables.getMessage(fontWeight + '.medium'),
-            },
-            {
-              value: '600',
-              text: variables.getMessage(fontWeight + '.semi_bold'),
-            },
-            {
-              value: '700',
-              text: variables.getMessage(fontWeight + '.bold'),
-            },
-            {
-              value: '800',
-              text: variables.getMessage(fontWeight + '.extra_bold'),
-            },
-          ]}
+          items={weightOptions}
         />
-        <Checkbox
+        <Switch
           name="fontItalic"
           text={variables.getMessage(
             'modals.main.settings.sections.appearance.font.style.italic',
@@ -165,16 +140,34 @@ const ScaleOptions = ({ final = false }) => (
   </Row>
 );
 
-function AppearanceOptions() {
+const BackgroundEntry = ({ onOpenBackground = () => {}, final = false }) => (
+  <Row final={final}>
+    <Content
+      title={variables.getMessage('modals.main.settings.sections.background.manage_title')}
+      subtitle={variables.getMessage('modals.main.settings.sections.background.manage_subtitle')}
+    />
+    <Action>
+      <Button
+        type="settings"
+        label={variables.getMessage('modals.main.settings.sections.background.manage_action')}
+        onClick={onOpenBackground}
+      />
+    </Action>
+  </Row>
+);
+
+function AppearanceOptions({ focus = null, showHeader = true, onOpenBackground = () => {} }) {
   return (
     <>
-      <Header
-        title={variables.getMessage('modals.main.settings.sections.appearance.title')}
-        report={false}
-      />
-      <ThemeSelection />
+      {showHeader ? (
+        <Header
+          title={variables.getMessage('modals.main.settings.sections.appearance.title')}
+          report={false}
+        />
+      ) : null}
       <FontOptions />
-      <ScaleOptions final={true} />
+      <ScaleOptions />
+      <BackgroundEntry onOpenBackground={onOpenBackground} final={true} />
     </>
   );
 }

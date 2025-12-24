@@ -1,10 +1,7 @@
-/* eslint-disable no-use-before-define */
 /* eslint-disable no-undef */
 if (typeof browser === 'undefined') {
   var browser = chrome;
 }
-
-
 
 browser.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {

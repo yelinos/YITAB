@@ -1,7 +1,7 @@
 import variables from 'config/variables';
 
-import { Header, Row, Content, Action, PreferencesWrapper } from 'components/Layout/Settings';
-import { Dropdown, Slider } from 'components/Form/Settings';
+import { Header, Row, Content, Action } from 'components/Layout/Settings';
+import { Dropdown, Slider, Switch } from 'components/Form/Settings';
 import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
 
@@ -17,8 +17,8 @@ const getEnginesForMode = (mode) => {
   });
 };
 
-const SearchEngineLayoutOptions = () => (
-  <Row>
+const SearchEngineLayoutOptions = ({ final = false }) => (
+  <Row final={final}>
     <Content
       title={
         variables.getMessage(`${SEARCH_SECTION}.search_engine_layout`) ||
@@ -64,16 +64,16 @@ const resetPositionToDefault = () => {
   EventBus.emit('refresh', 'search');
 };
 
-const SearchPositionOptions = () => (
-  <Row>
+const SearchPositionOptions = ({ final = false }) => (
+  <Row final={final}>
     <Content
       title={
-        variables.getMessage(`${SEARCH_SECTION}.position`) ||
-        'Search position'
+        variables.getMessage(`${SEARCH_SECTION}.settings_title`) ||
+        '搜索栏设置'
       }
       subtitle={
-        variables.getMessage(`${SEARCH_SECTION}.position_subtitle`) ||
-        'Click to set, then drag the search bar on the main page'
+        variables.getMessage(`${SEARCH_SECTION}.settings_subtitle`) ||
+        '调整搜索栏的位置和大小'
       }
     />
     <Action>
@@ -91,13 +91,13 @@ const SearchPositionOptions = () => (
   </Row>
 );
 
-const SearchSizeOptions = () => (
-  <Row final={true}>
+const SearchSizeOptions = ({ final = false }) => (
+  <Row final={final}>
     <Content
       title={variables.getMessage(`${SEARCH_SECTION}.size`) || 'Search size'}
       subtitle={
         variables.getMessage(`${SEARCH_SECTION}.size_subtitle`) ||
-        'Adjust the size of the search bar'
+        'Adjust the scale of the search bar'
       }
     />
     <Action>
@@ -113,44 +113,65 @@ const SearchSizeOptions = () => (
   </Row>
 );
 
-const SearchEngineEntry = ({ onOpen }) => (
-  <Row>
+const SearchVisibilityOptions = ({ final = true }) => (
+  <Row final={final}>
     <Content
-      title={variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'}
-      subtitle={variables.getMessage(`${SEARCH_SECTION}.engines_subtitle`) || '分别配置网页、图片和翻译使用的搜索引擎'}
+      title={variables.getMessage(`${SEARCH_SECTION}.visibility`) || '显示搜索栏'}
+      subtitle={variables.getMessage(`${SEARCH_SECTION}.visibility_subtitle`) || '控制搜索栏是否在主页面显示'}
     />
     <Action>
-      <Button
-        type="settings"
-        label={variables.getMessage(`${SEARCH_SECTION}.engines_action`) || '打开'}
-        onClick={onOpen}
+      <Switch
+        name="searchBar"
+        category="widgets"
       />
     </Action>
   </Row>
 );
 
-const SearchOptions = ({ onOpenEngines }) => {
-  return (
-    <>
+const SearchBarShell = ({ children, showHeader = true, hideTitle = false }) => (
+  <>
+    {showHeader ? (
       <Header
         title={variables.getMessage(`${SEARCH_SECTION}.title`)}
-        setting="searchBar"
-        category="widgets"
-        visibilityToggle={true}
+        hideTitle={hideTitle}
       />
-      <PreferencesWrapper setting="searchBar" category="widgets" visibilityToggle={true}>
-        <SearchEngineEntry onOpen={onOpenEngines} />
-        <SearchEngineLayoutOptions />
-        <SearchPositionOptions />
-        <SearchSizeOptions />
-      </PreferencesWrapper>
-    </>
+    ) : null}
+    {children}
+  </>
+);
+
+const SearchLayoutPage = ({ compact = false }) => (
+  <SearchBarShell hideTitle={compact}>
+    <SearchEngineLayoutOptions final={true} />
+  </SearchBarShell>
+);
+
+const SearchPositionPage = ({ compact = false }) => (
+  <SearchBarShell hideTitle={compact}>
+    <SearchPositionOptions final={true} />
+  </SearchBarShell>
+);
+
+const SearchSizePage = ({ compact = false }) => (
+  <SearchBarShell hideTitle={compact}>
+    <SearchSizeOptions final={true} />
+  </SearchBarShell>
+);
+
+const SearchOptions = ({ showHeader = true, hideTitle = false }) => {
+  return (
+    <SearchBarShell showHeader={showHeader} hideTitle={hideTitle}>
+      <SearchEngineSettings compactHeader={true} final={false} />
+      <SearchEngineLayoutOptions />
+      <SearchPositionOptions />
+      <SearchVisibilityOptions final={true} />
+    </SearchBarShell>
   );
 };
 
 // Secondary page component for engine settings
-const SearchEngineSettings = ({ onBack }) => {
-  const showSecondaryHeader = typeof onBack === 'function';
+const SearchEngineSettings = ({ onBack, compactHeader = false, final = true }) => {
+  const showSecondaryHeader = typeof onBack === 'function' && !compactHeader;
 
   return (
     <>
@@ -166,6 +187,7 @@ const SearchEngineSettings = ({ onBack }) => {
             : undefined
         }
         goBack={showSecondaryHeader ? onBack : undefined}
+        hideTitle={compactHeader}
       />
       <Row>
         <Content
@@ -199,7 +221,7 @@ const SearchEngineSettings = ({ onBack }) => {
           />
         </Action>
       </Row>
-      <Row final={true}>
+      <Row final={final}>
         <Content
           title={variables.getMessage(`${SEARCH_SECTION}.translate_engine`) || '翻译引擎'}
           subtitle={variables.getMessage(`${SEARCH_SECTION}.translate_engine_subtitle`) || '选择翻译使用的引擎'}
@@ -219,4 +241,15 @@ const SearchEngineSettings = ({ onBack }) => {
   );
 };
 
-export { SearchOptions as default, SearchOptions, SearchEngineSettings };
+export {
+  SearchOptions as default,
+  SearchOptions,
+  SearchEngineLayoutOptions,
+  SearchPositionOptions,
+  SearchSizeOptions,
+  SearchVisibilityOptions,
+  SearchEngineSettings,
+  SearchLayoutPage,
+  SearchPositionPage,
+  SearchSizePage,
+};

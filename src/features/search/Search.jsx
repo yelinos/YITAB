@@ -1,8 +1,8 @@
-/* global chrome */
+/* global chrome, browser */
 import variables from 'config/variables';
 import { memo, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { MdSearch, MdClose, MdTranslate } from 'react-icons/md';
+import { MdSearch, MdClose, MdTranslate, MdPublic, MdCameraAlt } from 'react-icons/md';
 import { SiBaidu, SiDuckduckgo, SiGoogle } from 'react-icons/si';
 import { TbBrandBing, TbBrandYahoo, TbBrandYandex } from 'react-icons/tb';
 import { Tooltip } from 'components/Elements';
@@ -39,6 +39,12 @@ const IcibaIcon = (props) => (
 const SEARCH_SIZE_DEFAULT = 100;
 const SEARCH_SIZE_MIN = 50;
 const SEARCH_SIZE_MAX = 300;
+const SEARCH_HEIGHT_DEFAULT = 52;
+const SEARCH_HEIGHT_MIN = 36;
+const SEARCH_HEIGHT_MAX = 80;
+const SEARCH_LENGTH_DEFAULT = 400;
+const SEARCH_LENGTH_MIN = 200;
+const SEARCH_LENGTH_MAX = 800;
 const SEARCH_POSITION_STORAGE_KEY = 'searchPositionCustom';
 const SEARCH_POSITION_EDIT_KEY = 'searchPositionEditing';
 const DEFAULT_POSITION_RATIO = { x: 0.5, y: 0.3 };
@@ -66,7 +72,7 @@ const readStoredRatio = () => {
 };
 
 const ENGINE_STYLES = {
-  default: { Icon: MdSearch, accent: null },
+  default: { Icon: MdPublic, accent: '#0A59F7' },
   google: { Icon: SiGoogle, accent: '#4285f4' },
   duckduckgo: { Icon: SiDuckduckgo, accent: '#de5833' },
   bing: { Icon: TbBrandBing, accent: '#008373' },
@@ -125,7 +131,12 @@ function Search() {
   const [searchValue, setSearchValue] = useState('');
   const [dropdownPlacement, setDropdownPlacement] = useState('bottom');
   const [dropdownMaxHeight, setDropdownMaxHeight] = useState(null);
+  const [isImageUploading, setIsImageUploading] = useState(false);
+  const [uploadPreview, setUploadPreview] = useState(null); // 上传预览图片
+  const [previewPlacement, setPreviewPlacement] = useState('top'); // 预览位置：top 或 bottom
   const engineDropdownRef = useRef(null);
+  const imageInputRef = useRef(null);
+  const searchStackRef = useRef(null);
   const resolveSearchEngineLayout = useCallback(() => {
     return localStorage.getItem('searchEngineLayout') === 'horizontal' ? 'horizontal' : 'vertical';
   }, []);
@@ -137,10 +148,30 @@ function Search() {
 
     return Math.max(SEARCH_SIZE_MIN, Math.min(SEARCH_SIZE_MAX, storedValue));
   }, []);
+  const resolveSearchHeight = useCallback(() => {
+    const storedValue = Number(localStorage.getItem('searchHeight'));
+    if (!Number.isFinite(storedValue) || storedValue <= 0) {
+      return SEARCH_HEIGHT_DEFAULT;
+    }
+
+    return Math.max(SEARCH_HEIGHT_MIN, Math.min(SEARCH_HEIGHT_MAX, storedValue));
+  }, []);
+  const resolveSearchLength = useCallback(() => {
+    const storedValue = Number(localStorage.getItem('searchLength'));
+    if (!Number.isFinite(storedValue) || storedValue <= 0) {
+      return SEARCH_LENGTH_DEFAULT;
+    }
+
+    return Math.max(SEARCH_LENGTH_MIN, Math.min(SEARCH_LENGTH_MAX, storedValue));
+  }, []);
   const [searchSize, setSearchSize] = useState(() => resolveSearchSize());
+  const [searchHeight, setSearchHeight] = useState(() => resolveSearchHeight());
+  const [searchLength, setSearchLength] = useState(() => resolveSearchLength());
   const [searchEngineLayout, setSearchEngineLayout] = useState(() =>
     resolveSearchEngineLayout(),
   );
+  const [sizeDropdownOpen, setSizeDropdownOpen] = useState(false);
+  const sizeDropdownRef = useRef(null);
   const [isPositionEditing, setIsPositionEditing] = useState(
     localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true',
   );
@@ -308,61 +339,83 @@ function Search() {
     const engine = currentEngine || getSearchEngine();
     const isImageSearch = searchMode === 'images';
     const isTranslate = searchMode === 'translate';
+    const isChinese = containsChinese(query);
+    const openInNewTab = localStorage.getItem('searchOpenInNewTab') === 'true';
 
+    // 根据设置选择打开方式
+    const navigateTo = (url) => {
+      if (openInNewTab) {
+        window.open(url, '_blank');
+      } else {
+        window.location.href = url;
+      }
+    };
+
+    // 构建fallback URL
+    const buildFallbackUrl = () => {
+      if (isTranslate) {
+        const targetLang = isChinese ? 'en' : 'zh-CN';
+        return `https://translate.google.com/?sl=auto&tl=${targetLang}&text=${encodeURIComponent(query)}`;
+      }
+      if (isImageSearch) {
+        return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
+      }
+      return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    };
+
+    // 默认搜索引擎：使用浏览器原生API
     if (engine.id === 'default') {
-      // Use Chrome Search API - respects user's default search engine (Chrome-only)
-      if (!isImageSearch && !isTranslate && typeof chrome !== 'undefined' && chrome.search && chrome.search.query) {
-        try {
-          const result = chrome.search.query({
-            text: query,
-            disposition: 'CURRENT_TAB',
-          });
-          if (result && typeof result.catch === 'function') {
-            result.catch(() => {
-              window.location.href = `https://www.google.com/search?q=${encodeURIComponent(
-                query,
-              )}`;
-            });
-          }
-        } catch {
-          window.location.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-        }
+      // 图片/翻译搜索没有原生API，直接跳转
+      if (isImageSearch || isTranslate) {
+        navigateTo(buildFallbackUrl());
         return;
       }
-      let fallbackUrl;
-      if (isTranslate) {
-        // Auto detect: Chinese -> English, Others -> Chinese
-        const targetLang = containsChinese(query) ? 'en' : 'zh-CN';
-        fallbackUrl = `https://translate.google.com/?sl=auto&tl=${targetLang}&text=${encodeURIComponent(query)}`;
-      } else if (isImageSearch) {
-        fallbackUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
-      } else {
-        fallbackUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+
+      // 如果选择在新标签页打开，不使用原生API
+      if (openInNewTab) {
+        navigateTo(buildFallbackUrl());
+        return;
       }
-      // Fallback to Google if API not available
-      window.location.href = fallbackUrl;
+
+      // 尝试浏览器原生搜索API (Chrome / Firefox)
+      const chromeSearch = globalThis.chrome?.search?.query;
+      const firefoxSearch = globalThis.browser?.search?.search;
+
+      if (chromeSearch) {
+        try {
+          const result = chromeSearch({ text: query, disposition: 'CURRENT_TAB' });
+          if (result?.catch) {
+            result.catch(() => { navigateTo(buildFallbackUrl()); });
+          }
+          return;
+        } catch { /* fallthrough */ }
+      }
+
+      if (firefoxSearch) {
+        try {
+          const result = firefoxSearch({ query });
+          if (result?.catch) {
+            result.catch(() => { navigateTo(buildFallbackUrl()); });
+          }
+          return;
+        } catch { /* fallthrough */ }
+      }
+
+      navigateTo(buildFallbackUrl());
       return;
     }
 
-    let fallbackTemplate;
+    // 其他搜索引擎：使用URL模板
     let template;
     if (isTranslate) {
-      // Auto detect: Chinese -> English, Others -> Chinese
-      const isChinese = containsChinese(query);
-      fallbackTemplate = isChinese
-        ? 'https://translate.google.com/?sl=auto&tl=en&text={query}'
-        : 'https://translate.google.com/?sl=auto&tl=zh-CN&text={query}';
-      template = isChinese
-        ? (engine.translateToEn || fallbackTemplate)
-        : (engine.translateToZh || fallbackTemplate);
+      template = isChinese ? engine.translateToEn : engine.translateToZh;
     } else if (isImageSearch) {
-      fallbackTemplate = 'https://www.google.com/search?tbm=isch&q={query}';
-      template = engine.imageTemplate || fallbackTemplate;
+      template = engine.imageTemplate;
     } else {
-      fallbackTemplate = 'https://www.google.com/search?q={query}';
-      template = engine.template || fallbackTemplate;
+      template = engine.template;
     }
-    window.location.href = template.replace('{query}', encodeURIComponent(query));
+
+    navigateTo((template || buildFallbackUrl()).replace('{query}', encodeURIComponent(query)));
   }, [containsChinese, currentEngine, getSearchEngine, searchMode]);
 
   const searchScale = Math.max(
@@ -378,14 +431,345 @@ function Search() {
     setSearchValue(event.target.value);
   }, []);
 
-  const clearSearchInput = useCallback(() => {
+  // 创建积木坍塌碎裂效果
+  const createCollapseEffect = useCallback((x, y) => {
+    const colors = ['#333', '#555', '#666', '#444'];
+    const blockCount = 5;
+
+    for (let i = 0; i < blockCount; i++) {
+      const block = document.createElement('div');
+      const angle = Math.PI / 2 + (Math.random() - 0.5) * 0.8; // 主要向下，稍微左右分散
+      const velocity = 15 + Math.random() * 20;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const width = 2 + Math.random() * 3;
+      const height = 2 + Math.random() * 3;
+      const rotation = Math.random() * 360;
+
+      block.style.cssText = `
+        position: fixed;
+        left: ${x}px;
+        top: ${y}px;
+        width: ${width}px;
+        height: ${height}px;
+        background: ${color};
+        border-radius: 1px;
+        pointer-events: none;
+        z-index: 99999;
+      `;
+
+      document.body.appendChild(block);
+
+      const startTime = performance.now();
+      const duration = 350 + Math.random() * 150;
+
+      const animate = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // 重力缓动
+        const easeIn = progress * progress;
+
+        const currentX = x + Math.cos(angle) * velocity * progress;
+        const currentY = y + Math.sin(angle) * velocity * easeIn + progress * 25;
+        const currentOpacity = 1 - progress;
+        const currentRotation = rotation + progress * 90;
+
+        block.style.left = `${currentX}px`;
+        block.style.top = `${currentY}px`;
+        block.style.opacity = currentOpacity;
+        block.style.transform = `rotate(${currentRotation}deg)`;
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          block.remove();
+        }
+      };
+
+      requestAnimationFrame(animate);
+    }
+  }, []);
+
+  const clearSearchInput = useCallback((event) => {
+    // 获取按钮位置并触发碎裂效果
+    if (event && event.currentTarget) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      createCollapseEffect(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
     const element = document.getElementById('searchtext');
     if (element) {
       element.value = '';
       element.focus();
     }
     setSearchValue('');
+  }, [createCollapseEffect]);
+
+  // 以图搜图功能
+  const handleImageUploadClick = useCallback(() => {
+    imageInputRef.current?.click();
   }, []);
+
+  // 压缩图片以加快上传速度（目标约1MB）
+  const compressImage = useCallback((file, maxSize = 2000, quality = 0.85) => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // 计算压缩后的尺寸
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width > height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+
+          // 使用 Canvas 压缩
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // 转换为 Blob
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                // 创建新的 File 对象
+                const compressedFile = new File([blob], file.name, {
+                  type: 'image/jpeg',
+                  lastModified: Date.now(),
+                });
+                resolve(compressedFile);
+              } else {
+                resolve(file); // 压缩失败则使用原图
+              }
+            },
+            'image/jpeg',
+            quality
+          );
+        };
+        img.onerror = () => resolve(file);
+        img.src = e.target.result;
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  }, []);
+
+  const handleImageUpload = useCallback(async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // 验证文件类型
+    if (!file.type.startsWith('image/')) {
+      return;
+    }
+
+    setIsImageUploading(true);
+
+    // 计算预览位置：检查搜索栏上方是否有足够空间
+    if (searchStackRef.current) {
+      const rect = searchStackRef.current.getBoundingClientRect();
+      const spaceAbove = rect.top;
+      const previewHeight = 80; // 预览图高度 + margin
+      setPreviewPlacement(spaceAbove >= previewHeight ? 'top' : 'bottom');
+    }
+
+    // 生成预览图片
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setUploadPreview(e.target.result);
+    };
+    reader.readAsDataURL(file);
+
+    // 检查是否启用压缩（默认启用）
+    const shouldCompress = localStorage.getItem('compressUploadImage') !== 'false';
+    const uploadFile = shouldCompress ? await compressImage(file) : file;
+    const openInNewTab = localStorage.getItem('searchOpenInNewTab') === 'true';
+
+    // 获取当前图片搜索引擎
+    const imageEngineId = localStorage.getItem('imageEngine') || 'default';
+
+    // 获取默认以图搜图引擎（用于不支持以图搜图的引擎）
+    const defaultReverseEngine = localStorage.getItem('reverseImageEngine') || 'yandex';
+
+    // 支持以图搜图的引擎列表（仅包含支持直接上传的引擎）
+    const reverseImageEngines = {
+      google: {
+        action: 'https://lens.google.com/upload',
+        fieldName: 'encoded_image',
+      },
+      // Yandex 配置仅保留供逻辑判断，实际上传走特殊通道
+      yandex: {
+        isSpecial: true,
+      },
+      // Bing 配置仅保留供逻辑判断，实际上传走特殊通道
+      bing: {
+        isSpecial: true,
+      },
+    };
+
+    // 确定实际使用的引擎：如果当前引擎支持以图搜图则使用当前引擎，否则使用默认引擎
+    const effectiveEngineId = reverseImageEngines[imageEngineId] ? imageEngineId : defaultReverseEngine;
+
+    // 特殊处理：使用后台 Fetch 上传 (Yandex, Bing)
+    if (reverseImageEngines[effectiveEngineId]?.isSpecial) {
+      try {
+        let searchUrl;
+
+        // Yandex 处理逻辑
+        if (effectiveEngineId === 'yandex') {
+          // Yandex images-apphost API 需要 raw binary body
+          const response = await fetch('https://yandex.ru/images-apphost/image-download', {
+            method: 'POST',
+            headers: {
+              'Accept': '*/*',
+              'Content-Type': uploadFile.type || 'image/jpeg',
+            },
+            body: uploadFile,
+          });
+
+          if (!response.ok) {
+            throw new Error(`Yandex upload failed with status: ${response.status}`);
+          }
+
+          const data = await response.json();
+          const url = data.url;
+          if (!url) throw new Error('No URL in Yandex response');
+
+          const encodedUrl = encodeURIComponent(url);
+          searchUrl = `https://yandex.com/images/search?rpt=imageview&url=${encodedUrl}`;
+        }
+
+        // Bing 处理逻辑
+        else if (effectiveEngineId === 'bing') {
+          const formData = new FormData();
+          formData.append('imageBin', uploadFile);
+
+          const response = await fetch('https://www.bing.com/images/camera', {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'Accept': 'application/json', // 尝试请求 JSON，但 Bing 可能仍会返回 HTML
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error(`Bing upload failed with status: ${response.status}`);
+          }
+
+          let data;
+          try {
+            data = await response.json();
+          } catch (e) {
+            // 如果 JSON 解析失败，说明可能直接重定向到了 HTML 结果页
+            console.warn('Bing response is not JSON, checking redirect URL...');
+          }
+
+          if (data) {
+            // 处理 JSON 响应
+            if (data.imageUrl) {
+              searchUrl = `https://www.bing.com/images/search?view=detailv2&iss=sbi&form=SBIHMP&q=imgurl:${encodeURIComponent(data.imageUrl)}`;
+            } else if (data.redirectUrl) {
+              searchUrl = data.redirectUrl;
+            }
+          }
+
+          // 如果没有从 JSON 获取到 URL，或者解析失败，检查是否发生了重定向
+          if (!searchUrl && response.url && response.url !== 'https://www.bing.com/images/camera') {
+            searchUrl = response.url;
+          }
+
+          if (!searchUrl) {
+            throw new Error('No URL found in Bing response');
+          }
+        }
+
+        if (searchUrl) {
+          if (openInNewTab) {
+            window.open(searchUrl, '_blank');
+          } else {
+            window.location.href = searchUrl;
+          }
+        }
+      } catch (error) {
+        console.error(`${effectiveEngineId} upload failed:`, error);
+      }
+
+      // 清理状态
+      if (openInNewTab) {
+        setTimeout(() => {
+          setIsImageUploading(false);
+          setUploadPreview(null);
+        }, 3000);
+      }
+      event.target.value = '';
+      return;
+    }
+
+    // 普通表单提交逻辑 (Google 等)
+    const uploadConfig = reverseImageEngines[effectiveEngineId];
+
+    // 如果没有找到配置（理论上不应该发生，因为有默认值），直接返回
+    if (!uploadConfig) return;
+
+    // 创建上传表单
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = uploadConfig.action;
+    form.enctype = 'multipart/form-data';
+    form.target = openInNewTab ? '_blank' : '_self';
+    form.style.display = 'none';
+
+    // 创建文件输入
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.name = uploadConfig.fieldName;
+
+    // 使用 DataTransfer 设置压缩后的文件
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(uploadFile);
+    fileInput.files = dataTransfer.files;
+    form.appendChild(fileInput);
+
+    if (uploadConfig.fields) {
+      Object.entries(uploadConfig.fields).forEach(([name, value]) => {
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = name;
+        hiddenInput.value = value;
+        form.appendChild(hiddenInput);
+      });
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+
+    // 延迟移除表单
+    setTimeout(() => {
+      if (document.body.contains(form)) {
+        document.body.removeChild(form);
+      }
+    }, 100);
+
+    // 如果在新标签页打开，需要手动清除预览状态
+    if (openInNewTab) {
+      setTimeout(() => {
+        setIsImageUploading(false);
+        setUploadPreview(null);
+      }, 3000);
+    }
+    // 如果在当前页面跳转，页面会刷新，状态自动清除
+
+    // 重置原始 input
+    event.target.value = '';
+  }, [compressImage]);
 
   const endPositionEditing = useCallback(() => {
     const bounds = getPositionBounds();
@@ -545,6 +929,8 @@ function Search() {
         // Re-read engine from storage for current mode
         setCurrentEngine(getSearchEngine(searchMode));
         setSearchSize(resolveSearchSize());
+        setSearchHeight(resolveSearchHeight());
+        setSearchLength(resolveSearchLength());
         setSearchEngineLayout(resolveSearchEngineLayout());
         setIsPositionEditing(localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true');
         // Re-read stored ratio for reset functionality
@@ -555,7 +941,7 @@ function Search() {
 
     EventBus.on('refresh', handleRefresh);
     return () => EventBus.off('refresh', handleRefresh);
-  }, [searchMode, getSearchEngine, resolveSearchSize, resolveSearchEngineLayout, applyPositionFromRatio]);
+  }, [searchMode, getSearchEngine, resolveSearchSize, resolveSearchHeight, resolveSearchLength, resolveSearchEngineLayout, applyPositionFromRatio]);
 
   useEffect(() => {
     if (!isPositionEditing) {
@@ -569,6 +955,47 @@ function Search() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [endPositionEditing, isPositionEditing]);
+
+  // Close size dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (sizeDropdownRef.current && !sizeDropdownRef.current.contains(event.target)) {
+        setSizeDropdownOpen(false);
+      }
+    };
+    if (sizeDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [sizeDropdownOpen]);
+
+  const handleSizeChange = useCallback((type, value) => {
+    const numValue = Number(value);
+    if (type === 'size') {
+      const clamped = clampValue(numValue, SEARCH_SIZE_MIN, SEARCH_SIZE_MAX);
+      localStorage.setItem('searchSize', clamped);
+      setSearchSize(clamped);
+    } else if (type === 'height') {
+      const clamped = clampValue(numValue, SEARCH_HEIGHT_MIN, SEARCH_HEIGHT_MAX);
+      localStorage.setItem('searchHeight', clamped);
+      setSearchHeight(clamped);
+    } else if (type === 'length') {
+      const clamped = clampValue(numValue, SEARCH_LENGTH_MIN, SEARCH_LENGTH_MAX);
+      localStorage.setItem('searchLength', clamped);
+      setSearchLength(clamped);
+    }
+    EventBus.emit('refresh', 'search');
+  }, []);
+
+  const resetSizeToDefault = useCallback(() => {
+    localStorage.setItem('searchSize', SEARCH_SIZE_DEFAULT);
+    localStorage.setItem('searchHeight', SEARCH_HEIGHT_DEFAULT);
+    localStorage.setItem('searchLength', SEARCH_LENGTH_DEFAULT);
+    setSearchSize(SEARCH_SIZE_DEFAULT);
+    setSearchHeight(SEARCH_HEIGHT_DEFAULT);
+    setSearchLength(SEARCH_LENGTH_DEFAULT);
+    EventBus.emit('refresh', 'search');
+  }, []);
 
   useEffect(() => {
     if (isPositionEditing && showEngineList) {
@@ -665,6 +1092,8 @@ function Search() {
     left: `${position.left}px`,
     top: `${position.top}px`,
     '--search-scale': searchScale,
+    '--search-height': `${searchHeight}px`,
+    '--search-length': `${searchLength}px`,
   };
 
   return (
@@ -675,6 +1104,65 @@ function Search() {
             <span className="searchPositionHint">
               {variables.getMessage('widgets.search_position.hint')}
             </span>
+            <div className="toolbarSizeControl" ref={sizeDropdownRef}>
+              <button
+                type="button"
+                className="toolbarSizeBtn"
+                onClick={() => setSizeDropdownOpen(!sizeDropdownOpen)}
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                  <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" />
+                </svg>
+                <span>尺寸</span>
+              </button>
+              {sizeDropdownOpen && (
+                <div className="toolbarSizeDropdown">
+                  <div className="toolbarDropdownItem">
+                    <label>大小</label>
+                    <input
+                      type="range"
+                      min={SEARCH_SIZE_MIN}
+                      max={SEARCH_SIZE_MAX}
+                      step="5"
+                      value={searchSize}
+                      onChange={(e) => handleSizeChange('size', e.target.value)}
+                    />
+                    <span>{searchSize}%</span>
+                  </div>
+                  <div className="toolbarDropdownItem">
+                    <label>长度</label>
+                    <input
+                      type="range"
+                      min={SEARCH_LENGTH_MIN}
+                      max={SEARCH_LENGTH_MAX}
+                      step="10"
+                      value={searchLength}
+                      onChange={(e) => handleSizeChange('length', e.target.value)}
+                    />
+                    <span>{searchLength}px</span>
+                  </div>
+                  <div className="toolbarDropdownItem">
+                    <label>高度</label>
+                    <input
+                      type="range"
+                      min={SEARCH_HEIGHT_MIN}
+                      max={SEARCH_HEIGHT_MAX}
+                      step="2"
+                      value={searchHeight}
+                      onChange={(e) => handleSizeChange('height', e.target.value)}
+                    />
+                    <span>{searchHeight}px</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="toolbarDropdownReset"
+                    onClick={resetSizeToDefault}
+                  >
+                    重置默认
+                  </button>
+                </div>
+              )}
+            </div>
             <button
               type="button"
               className="searchPositionDone"
@@ -698,7 +1186,7 @@ function Search() {
           ref={searchMainRef}
         >
           <div className="searchRow">
-            <div className="searchStack">
+            <div className="searchStack" ref={searchStackRef}>
               <div
                 className="searchTypeToggle"
                 role="group"
@@ -729,6 +1217,16 @@ function Search() {
                   {variables.getMessage('widgets.search_type.translate')}
                 </button>
               </div>
+              {/* 图片上传预览 - 鸿蒙风格 */}
+              {uploadPreview && (
+                <div className={`searchUploadPreview ${previewPlacement === 'bottom' ? 'searchUploadPreviewBottom' : ''}`}>
+                  <div className="searchUploadPreviewInner">
+                    <img src={uploadPreview} alt="Upload preview" />
+                    <div className="searchUploadPreviewOverlay" />
+                    <div className="searchUploadPreviewShine" />
+                  </div>
+                </div>
+              )}
               <form onSubmit={searchButton} className="searchBar">
                 <div className={classList}>
                   <div className="searchEngineSelector" ref={engineDropdownRef}>
@@ -788,7 +1286,7 @@ function Search() {
                     ) : null}
                   </div>
                 </div>
-                <div className="searchInputWrap">
+                <div className={`searchInputWrap ${searchMode === 'images' ? 'searchInputWrapWithCamera' : ''}`}>
                   <input
                     type="text"
                     placeholder={variables.getMessage('widgets.search')}
@@ -797,6 +1295,28 @@ function Search() {
                     value={searchValue}
                     onChange={handleSearchInput}
                   />
+                  {/* 以图搜图按钮 - 仅在图片搜索模式显示 */}
+                  {searchMode === 'images' && (
+                    <>
+                      <input
+                        ref={imageInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        style={{ display: 'none' }}
+                      />
+                      <Tooltip title={variables.getMessage('widgets.search_type.image_search') || '以图搜图'}>
+                        <button
+                          type="button"
+                          className={`searchImageUpload ${isImageUploading ? 'searchImageUploading' : ''}`}
+                          onClick={handleImageUploadClick}
+                          aria-label={variables.getMessage('widgets.search_type.image_search') || '以图搜图'}
+                        >
+                          <MdCameraAlt />
+                        </button>
+                      </Tooltip>
+                    </>
+                  )}
                   {searchValue ? (
                     <button
                       type="button"
@@ -808,6 +1328,14 @@ function Search() {
                     </button>
                   ) : null}
                 </div>
+                <button
+                  type="submit"
+                  className="searchSubmit"
+                  aria-label={variables.getMessage('widgets.search')}
+                  title={variables.getMessage('widgets.search')}
+                >
+                  <MdSearch />
+                </button>
               </form>
             </div>
           </div>

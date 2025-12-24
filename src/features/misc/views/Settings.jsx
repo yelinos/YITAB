@@ -1,94 +1,227 @@
 import variables from 'config/variables';
-import { memo, useState } from 'react';
+import { memo, useCallback, useEffect, useState, useRef } from 'react';
+import {
+  MdArrowBack,
+  MdChevronRight,
+  MdImage,
+  MdPalette,
+  MdSearch,
+  MdSettings,
+  MdStyle,
+  MdTune,
+} from 'react-icons/md';
 
-import { SearchOptions, SearchEngineSettings } from 'features/search';
-import { BackgroundOptions } from 'features/background';
-import { AdvancedOptions, AppearanceOptions, BackgroundEntry, StylePresets } from '../sections';
+import { SearchOptions } from 'features/search';
+import { BackgroundOptions } from 'features/background/options';
+import { AdvancedOptions, AppearanceOptions, GeneralOptions, StylePresets } from '../sections';
+
+import SettingsSidebar from 'features/settings/components/SettingsSidebar';
+import 'features/settings/settingsLayout.scss';
+
+const SETTINGS_NAV = [
+  {
+    id: 'appearance',
+    label: 'modals.main.settings.sections.appearance.title',
+    icon: MdPalette,
+    component: AppearanceOptions,
+    props: { showHeader: true },
+    children: [
+      {
+        id: 'appearance-background',
+        label: 'modals.main.settings.sections.background.title',
+        description: 'modals.main.settings.sections.background.manage_subtitle',
+        icon: MdImage,
+        component: BackgroundOptions,
+      },
+    ],
+  },
+  {
+    id: 'general',
+    label: 'modals.main.settings.sections.general.title',
+    icon: MdTune,
+    component: GeneralOptions,
+    props: { showHeader: true },
+  },
+  {
+    id: 'search',
+    label: 'modals.main.settings.sections.search.title',
+    icon: MdSearch,
+    component: SearchOptions,
+    props: { showHeader: true, hideTitle: false },
+  },
+  {
+    id: 'advanced',
+    label: 'modals.main.settings.sections.advanced.title',
+    icon: MdSettings,
+    component: AdvancedOptions,
+    props: { showHeader: true },
+    children: [
+      {
+        id: 'advanced-presets',
+        label: 'modals.main.settings.sections.presets.title',
+        description: 'modals.main.settings.sections.presets.subtitle',
+        icon: MdStyle,
+        component: StylePresets,
+        props: { compactHeader: true },
+      },
+    ],
+  },
+];
+
+const resolveLabel = (item) => variables.getMessage(item.label) || item.label;
+
+// 根据id查找菜单项
+const findItemById = (items, id) => {
+  for (const item of items) {
+    if (item.id === id) return item;
+    if (item.children) {
+      const found = findItemById(item.children, id);
+      if (found) return found;
+    }
+  }
+  return null;
+};
+
+// 从sessionStorage恢复导航状态
+const restoreNavState = () => {
+  try {
+    const saved = sessionStorage.getItem('settingsNavPath');
+    if (saved) {
+      sessionStorage.removeItem('settingsNavPath');
+      const { category, path } = JSON.parse(saved);
+      const navStack = path.map(id => findItemById(SETTINGS_NAV, id)).filter(Boolean);
+      return { category, navStack };
+    }
+  } catch {}
+  return { category: SETTINGS_NAV[0].id, navStack: [] };
+};
 
 function Settings() {
-  const [secondaryPage, setSecondaryPage] = useState(null);
+  const initialState = restoreNavState();
+  const [activeCategory, setActiveCategory] = useState(initialState.category);
+  const [navStack, setNavStack] = useState(initialState.navStack);
+  const scrollRef = useRef(null);
+  const sectionRefs = useRef({});
+  const isScrollingRef = useRef(false);
 
-  const sections = [
-    {
-      label: 'modals.main.settings.sections.appearance.title',
-      name: 'appearance',
-      component: AppearanceOptions,
-    },
-    {
-      label: 'modals.main.settings.sections.background.title',
-      name: 'background-entry',
-      component: BackgroundEntry,
-      props: {
-        onOpen: () => setSecondaryPage('background'),
-      },
-    },
-    {
-      label: 'modals.main.settings.sections.search.title',
-      name: 'search',
-      component: SearchOptions,
-      props: {
-        onOpenEngines: () => setSecondaryPage('search-engines'),
-      },
-    },
-    {
-      label: 'modals.main.settings.sections.advanced.title',
-      name: 'advanced',
-      component: AdvancedOptions,
-      props: {
-        onOpenStylePresets: () => setSecondaryPage('style-presets'),
-      },
-    },
-  ];
+  // 保存导航状态到localStorage
+  useEffect(() => {
+    const navPath = {
+      category: activeCategory,
+      path: navStack.map(item => item.id)
+    };
+    localStorage.setItem('settingsNavPath', JSON.stringify(navPath));
+  }, [activeCategory, navStack]);
 
-  if (secondaryPage === 'style-presets') {
-    return (
-      <div className="modalTabContent settingsPanel">
-        <div className="settingsPanelScroll">
-          <section className="settingsCard" aria-label={variables.getMessage('modals.main.settings.sections.presets.title')}>
-            <StylePresets onBack={() => setSecondaryPage(null)} />
-          </section>
-        </div>
-      </div>
-    );
-  }
+  // 滚动监听，更新侧边栏选中状态
+  useEffect(() => {
+    if (navStack.length > 0) return; // 二级菜单时不监听
 
-  if (secondaryPage === 'background') {
-    return (
-      <div className="modalTabContent settingsPanel">
-        <div className="settingsPanelScroll">
-          <BackgroundOptions onBack={() => setSecondaryPage(null)} />
-        </div>
-      </div>
-    );
-  }
+    const scrollEl = scrollRef.current;
+    if (!scrollEl) return;
 
-  if (secondaryPage === 'search-engines') {
-    return (
-      <div className="modalTabContent settingsPanel">
-        <div className="settingsPanelScroll">
-          <section className="settingsCard" aria-label={variables.getMessage('modals.main.settings.sections.search.engines_title')}>
-            <SearchEngineSettings onBack={() => setSecondaryPage(null)} />
-          </section>
-        </div>
-      </div>
-    );
-  }
+    const handleScroll = () => {
+      if (isScrollingRef.current) return;
+
+      const scrollTop = scrollEl.scrollTop;
+      const categories = SETTINGS_NAV;
+
+      for (let i = categories.length - 1; i >= 0; i--) {
+        const cat = categories[i];
+        const el = sectionRefs.current[cat.id];
+        if (el && el.offsetTop <= scrollTop + 50) {
+          if (activeCategory !== cat.id) {
+            setActiveCategory(cat.id);
+          }
+          break;
+        }
+      }
+    };
+
+    scrollEl.addEventListener('scroll', handleScroll);
+    return () => scrollEl.removeEventListener('scroll', handleScroll);
+  }, [activeCategory, navStack.length]);
+
+  const handleCategoryChange = useCallback((catId) => {
+    setNavStack([]);
+    setActiveCategory(catId);
+
+    // 滚动到对应区域
+    const el = sectionRefs.current[catId];
+    if (el && scrollRef.current) {
+      isScrollingRef.current = true;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        isScrollingRef.current = false;
+      }, 500);
+    }
+  }, []);
+
+  const openItemById = useCallback((id) => {
+    const item = findItemById(SETTINGS_NAV, id);
+    if (item) {
+      setNavStack((prev) => [...prev, item]);
+    }
+  }, []);
+
+  const handleBack = useCallback(() => {
+    setNavStack((prev) => prev.slice(0, -1));
+  }, []);
+
+  // 是否在二级菜单中
+  const isInSubMenu = navStack.length > 0;
+  const currentSubMenu = isInSubMenu ? navStack[navStack.length - 1] : null;
+  const SubMenuComponent = currentSubMenu?.component;
+  const subMenuProps = { ...(currentSubMenu?.props || {}) };
 
   return (
-    <div className="modalTabContent settingsPanel">
-      <div className="settingsPanelScroll">
-        {sections.map(({ label, name, component: Component, props }, index) => (
-          <section
-            key={name}
-            id={`settings-${name}`}
-            className="settingsCard"
-            style={{ '--card-index': index }}
-            aria-label={variables.getMessage(label)}
-          >
-            <Component {...props} />
-          </section>
-        ))}
-      </div>
+    <div className={`settings-layout ${isInSubMenu ? 'submenu-active' : ''}`}>
+      {!isInSubMenu && (
+        <SettingsSidebar
+          activeCategory={activeCategory}
+          onSelectCategory={handleCategoryChange}
+          categories={SETTINGS_NAV}
+        />
+      )}
+      <main className="settings-content-area">
+        <div className="content-scroll" ref={scrollRef}>
+          {isInSubMenu ? (
+            <div className="settings-group-card">
+              <button type="button" className="submenu-back-btn" onClick={handleBack}>
+                <MdArrowBack />
+                <span>{variables.getMessage('modals.main.settings.back') || '返回'}</span>
+              </button>
+              {SubMenuComponent ? <SubMenuComponent {...subMenuProps} /> : null}
+            </div>
+          ) : (
+            <>
+              {SETTINGS_NAV.map((cat) => {
+                const Component = cat.component;
+                const props = { ...(cat.props || {}) };
+
+                if (cat.id === 'appearance') {
+                  props.onOpenBackground = () => openItemById('appearance-background');
+                }
+                if (cat.id === 'advanced') {
+                  props.onOpenStylePresets = () => openItemById('advanced-presets');
+                }
+
+                return (
+                  <div
+                    key={cat.id}
+                    ref={(el) => (sectionRefs.current[cat.id] = el)}
+                    className="settings-section"
+                  >
+                    <div className="settings-group-card">
+                      <Component {...props} />
+                    </div>
+                  </div>
+                );
+              })}
+            </>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

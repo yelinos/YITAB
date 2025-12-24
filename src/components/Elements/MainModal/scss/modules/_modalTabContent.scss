@@ -16,21 +16,27 @@
     color: t($color);
 
     hr {
-      width: 100%;
-      height: 1px;
-      background: rgba(0, 0, 0, 0.05);
-      border: none;
-      margin: 1.5rem 0;
+      display: none; // Hide default HRs, we use borders
     }
 
     .settingsRow {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
+      gap: 16px;
       justify-content: space-between;
       transition: background 0.2s;
-      padding: 1rem;
-      border-radius: $radius-md;
+      padding: 18px 24px; // Reasonable padding
+      border-radius: 0; // Square, list-like
+      margin-bottom: 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05); // Separator
+
+      :global(.dark) & {
+        border-bottom-color: rgba(255, 255, 255, 0.05);
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
 
       &:hover {
         background: rgba(0, 0, 0, 0.02);
@@ -43,19 +49,20 @@
       .content {
         display: flex;
         flex-flow: column;
-        max-width: 50%;
+        flex: 1; // Take available space
         min-width: 120px;
         gap: 4px;
 
         .title {
-          font-size: 1rem;
+          font-size: 1.05rem;
           font-weight: 600;
-          letter-spacing: 0.01em;
+          color: var(--color-text);
         }
 
         .subtitle {
-          font-size: 0.85rem;
-          opacity: 0.7;
+          font-size: 0.9rem;
+          opacity: 0.6;
+          line-height: 1.4;
         }
       }
 
@@ -64,23 +71,11 @@
         flex-flow: row;
         align-items: center;
         justify-content: flex-end;
-        flex: 1;
         gap: 12px;
+        flex-shrink: 0; // Don't shrink actions
 
         button {
           margin: 0;
-        }
-
-        .link {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: $harmony-blue;
-          font-weight: 500;
-
-          &:hover {
-            text-decoration: underline;
-          }
         }
       }
     }

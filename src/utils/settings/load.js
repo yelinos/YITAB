@@ -109,19 +109,18 @@ export function loadSettings(hotreload) {
   if (safeChinese !== rawChinese) {
     localStorage.setItem('fontChinese', safeChinese);
   }
-  const fontWeight = localStorage.getItem('fontweight') || 400;
+  let fontWeight = localStorage.getItem('fontweight') || 400;
+  const lightUnsupportedChineseFonts = new Set(['KaiTi']);
+  if (lightUnsupportedChineseFonts.has(safeChinese) && String(fontWeight) === '300') {
+    fontWeight = 400;
+    localStorage.setItem('fontweight', '400');
+  }
   const fontStyle = localStorage.getItem('fontItalic') === 'true' ? 'italic' : 'normal';
   const webFonts = ['Lexend Deca', 'Montserrat'];
   const latinRange =
     'U+0000-00FF, U+0100-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2070-209F, ' +
     'U+20A0-20CF, U+2113, U+2122, U+2190-21FF, U+2C60-2C7F, U+A720-A7FF, ' +
     'U+FEFF, U+FFFD';
-  const cjkRange =
-    'U+2E80-2FFF, U+3000-303F, U+3040-30FF, U+3100-312F, U+3130-318F, ' +
-    'U+31A0-31BF, U+31C0-31EF, U+3200-33FF, U+3400-4DBF, U+4E00-9FFF, ' +
-    'U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+1F200-1F2FF, ' +
-    'U+20000-2A6DF, U+2A700-2B73F, U+2B740-2B81F, U+2B820-2CEAF, U+2CEB0-2EBEF, ' +
-    'U+30000-3134F';
   const systemEnglishFonts = [
     'SF Pro Text',
     'SF Pro Display',
@@ -168,6 +167,38 @@ export function loadSettings(hotreload) {
     genericFamilies.has(name) ? name : `'${name.replace(/'/g, "\\'")}'`;
   const buildLocalSource = (list) =>
     uniqueFonts(list).map((name) => `local('${name.replace(/'/g, "\\'")}')`).join(', ');
+  const fontWeights = [300, 400, 700];
+  const weightSuffixes = {
+    300: ['Light', 'Thin', 'ExtraLight', 'UltraLight', 'W3'],
+    400: ['Regular', 'Book', 'Normal', 'Roman', 'W4'],
+    700: ['SemiBold', 'Semibold', 'DemiBold', 'Medium', 'Bold', 'Black', 'W6', 'W7', 'W8'],
+  };
+  const expandWeightedNames = (names, weight) => {
+    const suffixes = weightSuffixes[weight] || [];
+    const expanded = [];
+    names.forEach((base) => {
+      suffixes.forEach((suffix) => {
+        expanded.push(`${base} ${suffix}`);
+        expanded.push(`${base}-${suffix}`);
+      });
+      expanded.push(base);
+    });
+    return uniqueFonts(expanded);
+  };
+  const buildWeightedSource = (names, weight) =>
+    buildLocalSource(expandWeightedNames(names, weight));
+  const buildWeightedFaces = (family, names, unicodeRange) =>
+    fontWeights
+      .map(
+        (weight) => `@font-face {
+          font-family: '${family}';
+          src: ${buildWeightedSource(names, weight)};
+          font-display: swap;
+          unicode-range: ${unicodeRange};
+          font-weight: ${weight};
+        }`,
+      )
+      .join('\n');
 
   const englishCandidates =
     safeEnglish === 'system'
@@ -179,7 +210,7 @@ export function loadSettings(hotreload) {
       : [safeChinese, ...systemChineseFonts];
   const useEnglishAlias = !webFonts.includes(safeEnglish);
   const englishFamily = useEnglishAlias ? 'YitabEnglish' : safeEnglish;
-  const chineseFamily = 'YitabChinese';
+  const chineseStack = uniqueFonts(chineseCandidates).map(formatFamily).join(', ');
   const fallbackStack = [
     'system-ui',
     '-apple-system',
@@ -204,26 +235,11 @@ export function loadSettings(hotreload) {
     `
       <style id='customfont'>
         * {
-          font-family: ${formatFamily(englishFamily)}, ${formatFamily(
-      chineseFamily,
-    )}, ${fallbackStack} !important;
-          font-weight: ${fontWeight};
-          font-style: ${fontStyle};
+          font-family: ${formatFamily(englishFamily)}, ${chineseStack}, ${fallbackStack} !important;
+          font-weight: ${fontWeight} !important;
+          font-style: ${fontStyle} !important;
         }
-        ${useEnglishAlias
-      ? `@font-face {
-          font-family: 'YitabEnglish';
-          src: ${buildLocalSource(englishCandidates)};
-          font-display: swap;
-          unicode-range: ${latinRange};
-        }`
-      : ''}
-        @font-face {
-          font-family: 'YitabChinese';
-          src: ${buildLocalSource(chineseCandidates)};
-          font-display: swap;
-          unicode-range: ${cjkRange};
-        }
+        ${useEnglishAlias ? buildWeightedFaces('YitabEnglish', englishCandidates, latinRange) : ''}
       </style>
     `,
   );

@@ -7,6 +7,7 @@ function Content(props) {
   return (
     <div className="content">
       <span className="title">{props.title}</span>
+      {props.subtitle ? <span className="subtitle">{props.subtitle}</span> : null}
     </div>
   );
 }

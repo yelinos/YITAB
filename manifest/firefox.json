@@ -3,6 +3,12 @@
   "name": "YITAB",
   "description": "Fast, open and free-to-use new tab page for modern browsers.",
   "version": "1.0.0",
+  "permissions": [
+    "search"
+  ],
+  "host_permissions": [
+    "https://yandex.ru/*"
+  ],
   "action": {
     "default_icon": {
       "16": "icons/16x16.png",

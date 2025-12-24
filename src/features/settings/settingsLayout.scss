@@ -1,0 +1,732 @@
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+
+.settings-layout {
+  --settings-bg: linear-gradient(160deg, #f7f8fb 0%, #eef1f6 45%, #f9fbff 100%);
+  --settings-panel: #ffffff;
+  --settings-surface: #f1f4f9;
+  --settings-border: rgba(16, 18, 22, 0.08);
+  --settings-muted: rgba(25, 25, 25, 0.62);
+  --settings-accent: #0A59F7;
+  --settings-shadow-sm: 0 6px 16px rgba(15, 22, 38, 0.08);
+  --settings-shadow-md: 0 12px 28px rgba(15, 22, 38, 0.14);
+
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--settings-bg);
+  font-family: 'HarmonyOS Sans', 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #101216;
+
+  :global(.dark) & {
+    --settings-bg: linear-gradient(160deg, #0e1116 0%, #12161d 50%, #0b0d12 100%);
+    --settings-panel: #171b22;
+    --settings-surface: #11151b;
+    --settings-border: rgba(255, 255, 255, 0.08);
+    --settings-muted: rgba(255, 255, 255, 0.62);
+    --settings-shadow-sm: 0 8px 18px rgba(0, 0, 0, 0.35);
+    --settings-shadow-md: 0 16px 32px rgba(0, 0, 0, 0.45);
+    color: #f5f7fa;
+  }
+
+  .settings-sidebar {
+    width: clamp(90px, 12vw, 120px);
+    min-width: 90px;
+    display: flex;
+    flex-direction: column;
+    padding: 0 6px 16px;
+    background: var(--settings-panel);
+    border-right: 1px solid var(--settings-border);
+    overflow: hidden;
+    z-index: 2;
+    flex-shrink: 0;
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 6px 8px;
+      padding-top: 10px;
+      letter-spacing: -0.02em;
+      color: inherit;
+    }
+
+    .sidebar-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-y: auto;
+      padding: 2px 2px 16px;
+    }
+
+    .sidebar-item {
+      border: none;
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: left;
+      font-family: inherit;
+      background: transparent;
+      color: var(--settings-muted);
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+
+      svg {
+        font-size: 1.2rem;
+        opacity: 0.85;
+      }
+
+      &:hover {
+        background: var(--settings-surface);
+        color: inherit;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--settings-accent);
+        outline-offset: 2px;
+      }
+
+      &.active {
+        background: var(--settings-accent);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(10, 89, 247, 0.28);
+
+        svg {
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  .settings-content-area {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: transparent;
+
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 0 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+
+      .settings-section {
+        scroll-margin-top: 0;
+      }
+    }
+  }
+
+  // 二级菜单激活状态 - 内容区域占满整个宽度
+  &.submenu-active {
+    .settings-content-area {
+      .content-scroll {
+        padding: 0;
+        gap: 0;
+      }
+
+      .settings-group-card {
+        max-width: none;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  }
+}
+
+.settings-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.settings-menu-card {
+  border: 1px solid var(--settings-border);
+  background: var(--settings-panel);
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  min-height: 92px;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  outline: none;
+  box-shadow: var(--settings-shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  will-change: transform;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--settings-shadow-md);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--settings-accent);
+    outline-offset: 2px;
+  }
+
+  .menu-card-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: rgba(10, 89, 247, 0.12);
+    color: var(--settings-accent);
+    flex-shrink: 0;
+  }
+
+  .menu-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .menu-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: inherit;
+  }
+
+  .menu-card-desc {
+    font-size: 0.95rem;
+    color: var(--settings-muted);
+    line-height: 1.4;
+  }
+
+  .menu-card-chevron {
+    color: var(--settings-muted);
+    font-size: 1.3rem;
+  }
+}
+
+:global(.dark) {
+  .settings-menu-card {
+    .menu-card-icon {
+      background: rgba(10, 89, 247, 0.2);
+    }
+  }
+}
+
+.settings-group-card {
+  background: var(--settings-panel);
+  border-radius: 22px;
+  padding: 8px 0;
+  box-shadow: var(--settings-shadow-sm);
+  border: 1px solid var(--settings-border);
+
+  .submenu-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    margin: 8px 16px 4px;
+    border: none;
+    border-radius: 999px;
+    background: var(--settings-surface);
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    svg {
+      font-size: 1rem;
+    }
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    :global(.dark) & {
+      background: rgba(255, 255, 255, 0.08);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+  }
+
+  .modalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--settings-border);
+    gap: 12px;
+
+    .mainTitle {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .headerActions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-settings,
+    .btn-secondary,
+    .btn-default {
+      height: 34px;
+      min-height: 34px;
+      padding: 0 14px;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+  }
+
+  .settingsRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--settings-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &.settingsNoBorder {
+      border-bottom: none;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 160px;
+      flex: 1;
+
+      .title {
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+        color: var(--settings-muted);
+      }
+    }
+
+    .action {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+  }
+
+  .settings-section + .settings-section {
+    padding-top: 8px;
+  }
+}
+
+.settings-layout {
+  .languageSettings,
+  .moreSettings {
+    background: var(--settings-surface);
+    border: 1px solid var(--settings-border);
+    border-radius: 16px;
+  }
+
+  .btn-settings,
+  .btn-secondary,
+  .btn-default {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .btn-icon {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
+
+.settings-empty-state {
+  padding: 32px 24px;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+
+  .settings-empty-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .settings-empty-subtitle {
+    color: var(--settings-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
+.settingsCard {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+// ========================================
+// 鸿蒙风格统一组件样式
+// ========================================
+
+// 按钮统一样式
+.settings-layout,
+.settings-group-card {
+  .btn-settings,
+  .btn-default {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--settings-surface);
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    :global(.dark) & {
+      background: rgba(255, 255, 255, 0.08);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    svg {
+      font-size: 1rem;
+    }
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--settings-border);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    &:hover {
+      background: var(--settings-surface);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    svg {
+      font-size: 1rem;
+    }
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: var(--settings-surface);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    :global(.dark) & {
+      background: rgba(255, 255, 255, 0.08);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    svg {
+      font-size: 1.1rem;
+    }
+  }
+
+  // MUI Select 下拉菜单样式覆盖
+  .MuiFormControl-root {
+    min-width: 120px;
+
+    .MuiInputLabel-root {
+      display: none;
+    }
+
+    .MuiOutlinedInput-root {
+      height: 32px;
+      border-radius: 999px;
+      background: var(--settings-surface);
+      border: none;
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.08);
+      }
+
+      .MuiOutlinedInput-notchedOutline {
+        border: none !important;
+      }
+
+      &.Mui-focused {
+        background: var(--settings-surface);
+        box-shadow: inset 0 0 0 2px var(--settings-accent);
+      }
+
+      .MuiSelect-select {
+        padding: 0 32px 0 14px;
+        display: flex;
+        align-items: center;
+        font-weight: 500;
+      }
+
+      .MuiSelect-icon {
+        right: 8px;
+        color: var(--settings-muted);
+      }
+
+      :global(.dark) & {
+        background: rgba(255, 255, 255, 0.08);
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+      }
+    }
+  }
+
+  // Checkbox 样式
+  .MuiCheckbox-root {
+    color: var(--settings-muted);
+    padding: 6px;
+
+    &.Mui-checked {
+      color: var(--settings-accent);
+    }
+  }
+
+  // Slider 样式
+  .MuiSlider-root {
+    color: var(--settings-accent);
+    height: 4px;
+
+    .MuiSlider-thumb {
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border: 2px solid var(--settings-accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
+      &:hover,
+      &.Mui-focusVisible {
+        box-shadow: 0 0 0 6px rgba(10, 89, 247, 0.15);
+      }
+    }
+
+    .MuiSlider-track {
+      border: none;
+      border-radius: 2px;
+    }
+
+    .MuiSlider-rail {
+      background: var(--settings-border);
+      opacity: 1;
+      border-radius: 2px;
+    }
+  }
+
+  // Radio 样式
+  .MuiRadio-root {
+    color: var(--settings-muted);
+    padding: 6px;
+
+    &.Mui-checked {
+      color: var(--settings-accent);
+    }
+  }
+
+  // Switch 开关样式 - 鸿蒙风格
+  .MuiSwitch-root {
+    width: 44px;
+    height: 24px;
+    padding: 0;
+
+    .MuiSwitch-switchBase {
+      padding: 2px;
+
+      &.Mui-checked {
+        transform: translateX(20px);
+        color: #fff;
+
+        + .MuiSwitch-track {
+          background-color: var(--settings-accent);
+          opacity: 1;
+        }
+      }
+    }
+
+    .MuiSwitch-thumb {
+      width: 20px;
+      height: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .MuiSwitch-track {
+      border-radius: 12px;
+      background-color: rgba(0, 0, 0, 0.2);
+      opacity: 1;
+
+      :global(.dark) & {
+        background-color: rgba(255, 255, 255, 0.2);
+      }
+    }
+  }
+
+  .switch-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .switch-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+  }
+
+  .MuiFormControlLabel-root {
+    margin: 0;
+    gap: 4px;
+
+    .MuiFormControlLabel-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+  }
+
+  // 重置按钮布局
+  .resetDataButtonsLayout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    button {
+      flex: 1;
+      min-width: 80px;
+    }
+  }
+}
+
+// MUI 下拉菜单弹出层样式
+:global {
+  .MuiPaper-root.MuiMenu-paper {
+    border-radius: 14px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+    margin-top: 4px;
+
+    .dark & {
+      background: #1e2128 !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .MuiList-root {
+      padding: 6px;
+    }
+
+    .MuiMenuItem-root {
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      min-height: 36px;
+      transition: background-color 0.1s ease;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.06);
+      }
+
+      &.Mui-selected {
+        background: #0A59F7;
+        color: #fff;
+
+        &:hover {
+          background: #0A59F7;
+        }
+      }
+
+      .dark & {
+        &:hover {
+          background: rgba(255, 255, 255, 0.08);
+        }
+      }
+    }
+  }
+}

@@ -1,28 +1,20 @@
-import { useReducer } from 'react';
+import { Children, useReducer } from 'react';
 import {
-  MdOutlineVisibilityOff,
-  MdOutlineVisibility,
   MdOutlineKeyboardArrowRight,
 } from 'react-icons/md';
+import { Switch as SwitchUI } from '@mui/material';
 import EventBus from 'utils/eventbus';
-import { Button } from 'components/Elements';
 import { showReminderIfMissing } from 'utils/reminder';
-import variables from 'config/variables';
 
 export const CustomActions = ({ children }) => {
   return children;
 };
 
 const VisibilityToggle = ({ isVisible, onToggle }) => (
-  <Button
-    type="settings"
-    onClick={onToggle}
-    icon={isVisible ? <MdOutlineVisibilityOff /> : <MdOutlineVisibility />}
-    label={
-      isVisible
-        ? variables.getMessage('modals.main.settings.sections.header.hide') || 'Hide'
-        : variables.getMessage('modals.main.settings.sections.header.show') || 'Show'
-    }
+  <SwitchUI
+    checked={isVisible}
+    onChange={onToggle}
+    size="small"
   />
 );
 
@@ -35,10 +27,16 @@ function Header(props) {
     secondaryTitle,
     goBack,
     visibilityToggle,
+    hideTitle,
     children,
   } = props;
   const [, forceRender] = useReducer((value) => value + 1, 0);
   const settingValue = settingKey ? localStorage.getItem(settingKey) === 'true' : false;
+  const hasActions = visibilityToggle || Children.count(children) > 0;
+
+  if (hideTitle && !hasActions) {
+    return null;
+  }
 
   const changeSetting = () => {
     if (!settingKey) {
@@ -60,17 +58,19 @@ function Header(props) {
 
   return (
     <div className="modalHeader">
-      <span className="mainTitle">
-        {secondaryTitle && (
-          <>
-            <span className="backTitle" onClick={goBack}>
-              {title}
-            </span>
-            <MdOutlineKeyboardArrowRight />
-          </>
-        )}
-        {secondaryTitle || title}
-      </span>
+      {!hideTitle ? (
+        <span className="mainTitle">
+          {secondaryTitle && (
+            <>
+              <span className="backTitle" onClick={goBack}>
+                {title}
+              </span>
+              <MdOutlineKeyboardArrowRight />
+            </>
+          )}
+          {secondaryTitle || title}
+        </span>
+      ) : null}
       <div className="headerActions">
         {visibilityToggle && <VisibilityToggle isVisible={settingValue} onToggle={changeSetting} />}
         {children}

@@ -8,7 +8,9 @@
   "permissions": [
     "search"
   ],
-  "host_permissions": [],
+  "host_permissions": [
+    "https://yandex.ru/*"
+  ],
   "action": {
     "default_icon": {
       "16": "icons/16x16.png",
