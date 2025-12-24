@@ -609,10 +609,6 @@ function Search() {
       yandex: {
         isSpecial: true,
       },
-      // Bing 配置仅保留供逻辑判断，实际上传走特殊通道
-      bing: {
-        isSpecial: true,
-      },
     };
 
     // 确定实际使用的引擎：如果当前引擎支持以图搜图则使用当前引擎，否则使用默认引擎
@@ -645,50 +641,6 @@ function Search() {
 
           const encodedUrl = encodeURIComponent(url);
           searchUrl = `https://yandex.com/images/search?rpt=imageview&url=${encodedUrl}`;
-        }
-
-        // Bing 处理逻辑
-        else if (effectiveEngineId === 'bing') {
-          const formData = new FormData();
-          formData.append('imageBin', uploadFile);
-
-          const response = await fetch('https://www.bing.com/images/camera', {
-            method: 'POST',
-            body: formData,
-            headers: {
-              'Accept': 'application/json', // 尝试请求 JSON，但 Bing 可能仍会返回 HTML
-            },
-          });
-
-          if (!response.ok) {
-            throw new Error(`Bing upload failed with status: ${response.status}`);
-          }
-
-          let data;
-          try {
-            data = await response.json();
-          } catch (e) {
-            // 如果 JSON 解析失败，说明可能直接重定向到了 HTML 结果页
-            console.warn('Bing response is not JSON, checking redirect URL...');
-          }
-
-          if (data) {
-            // 处理 JSON 响应
-            if (data.imageUrl) {
-              searchUrl = `https://www.bing.com/images/search?view=detailv2&iss=sbi&form=SBIHMP&q=imgurl:${encodeURIComponent(data.imageUrl)}`;
-            } else if (data.redirectUrl) {
-              searchUrl = data.redirectUrl;
-            }
-          }
-
-          // 如果没有从 JSON 获取到 URL，或者解析失败，检查是否发生了重定向
-          if (!searchUrl && response.url && response.url !== 'https://www.bing.com/images/camera') {
-            searchUrl = response.url;
-          }
-
-          if (!searchUrl) {
-            throw new Error('No URL found in Bing response');
-          }
         }
 
         if (searchUrl) {
