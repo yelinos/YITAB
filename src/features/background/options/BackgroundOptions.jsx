@@ -1,10 +1,12 @@
 import variables from 'config/variables';
 import { memo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { MdImage, MdFormatPaint, MdChevronRight } from 'react-icons/md';
+import { Row, Content, Action } from 'components/Layout/Settings/Item';
 
 import ColourSettings from './Colour';
 import CustomSettings from './Custom';
 import EffectsSettings from './sections/EffectsSettings';
-import SourceSection from './sections/SourceSection';
 
 const resolveInitialBackgroundType = () => {
   const storedType = localStorage.getItem('backgroundType');
@@ -27,7 +29,7 @@ const resolveInitialBackgroundType = () => {
   return storedType;
 };
 
-const BackgroundOptions = memo(({ onBack }) => {
+const BackgroundOptions = memo(({ onBack, pushToNav }) => {
   const [backgroundType, setBackgroundType] = useState(resolveInitialBackgroundType);
   const [backgroundFilter, setBackgroundFilter] = useState(
     localStorage.getItem('backgroundFilter') || 'none',
@@ -48,24 +50,37 @@ const BackgroundOptions = memo(({ onBack }) => {
   const usingImage = backgroundType === 'custom';
 
   const showSecondaryHeader = typeof onBack === 'function';
-  const sections = [
-    {
-      key: 'background-source',
-      content: (
-        <>
+  /* Segmented Control Header via Portal */
+  const HeaderPortal = document.getElementById('modal-header-center');
 
-          <SourceSection
-            onTypeChange={(value) => {
-              if (value === 'colour' && !localStorage.getItem('backgroundColourMode')) {
-                localStorage.setItem('backgroundColourMode', 'custom');
-              }
-              setBackgroundType(value);
-            }}
-            final={true}
-          />
-        </>
-      ),
-    },
+  const headerSection = HeaderPortal
+    ? createPortal(
+      <div className="segmented-control">
+        <div
+          className={`segment-option ${backgroundType === 'custom' ? 'active' : ''}`}
+          onClick={() => setBackgroundType('custom')}
+        >
+          <MdImage />
+          <span>{variables.getMessage('modals.main.settings.sections.background.type.custom_image')}</span>
+        </div>
+        <div
+          className={`segment-option ${backgroundType === 'colour' ? 'active' : ''}`}
+          onClick={() => {
+            if (!localStorage.getItem('backgroundColourMode')) {
+              localStorage.setItem('backgroundColourMode', 'custom');
+            }
+            setBackgroundType('colour');
+          }}
+        >
+          <MdFormatPaint />
+          <span>{variables.getMessage('modals.main.settings.sections.background.type.custom_colour')}</span>
+        </div>
+      </div>,
+      HeaderPortal
+    )
+    : null;
+
+  const sections = [
     {
       key: 'background-assets',
       content: getBackgroundSettings(),
@@ -76,26 +91,36 @@ const BackgroundOptions = memo(({ onBack }) => {
     sections.push({
       key: 'background-effects',
       content: (
-        <EffectsSettings
-          backgroundFilter={backgroundFilter}
-          onFilterChange={(value) => setBackgroundFilter(value)}
-          final={true}
-        />
+        <Row final={true} className="clickable-row" onClick={() => pushToNav({
+          id: 'background-advanced',
+          label: 'modals.main.settings.sections.advanced.title',
+          component: EffectsSettings,
+        })}>
+          <Content
+            title={variables.getMessage('modals.main.settings.sections.advanced.title')}
+          />
+          <Action>
+            <MdChevronRight style={{ fontSize: '1.5rem', opacity: 0.5 }} />
+          </Action>
+        </Row>
       ),
     });
   }
 
   return (
     <>
-      {sections.map((section, index) => (
-        <section
-          key={section.key}
-          className="settingsCard settings-section"
-          style={{ '--card-index': index }}
-        >
-          {section.content}
-        </section>
-      ))}
+      <div className="background-options-wrapper" style={{ position: 'relative' }}>
+        {headerSection}
+        {sections.map((section, index) => (
+          <section
+            key={section.key}
+            className="settingsCard settings-section"
+            style={{ '--card-index': index }}
+          >
+            {section.content}
+          </section>
+        ))}
+      </div>
     </>
   );
 });

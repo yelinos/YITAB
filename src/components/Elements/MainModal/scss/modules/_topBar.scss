@@ -22,7 +22,8 @@
     transition: background-color 0.15s ease;
     min-height: 26px;
 
-    &:hover, &.active {
+    &:hover,
+    &.active {
       background: rgba(0, 0, 0, 0.1);
     }
 
@@ -106,6 +107,7 @@
     opacity: 0;
     transform: translateY(-4px) scale(0.96);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -221,4 +223,13 @@
       }
     }
   }
+}
+
+.topBarCenter {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 0 16px;
 }

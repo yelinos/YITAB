@@ -8,6 +8,46 @@ import EventBus from 'utils/eventbus';
 import searchEngines from '../search_engines.json';
 
 const SEARCH_SECTION = 'modals.main.settings.sections.search';
+const SEARCH_ENGINE_LAYOUT_KEY = 'searchEngineLayout';
+
+const resolveSearchEngineLayoutKey = (mode) => {
+  if (!mode) {
+    return SEARCH_ENGINE_LAYOUT_KEY;
+  }
+  return `${SEARCH_ENGINE_LAYOUT_KEY}.${mode}`;
+};
+
+const resolveSearchEngineLayoutDefault = (mode) => {
+  const specificKey = resolveSearchEngineLayoutKey(mode);
+  const specificValue = localStorage.getItem(specificKey);
+  if (specificValue === 'horizontal' || specificValue === 'vertical') {
+    return specificValue;
+  }
+  const globalValue = localStorage.getItem(SEARCH_ENGINE_LAYOUT_KEY);
+  if (globalValue === 'horizontal' || globalValue === 'vertical') {
+    return globalValue;
+  }
+  return 'vertical';
+};
+
+const SearchEnginesEntry = ({ onOpenSearchEngines = () => {}, final = false }) => (
+  <Row final={final}>
+    <Content
+      title={variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'}
+      subtitle={
+        variables.getMessage(`${SEARCH_SECTION}.engines_subtitle`) ||
+        '选择网页、图片与翻译使用的搜索引擎'
+      }
+    />
+    <Action>
+      <Button
+        type="settings"
+        label={variables.getMessage(`${SEARCH_SECTION}.engines_action`) || 'Open'}
+        onClick={onOpenSearchEngines}
+      />
+    </Action>
+  </Row>
+);
 
 // Filter engines by mode type
 const getEnginesForMode = (mode) => {
@@ -17,40 +57,51 @@ const getEnginesForMode = (mode) => {
   });
 };
 
-const SearchEngineLayoutOptions = ({ final = false }) => (
-  <Row final={final}>
-    <Content
-      title={
-        variables.getMessage(`${SEARCH_SECTION}.search_engine_layout`) ||
-        'Search engine list layout'
-      }
-      subtitle={
-        variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_subtitle`) ||
-        'Choose a horizontal or vertical layout for the search engine list'
-      }
-    />
-    <Action>
-      <Dropdown
-        name="searchEngineLayout"
-        category="search"
-        items={[
-          {
-            value: 'vertical',
-            text:
-              variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_vertical`) ||
-              'Vertical',
-          },
-          {
-            value: 'horizontal',
-            text:
-              variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_horizontal`) ||
-              'Horizontal',
-          },
-        ]}
-      />
-    </Action>
-  </Row>
+const SearchEngineLayoutOptions = ({ final = false, mode }) => (
+  <SearchEngineLayoutOptionsInternal final={final} mode={mode} />
 );
+
+const SearchEngineLayoutOptionsInternal = ({ final = false, mode }) => {
+  const key = resolveSearchEngineLayoutKey(mode);
+  const defaultValue = resolveSearchEngineLayoutDefault(mode);
+
+  return (
+    <Row final={final}>
+      <Content
+        title={
+          variables.getMessage(`${SEARCH_SECTION}.search_engine_layout`) ||
+          'Search engine list layout'
+        }
+        subtitle={
+          variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_subtitle`) ||
+          'Choose a horizontal or vertical layout for the search engine list'
+        }
+      />
+      <Action>
+        <Dropdown
+          key={key}
+          name={key}
+          category="search"
+          defaultValue={defaultValue}
+          items={[
+            {
+              value: 'vertical',
+              text:
+                variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_vertical`) ||
+                'Vertical',
+            },
+            {
+              value: 'horizontal',
+              text:
+                variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_horizontal`) ||
+                'Horizontal',
+            },
+          ]}
+        />
+      </Action>
+    </Row>
+  );
+};
 
 const startPositionEdit = () => {
   localStorage.setItem('searchPositionEditing', 'true');
@@ -174,11 +225,10 @@ const SearchSizePage = ({ compact = false }) => (
   </SearchBarShell>
 );
 
-const SearchOptions = ({ showHeader = true, hideTitle = false }) => {
+const SearchOptions = ({ showHeader = true, hideTitle = false, onOpenSearchEngines = () => {} }) => {
   return (
     <SearchBarShell showHeader={showHeader} hideTitle={hideTitle}>
-      <SearchEngineSettings compactHeader={true} final={false} />
-      <SearchEngineLayoutOptions />
+      <SearchEnginesEntry onOpenSearchEngines={onOpenSearchEngines} />
       <SearchPositionOptions />
       <SearchMultilineOptions final={false} />
       <SearchVisibilityOptions final={true} />

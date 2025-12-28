@@ -5,6 +5,7 @@
   { "name": "brightness", "value": 90 },
   { "name": "backgroundFilter", "value": "none" },
   { "name": "backgroundFilterAmount", "value": 100 },
+  { "name": "backgroundFilters", "value": "[]" },
   { "name": "customBackground", "value": "[]" },
   { "name": "offlineBackgroundHidden", "value": "[]" },
   { "name": "customBackgroundColour", "value": "rgba(0, 0, 0, 0)" },

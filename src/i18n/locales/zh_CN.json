@@ -14,7 +14,9 @@
         "buttons": {
           "export": "导出",
           "import": "导入",
-          "reset": "重置"
+          "reset": "重置",
+          "select": "选中",
+          "selected": "已选中"
         },
         "back": "返回",
         "back_to": "返回{label}",
@@ -143,7 +145,7 @@
                 "invert": "反色",
                 "saturate": "饱和度",
                 "sepia": "复古",
-                "title": "背景滤镜"
+                "title": "滤镜"
               },
               "subtitle": "为背景图片添加特效",
               "title": "背景特效"

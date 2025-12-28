@@ -134,31 +134,35 @@ const FontOptions = ({ final = false }) => {
 };
 
 const ScaleOptions = ({ final = false }) => (
-  <Row final={final}>
-    <Content
-      title={variables.getMessage('modals.main.settings.sections.appearance.scale.title')}
-    />
+  <Row final={final} className="settings-row-scale">
     <Action>
-      <Slider
-        title={variables.getMessage('modals.main.settings.sections.appearance.scale.main')}
-        name="screenScale"
-        min={SCREEN_SCALE_MIN}
-        max={SCREEN_SCALE_MAX}
-        step={SCALE_STEP}
-        default="100"
-        marks={SCREEN_SCALE_MARKS}
-        category="scale"
-      />
-      <Slider
-        title={variables.getMessage('modals.main.settings.sections.appearance.scale.settings')}
+      <div className="scale-sliders">
+        <span className="scale-sliders-title">
+          {variables.getMessage('modals.main.settings.sections.appearance.scale.title')}
+        </span>
+        <Slider
+          title={variables.getMessage('modals.main.settings.sections.appearance.scale.main')}
+          name="screenScale"
+          min={SCREEN_SCALE_MIN}
+          max={SCREEN_SCALE_MAX}
+          step={SCALE_STEP}
+          default="100"
+          marks={SCREEN_SCALE_MARKS}
+          category="scale"
+          compact={true}
+        />
+        <Slider
+          title={variables.getMessage('modals.main.settings.sections.appearance.scale.settings')}
         name="settingsScale"
         min={SETTINGS_SCALE_MIN}
         max={SETTINGS_SCALE_MAX}
         step={SCALE_STEP}
-        default="120"
+        default="100"
         marks={SETTINGS_SCALE_MARKS}
         category="scale"
+        compact={true}
       />
+      </div>
     </Action>
   </Row>
 );

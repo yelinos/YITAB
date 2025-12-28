@@ -25,6 +25,11 @@
   backdrop-filter: blur(4px);
 }
 
+.settingsOverlay.settings-peeking {
+  background: transparent;
+  backdrop-filter: none;
+}
+
 .Modal {
   @include glass($opacity: 0.85, $blur: 40px);
   position: relative;
@@ -82,6 +87,39 @@
 .ReactModal__Content--before-close {
   opacity: 0;
   transform: scale(0.95);
+}
+
+.settingsModal.settings-peeking {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+#modal.settings-peeking {
+  background: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-left: none;
+  box-shadow: none;
+}
+
+#modal.settings-peeking .resize-handle {
+  visibility: hidden;
+}
+
+.settingsModal.settings-peeking .modal-content-wrapper {
+  visibility: hidden;
+}
+
+.settingsModal.settings-peeking .settings-slider.is-peeking,
+.settingsModal.settings-peeking .settings-slider.is-peeking * {
+  visibility: visible;
+}
+
+.settingsModal.settings-peeking .settings-slider.is-peeking {
+  position: relative;
+  z-index: 2;
 }
 
 .modal-content-wrapper {

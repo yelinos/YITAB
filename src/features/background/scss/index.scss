@@ -1,4 +1,6 @@
 @use 'scss/mixins' as *;
+@use './settings';
+
 
 /* stylelint-disable selector-id-pattern */
 #backgroundImage {
@@ -49,6 +51,7 @@
   min-width: 100%;
   min-height: 100%;
 }
+
 /* stylelint-enable selector-id-pattern */
 
 .fade-in {

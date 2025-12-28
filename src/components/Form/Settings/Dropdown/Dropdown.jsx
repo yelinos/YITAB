@@ -1,5 +1,5 @@
 import variables from 'config/variables';
-import { memo, useState, useCallback, useRef } from 'react';
+import { memo, useEffect, useState, useCallback, useRef } from 'react';
 import { InputLabel, MenuItem, FormControl, Select } from '@mui/material';
 
 import EventBus from 'utils/eventbus';
@@ -9,6 +9,7 @@ const Dropdown = memo((props) => {
   const {
     name,
     items,
+    defaultValue,
     label: labelProp,
     noSetting,
     name2,
@@ -17,8 +18,23 @@ const Dropdown = memo((props) => {
     element,
     category,
   } = props;
-  const [value, setValue] = useState(() => localStorage.getItem(name) || items[0].value);
+  const resolveValue = useCallback(() => {
+    const stored = localStorage.getItem(name);
+    if (stored !== null) {
+      return stored;
+    }
+    if (defaultValue !== undefined) {
+      return defaultValue;
+    }
+    return items[0]?.value;
+  }, [defaultValue, items, name]);
+
+  const [value, setValue] = useState(resolveValue);
   const dropdown = useRef();
+
+  useEffect(() => {
+    setValue(resolveValue());
+  }, [resolveValue]);
 
   const onChange = useCallback((event) => {
     const newValue = event.target.value;

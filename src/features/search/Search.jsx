@@ -84,6 +84,8 @@ const ENGINE_STYLES = {
   iciba: { Icon: IcibaIcon, accent: '#f57c00' },
 };
 
+const SEARCH_ENGINE_LAYOUT_KEY = 'searchEngineLayout';
+
 function Search() {
   const [classList] = useState(
     localStorage.getItem('widgetStyle') === 'legacy' ? 'searchIcons old' : 'searchIcons',
@@ -141,8 +143,12 @@ function Search() {
   const searchStackRef = useRef(null);
   const textareaRef = useRef(null);
   const textareaMirrorRef = useRef(null);
-  const resolveSearchEngineLayout = useCallback(() => {
-    return localStorage.getItem('searchEngineLayout') === 'horizontal' ? 'horizontal' : 'vertical';
+  const resolveSearchEngineLayout = useCallback((mode = 'web') => {
+    const modeValue = localStorage.getItem(`${SEARCH_ENGINE_LAYOUT_KEY}.${mode}`);
+    if (modeValue === 'horizontal' || modeValue === 'vertical') {
+      return modeValue;
+    }
+    return localStorage.getItem(SEARCH_ENGINE_LAYOUT_KEY) === 'horizontal' ? 'horizontal' : 'vertical';
   }, []);
   const resolveSearchSize = useCallback(() => {
     const storedValue = Number(localStorage.getItem('searchSize'));
@@ -177,7 +183,7 @@ function Search() {
   const [searchLength, setSearchLength] = useState(() => resolveSearchLength());
   const [multilineEnabled, setMultilineEnabled] = useState(() => resolveMultilineEnabled());
   const [searchEngineLayout, setSearchEngineLayout] = useState(() =>
-    resolveSearchEngineLayout(),
+    resolveSearchEngineLayout('web'),
   );
   const [sizeDropdownOpen, setSizeDropdownOpen] = useState(false);
   const sizeDropdownRef = useRef(null);
@@ -1075,7 +1081,8 @@ function Search() {
   // Switch engine when search mode changes
   useEffect(() => {
     setCurrentEngine(getSearchEngine(searchMode));
-  }, [searchMode, getSearchEngine]);
+    setSearchEngineLayout(resolveSearchEngineLayout(searchMode));
+  }, [searchMode, getSearchEngine, resolveSearchEngineLayout]);
 
   const handleSearchEngineKeyDown = useCallback((event, engine) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -1092,12 +1099,16 @@ function Search() {
         setSearchSize(resolveSearchSize());
         setSearchHeight(resolveSearchHeight());
         setSearchLength(resolveSearchLength());
-        setSearchEngineLayout(resolveSearchEngineLayout());
+        setSearchEngineLayout(resolveSearchEngineLayout(searchMode));
         setMultilineEnabled(resolveMultilineEnabled());
         setIsPositionEditing(localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true');
         // Re-read stored ratio for reset functionality
         positionRatioRef.current = readStoredRatio() || DEFAULT_POSITION_RATIO;
         applyPositionFromRatio();
+        return;
+      }
+      if (category === 'scale') {
+        requestAnimationFrame(() => applyPositionFromRatio());
       }
     };
 

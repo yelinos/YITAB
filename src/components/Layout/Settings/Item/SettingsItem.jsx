@@ -1,6 +1,6 @@
-function Row(props) {
-  const classes = `${props.final ? 'settingsRow settingsNoBorder' : 'settingsRow'} ${props.inactive ? 'preferencesInactive' : ''}`;
-  return <div className={classes}>{props.children}</div>;
+function Row({ final, inactive, className, children, ...props }) {
+  const classes = `${final ? 'settingsRow settingsNoBorder' : 'settingsRow'} ${inactive ? 'preferencesInactive' : ''} ${className || ''}`;
+  return <div className={classes} {...props}>{children}</div>;
 }
 
 function Content(props) {

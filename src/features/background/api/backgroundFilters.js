@@ -2,17 +2,43 @@
  * Generates the filter style string for backgrounds (legacy)
  * @returns {string} The filter CSS string
  */
+const FILTER_DEFAULTS = {
+  grayscale: 0,
+  sepia: 0,
+  invert: 0,
+  saturate: 100,
+  contrast: 100,
+};
+
 export function getBackgroundFilterStyle() {
   const blur = localStorage.getItem('blur') || '0';
   const brightness = localStorage.getItem('brightness') || '100';
-  const backgroundFilter = localStorage.getItem('backgroundFilter');
-  const backgroundFilterAmount = localStorage.getItem('backgroundFilterAmount') || '100';
+  const storedFilters = localStorage.getItem('backgroundFilters');
+  const legacyFilter = localStorage.getItem('backgroundFilter');
+  const legacyAmount = localStorage.getItem('backgroundFilterAmount') || '100';
 
   let filterString = `blur(${blur}px) brightness(${brightness}%)`;
 
-  if (backgroundFilter && backgroundFilter !== 'none') {
-    filterString += ` ${backgroundFilter}(${backgroundFilterAmount}%)`;
-  }
+  const filters =
+    storedFilters !== null
+      ? parseFilterList(storedFilters)
+      : legacyFilter && legacyFilter !== 'none'
+        ? [legacyFilter]
+        : [];
+  const useLegacyAmount = storedFilters === null;
+  const seen = new Set();
+
+  filters.forEach((filter) => {
+    if (!filter || filter === 'none' || seen.has(filter)) {
+      return;
+    }
+    seen.add(filter);
+    const amount = resolveFilterAmount(filter, useLegacyAmount ? legacyAmount : null);
+    if (!Number.isFinite(amount)) {
+      return;
+    }
+    filterString += ` ${filter}(${amount}%)`;
+  });
 
   return filterString;
 }
@@ -25,15 +51,33 @@ export function getBackgroundFilterStyle() {
 export function getBackgroundOverlayStyle() {
   const blur = localStorage.getItem('blur') || '0';
   const brightness = localStorage.getItem('brightness') || '100';
-  const backgroundFilter = localStorage.getItem('backgroundFilter');
-  const backgroundFilterAmount = localStorage.getItem('backgroundFilterAmount') || '100';
+  const storedFilters = localStorage.getItem('backgroundFilters');
+  const legacyFilter = localStorage.getItem('backgroundFilter');
+  const legacyAmount = localStorage.getItem('backgroundFilterAmount') || '100';
 
   // Build backdrop-filter string for blur and other effects
   let backdropFilterString = `blur(${blur}px)`;
 
-  if (backgroundFilter && backgroundFilter !== 'none') {
-    backdropFilterString += ` ${backgroundFilter}(${backgroundFilterAmount}%)`;
-  }
+  const filters =
+    storedFilters !== null
+      ? parseFilterList(storedFilters)
+      : legacyFilter && legacyFilter !== 'none'
+        ? [legacyFilter]
+        : [];
+  const useLegacyAmount = storedFilters === null;
+  const seen = new Set();
+
+  filters.forEach((filter) => {
+    if (!filter || filter === 'none' || seen.has(filter)) {
+      return;
+    }
+    seen.add(filter);
+    const amount = resolveFilterAmount(filter, useLegacyAmount ? legacyAmount : null);
+    if (!Number.isFinite(amount)) {
+      return;
+    }
+    backdropFilterString += ` ${filter}(${amount}%)`;
+  });
 
   // Calculate brightness overlay (black overlay for darkening)
   // brightness 100% = no overlay (opacity 0)
@@ -46,4 +90,30 @@ export function getBackgroundOverlayStyle() {
     WebkitBackdropFilter: backdropFilterString, // Safari support
     backgroundColor: `rgba(0, 0, 0, ${overlayOpacity})`,
   };
+}
+
+function parseFilterList(value) {
+  if (!value) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return parsed.filter(Boolean);
+    }
+  } catch {}
+  return [];
+}
+
+function resolveFilterAmount(filter, legacyAmount) {
+  const stored = localStorage.getItem(`backgroundFilterAmount.${filter}`);
+  if (stored != null) {
+    const parsed = Number(stored);
+    return Number.isFinite(parsed) ? parsed : (FILTER_DEFAULTS[filter] ?? 100);
+  }
+  if (legacyAmount != null) {
+    const parsed = Number(legacyAmount);
+    return Number.isFinite(parsed) ? parsed : (FILTER_DEFAULTS[filter] ?? 100);
+  }
+  return FILTER_DEFAULTS[filter] ?? 100;
 }

@@ -147,6 +147,7 @@ function ModalTopBar({ onClose }) {
           onChange={handleThemeChange}
         />
       </div>
+      <div id="modal-header-center" className="topBarCenter"></div>
       <div className="topBarRight">
         <div className={`settingsRefresh ${showReminder ? 'visible' : ''}`}>
           <button

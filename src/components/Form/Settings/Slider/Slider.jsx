@@ -8,12 +8,21 @@ import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
 
 const SliderComponent = memo((props) => {
-  const [value, setValue] = useState(localStorage.getItem(props.name) || props.default);
+  const [value, setValue] = useState(() => {
+    const storedValue = localStorage.getItem(props.name);
+    return storedValue !== null ? storedValue : props.default;
+  });
+  const isDisabled = Boolean(props.disabled);
+  const [isPeeking, setIsPeeking] = useState(false);
+  const isCompact = Boolean(props.compact);
+  const isSelectable = Boolean(props.selectable) && typeof props.onSelectToggle === 'function';
+  const isSelected = Boolean(props.selected);
   const lastEmitRef = useRef(0);
   const emitTimerRef = useRef(null);
   const pendingValueRef = useRef(value);
   const scaleRafRef = useRef(null);
   const pendingScaleRef = useRef(null);
+  const liveEmitRafRef = useRef(null);
   const THROTTLE_MS = 80;
 
   const applyLiveScale = useCallback((nextValue, immediate = false) => {
@@ -107,6 +116,22 @@ const SliderComponent = memo((props) => {
 
   const scheduleEmit = useCallback((nextValue) => {
     pendingValueRef.current = nextValue;
+
+    if (props.liveUpdate) {
+      if (typeof requestAnimationFrame !== 'function') {
+        emitValue(pendingValueRef.current);
+        return;
+      }
+      if (liveEmitRafRef.current) {
+        return;
+      }
+      liveEmitRafRef.current = requestAnimationFrame(() => {
+        liveEmitRafRef.current = null;
+        emitValue(pendingValueRef.current);
+      });
+      return;
+    }
+
     const now = Date.now();
     const elapsed = now - lastEmitRef.current;
 
@@ -125,7 +150,7 @@ const SliderComponent = memo((props) => {
       lastEmitRef.current = Date.now();
       emitValue(pendingValueRef.current);
     }, THROTTLE_MS - elapsed);
-  }, [emitValue]);
+  }, [emitValue, props.liveUpdate]);
 
   const handleChange = useCallback((event, newValue) => {
     const rawValue = typeof newValue === 'number' ? newValue : event?.target?.value;
@@ -144,9 +169,17 @@ const SliderComponent = memo((props) => {
       clearTimeout(emitTimerRef.current);
       emitTimerRef.current = null;
     }
+    if (liveEmitRafRef.current) {
+      cancelAnimationFrame(liveEmitRafRef.current);
+      liveEmitRafRef.current = null;
+    }
     lastEmitRef.current = Date.now();
     emitValue(nextValue);
-  }, [applyLiveScale, clampValue, emitValue]);
+    if (props.autoHideSettings) {
+      setIsPeeking(false);
+      EventBus.emit('settings-peek', false);
+    }
+  }, [applyLiveScale, clampValue, emitValue, props.autoHideSettings]);
 
   const resetItem = useCallback(() => {
     applyValue(props.default || '', true);
@@ -157,10 +190,17 @@ const SliderComponent = memo((props) => {
     if (emitTimerRef.current) {
       clearTimeout(emitTimerRef.current);
     }
+    if (liveEmitRafRef.current) {
+      cancelAnimationFrame(liveEmitRafRef.current);
+    }
     if (scaleRafRef.current) {
       cancelAnimationFrame(scaleRafRef.current);
     }
-  }, []);
+    if (props.autoHideSettings) {
+      setIsPeeking(false);
+      EventBus.emit('settings-peek', false);
+    }
+  }, [props.autoHideSettings]);
 
   const formatValue = useCallback(
     (rawValue) => `${rawValue}${props.display || ''}`,
@@ -168,14 +208,57 @@ const SliderComponent = memo((props) => {
   );
 
   const valueLabelDisplay = props.valueLabelDisplay || 'off';
+  const startSettingsPeek = useCallback(() => {
+    if (!props.autoHideSettings || isDisabled) {
+      return;
+    }
+    setIsPeeking(true);
+    EventBus.emit('settings-peek', true);
+  }, [isDisabled, props.autoHideSettings]);
+
+  const stopSettingsPeek = useCallback(() => {
+    if (!props.autoHideSettings || isDisabled) {
+      return;
+    }
+    setIsPeeking(false);
+    EventBus.emit('settings-peek', false);
+  }, [isDisabled, props.autoHideSettings]);
+
+  const selectLabel = isSelected
+    ? props.selectedLabel || 'Selected'
+    : props.selectLabel || 'Select';
+  const sliderClassName = [
+    'settings-slider',
+    isSelectable && isSelected ? 'is-selected' : '',
+    isDisabled ? 'is-disabled' : '',
+    isPeeking ? 'is-peeking' : '',
+    isCompact ? 'is-compact' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div className="settings-slider">
+    <div className={sliderClassName}>
       <div className="settings-slider-head">
         <span className="settings-slider-title">{props.title}</span>
         <div className="settings-slider-meta">
+          {isSelectable && (
+            <button
+              type="button"
+              className={`settings-slider-select ${isSelected ? 'is-active' : ''}`}
+              onClick={props.onSelectToggle}
+              aria-pressed={isSelected}
+            >
+              {selectLabel}
+            </button>
+          )}
           <span className="settings-slider-value">{formatValue(Number(value))}</span>
-          <button type="button" className="settings-slider-reset" onClick={resetItem}>
+          <button
+            type="button"
+            className="settings-slider-reset"
+            onClick={resetItem}
+            disabled={isDisabled}
+          >
             <MdRefresh />
             {variables.getMessage('modals.main.settings.buttons.reset')}
           </button>
@@ -194,6 +277,14 @@ const SliderComponent = memo((props) => {
         step={Number(props.step) || 1}
         getAriaValueText={formatValue}
         marks={props.marks || []}
+        disabled={isDisabled}
+        onPointerDown={startSettingsPeek}
+        onPointerUp={stopSettingsPeek}
+        onPointerCancel={stopSettingsPeek}
+        onMouseDown={startSettingsPeek}
+        onMouseUp={stopSettingsPeek}
+        onTouchStart={startSettingsPeek}
+        onTouchEnd={stopSettingsPeek}
       />
     </div>
   );

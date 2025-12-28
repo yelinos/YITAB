@@ -5,13 +5,14 @@ import {
   MdChevronRight,
   MdImage,
   MdPalette,
+  MdPublic,
   MdSearch,
   MdSettings,
   MdStyle,
   MdTune,
 } from 'react-icons/md';
 
-import { SearchOptions } from 'features/search';
+import { SearchEnginesOptions, SearchOptions } from 'features/search';
 import { BackgroundOptions } from 'features/background/options';
 import { AdvancedOptions, AppearanceOptions, GeneralOptions, StylePresets } from '../sections';
 
@@ -48,6 +49,15 @@ const SETTINGS_NAV = [
     icon: MdSearch,
     component: SearchOptions,
     props: { showHeader: true, hideTitle: false },
+    children: [
+      {
+        id: 'search-engines',
+        label: 'modals.main.settings.sections.search.engines_title',
+        description: 'modals.main.settings.sections.search.engines_subtitle',
+        icon: MdPublic,
+        component: SearchEnginesOptions,
+      },
+    ],
   },
   {
     id: 'advanced',
@@ -92,7 +102,7 @@ const restoreNavState = () => {
       const navStack = path.map(id => findItemById(SETTINGS_NAV, id)).filter(Boolean);
       return { category, navStack };
     }
-  } catch {}
+  } catch { }
   return { category: SETTINGS_NAV[0].id, navStack: [] };
 };
 
@@ -168,11 +178,19 @@ function Settings() {
     setNavStack((prev) => prev.slice(0, -1));
   }, []);
 
+  const handlePushToNav = useCallback((item) => {
+    setNavStack((prev) => [...prev, item]);
+  }, []);
+
   // 是否在二级菜单中
   const isInSubMenu = navStack.length > 0;
+  // 支持多级菜单，取栈顶元素
   const currentSubMenu = isInSubMenu ? navStack[navStack.length - 1] : null;
   const SubMenuComponent = currentSubMenu?.component;
   const subMenuProps = { ...(currentSubMenu?.props || {}) };
+
+  // 注入导航能力
+  subMenuProps.pushToNav = handlePushToNav;
 
   return (
     <div className={`settings-layout ${isInSubMenu ? 'submenu-active' : ''}`}>
@@ -187,10 +205,13 @@ function Settings() {
         <div className="content-scroll" ref={scrollRef}>
           {isInSubMenu ? (
             <div className="settings-group-card">
-              <button type="button" className="submenu-back-btn" onClick={handleBack}>
-                <MdArrowBack />
-                <span>{variables.getMessage('modals.main.settings.back') || '返回'}</span>
-              </button>
+              <div className="submenu-header">
+                <button type="button" className="submenu-back-btn" onClick={handleBack}>
+                  <MdArrowBack />
+                  <span>{variables.getMessage('modals.main.settings.back') || '返回'}</span>
+                </button>
+                <div className="submenu-header-actions" id="submenu-header-actions" />
+              </div>
               {SubMenuComponent ? <SubMenuComponent {...subMenuProps} /> : null}
             </div>
           ) : (
@@ -204,6 +225,9 @@ function Settings() {
                 }
                 if (cat.id === 'advanced') {
                   props.onOpenStylePresets = () => openItemById('advanced-presets');
+                }
+                if (cat.id === 'search') {
+                  props.onOpenSearchEngines = () => openItemById('search-engines');
                 }
 
                 return (

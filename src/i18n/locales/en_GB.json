@@ -14,7 +14,9 @@
         "buttons": {
           "export": "Export",
           "import": "Import",
-          "reset": "Reset"
+          "reset": "Reset",
+          "select": "Select",
+          "selected": "Selected"
         },
         "back": "Back",
         "back_to": "Back to {label}",
@@ -143,7 +145,7 @@
                 "invert": "Invert",
                 "saturate": "Saturate",
                 "sepia": "Sepia",
-                "title": "Background filter"
+                "title": "Filters"
               },
               "subtitle": "Add effects to background images",
               "title": "Effects"

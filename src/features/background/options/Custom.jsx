@@ -1,13 +1,13 @@
 import variables from 'config/variables';
-import { memo, useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import { memo, useRef, useState, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { toast } from 'react-toastify';
 import {
   MdCancel,
   MdAddLink,
-  MdAddPhotoAlternate,
   MdPersonalVideo,
   MdOutlineFileUpload,
-  MdFolder,
+  MdCloudUpload,
 } from 'react-icons/md';
 import { compressAccurately, filetoDataURL } from 'image-conversion';
 import videoCheck from '../api/videoCheck';
@@ -48,6 +48,7 @@ const CustomSettings = memo(() => {
   const [customURLModal, setCustomURLModal] = useState(false);
   const [urlError, setUrlError] = useState('');
   const [currentBackgroundIndex, setCurrentBackgroundIndex] = useState(0);
+  const [headerActionsTarget, setHeaderActionsTarget] = useState(null);
   const customDnd = useRef(null);
   const offlineImageIds = useMemo(() => getOfflineImageIds(), []);
 
@@ -134,6 +135,11 @@ const CustomSettings = memo(() => {
     handleCustomBackground({ target: { result: e } }, newIndex);
   }, [customBackground.length, handleCustomBackground]);
 
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined') return;
+    setHeaderActionsTarget(document.getElementById('submenu-header-actions'));
+  }, []);
+
   useEffect(() => {
     const dnd = customDnd.current;
     if (!dnd) return;
@@ -152,7 +158,7 @@ const CustomSettings = memo(() => {
       });
 
       const settingsSize = new TextEncoder().encode(JSON.stringify(settings)).length;
-      
+
       if (videoCheck(file.type) === true) {
         if (settingsSize + file.size > 4850000) {
           return toast(variables.getMessage('toasts.no_storage'));
@@ -199,45 +205,27 @@ const CustomSettings = memo(() => {
   }, [currentBackgroundIndex, handleCustomBackground]);
 
   const hasVideo = customBackground.filter((bg) => videoCheck(bg)).length > 0;
+  const actionButtons = (
+    <div className="topbarbuttons">
+      <Button
+        type="settings"
+        onClick={uploadCustomBackground}
+        icon={<MdOutlineFileUpload />}
+        label={variables.getMessage('modals.main.settings.sections.background.source.upload')}
+      />
+      <Button
+        type="settings"
+        onClick={() => setCustomURLModal(true)}
+        icon={<MdAddLink />}
+        label={variables.getMessage('modals.main.settings.sections.background.source.add_url')}
+      />
+    </div>
+  );
 
   return (
     <>
       <div className="dropzone" ref={customDnd}>
-        <div className="imagesTopBar">
-          <div>
-            <MdAddPhotoAlternate />
-            <div>
-              <span className="title">
-                {variables.getMessage(
-                  'modals.main.settings.sections.background.source.custom_title',
-                )}
-              </span>
-              <span className="subtitle">
-                {variables.getMessage(
-                  'modals.main.settings.sections.background.source.custom_description',
-                )}
-              </span>
-            </div>
-          </div>
-          <div className="topbarbuttons">
-            <Button
-              type="settings"
-              onClick={uploadCustomBackground}
-              icon={<MdOutlineFileUpload />}
-              label={variables.getMessage(
-                'modals.main.settings.sections.background.source.upload',
-              )}
-            />
-            <Button
-              type="settings"
-              onClick={() => setCustomURLModal(true)}
-              icon={<MdAddLink />}
-              label={variables.getMessage(
-                'modals.main.settings.sections.background.source.add_url',
-              )}
-            />
-          </div>
-        </div>
+        {headerActionsTarget && createPortal(actionButtons, headerActionsTarget)}
         <div className="dropzone-content">
           {backgroundItems.length > 0 ? (
             <div className="images-row">
@@ -275,30 +263,22 @@ const CustomSettings = memo(() => {
               })}
             </div>
           ) : (
-            <div className="photosEmpty">
-              <div className="emptyNewMessage">
-                <MdAddPhotoAlternate />
-                <span className="title">
+            <div className="upload-zone" onClick={uploadCustomBackground}>
+              <MdCloudUpload className="upload-icon" />
+              <div className="upload-text">
+                <h3>
                   {variables.getMessage(
                     'modals.main.settings.sections.background.source.drop_to_upload',
                   )}
-                </span>
-                <span className="subtitle">
+                </h3>
+                <p>
                   {variables.getMessage(
                     'modals.main.settings.sections.background.source.formats',
                     {
                       list: 'jpeg, png, webp, webm, gif, mp4, webm, ogg',
                     },
                   )}
-                </span>
-                <Button
-                  type="settings"
-                  onClick={uploadCustomBackground}
-                  icon={<MdFolder />}
-                  label={variables.getMessage(
-                    'modals.main.settings.sections.background.source.select',
-                  )}
-                />
+                </p>
               </div>
             </div>
           )}

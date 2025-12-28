@@ -11,12 +11,25 @@ import './settingsLauncher.scss';
 
 export default function SettingsLauncher() {
   const [open, setOpen] = useState(false);
+  const [isPeeking, setIsPeeking] = useState(false);
 
   useEffect(() => {
     const handlePositionEdit = () => setOpen(false);
     EventBus.on('search-position-edit', handlePositionEdit);
     return () => EventBus.off('search-position-edit', handlePositionEdit);
   }, []);
+
+  useEffect(() => {
+    const handleSettingsPeek = (active) => setIsPeeking(Boolean(active));
+    EventBus.on('settings-peek', handleSettingsPeek);
+    return () => EventBus.off('settings-peek', handleSettingsPeek);
+  }, []);
+
+  useEffect(() => {
+    if (!open && isPeeking) {
+      setIsPeeking(false);
+    }
+  }, [open, isPeeking]);
 
   return (
     <>
@@ -36,8 +49,8 @@ export default function SettingsLauncher() {
         id="modal"
         onRequestClose={() => setOpen(false)}
         isOpen={open}
-        className="Modal mainModal settingsModal"
-        overlayClassName="Overlay settingsOverlay"
+        className={`Modal mainModal settingsModal${isPeeking ? ' settings-peeking' : ''}`}
+        overlayClassName={`Overlay settingsOverlay${isPeeking ? ' settings-peeking' : ''}`}
         ariaHideApp={false}
       >
         <MainModal modalClose={() => setOpen(false)} />

@@ -1,3 +1,4 @@
+@use 'sass:color';
 @use 'scss/variables' as *;
 @use 'scss/mixins' as *;
 
@@ -253,12 +254,33 @@
   box-shadow: var(--settings-shadow-sm);
   border: 1px solid var(--settings-border);
 
+  .submenu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 8px 16px 4px;
+  }
+
+  .submenu-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .submenu-header-actions .topbarbuttons {
+    display: flex;
+    gap: 12px;
+  }
+
   .submenu-back-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    margin: 8px 16px 4px;
+    margin: 0;
     border: none;
     border-radius: 999px;
     background: var(--settings-surface);
@@ -580,6 +602,83 @@
     }
   }
 
+  .settings-slider.is-compact {
+    padding: 7px 12px 9px;
+    gap: 5px;
+
+    .settings-slider-head {
+      gap: 7px;
+    }
+
+    .settings-slider-title {
+      font-size: 0.88rem;
+    }
+
+    .settings-slider-meta {
+      gap: 5px;
+    }
+
+    .settings-slider-value {
+      padding: 2px 7px;
+      font-size: 0.71rem;
+    }
+
+    .settings-slider-select {
+      height: 23px;
+      padding: 0 7px;
+      font-size: 0.71rem;
+    }
+
+    .settings-slider-reset {
+      height: 23px;
+      padding: 0 7px;
+      font-size: 0.71rem;
+    }
+
+    .MuiSlider-root {
+      padding: 3px 0 8px;
+    }
+
+    .MuiSlider-markLabel {
+      display: none;
+    }
+  }
+
+  .scale-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .settings-row-scale .scale-sliders {
+    padding-right: 6px;
+    box-sizing: border-box;
+  }
+
+  .scale-sliders-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--settings-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .scale-sliders .settings-slider {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .settings-slider.is-selected {
+    border-color: rgba(10, 89, 247, 0.35);
+    box-shadow: 0 12px 26px rgba(10, 89, 247, 0.14);
+  }
+
+  .settings-slider.is-disabled {
+    opacity: 0.72;
+  }
+
   .settings-slider-head {
     display: flex;
     align-items: center;
@@ -658,6 +757,64 @@
         color: #cfe2ff;
         border-color: rgba(72, 148, 255, 0.35);
         background: rgba(72, 148, 255, 0.12);
+      }
+    }
+  }
+
+  .settings-slider-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--settings-border);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--settings-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+      transform 0.12s ease;
+
+    &:hover {
+      color: var(--settings-accent);
+      border-color: rgba(10, 89, 247, 0.28);
+      background: rgba(10, 89, 247, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba(10, 89, 247, 0.35);
+      outline-offset: 2px;
+    }
+
+    &.is-active {
+      color: #fff;
+      border-color: transparent;
+      background: var(--settings-accent);
+      box-shadow: 0 6px 14px rgba(10, 89, 247, 0.25);
+    }
+
+    :global(.dark) & {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.75);
+
+      &:hover {
+        color: #cfe2ff;
+        border-color: rgba(72, 148, 255, 0.35);
+        background: rgba(72, 148, 255, 0.12);
+      }
+
+      &.is-active {
+        background: color.adjust($harmony-blue, $lightness: 5%);
+        border-color: transparent;
+        color: #fff;
       }
     }
   }
