@@ -8,14 +8,15 @@
   align-items: center;
   width: var(--search-length, 400px);
   min-width: var(--search-length, 400px);
-  height: var(--search-height, 52px);
+  height: var(--textarea-height, var(--search-height, 52px));
+  min-height: var(--search-height, 52px);
   padding: 0;
   gap: 0;
 
   // Glassmorphism Pill
   @include glass($opacity: 0.7, $blur: 40px);
-  border-radius: $radius-full;
-  transition: all 0.3s $ease-spring;
+  border-radius: calc(var(--search-height, 52px) / 2);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 
   &:hover {
     background: rgba(255, 255, 255, 0.85);
@@ -28,12 +29,14 @@
     box-shadow: $shadow-lg;
   }
 
-  input[type='text'] {
+  input[type='text'],
+  textarea.searchTextarea {
     background: transparent;
     border: none;
     outline: none;
     font-size: 1.1rem;
     font-weight: 500;
+    box-sizing: border-box;
     padding: 0 8px 0 6px;
     flex: 1;
     min-width: 0;
@@ -64,6 +67,87 @@
       transition: background-color 9999s ease-out;
     }
   }
+
+  // Textarea 特殊样式 - 单行模式
+  textarea.searchTextarea {
+    resize: none;
+    overflow: hidden;
+    // 单行居中：使用 line-height 等于容器高度
+    line-height: var(--search-height, 52px);
+    padding-top: 0;
+    padding-bottom: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 2px;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.25);
+      }
+    }
+  }
+
+  // 多行扩展模式 - 放在基础样式之后确保优先级
+  &.searchBarExpanded {
+    border-radius: calc(var(--search-height, 52px) / 2.5);
+    align-items: stretch;
+    margin-top: var(--expand-offset, 0);
+    // 注意：不使用过渡动画，因为高度和偏移量需要同步变化，过渡会导致跳动
+    // 注意：不使用 overflow: hidden，否则会剪裁搜索引擎下拉列表
+
+    input[type='text'],
+    textarea.searchTextarea {
+      height: 100%;
+      max-height: 100%;
+    }
+
+    textarea.searchTextarea {
+      // 多行模式：恢复正常 line-height 和 padding
+      line-height: 1.5;
+      // 设置足够的 padding，确保内容不会被圆角裁剪
+      // 圆角大小约为 searchHeight / 2.5 ≈ 21px，padding 需要大于这个值
+      padding-top: calc(var(--search-height, 52px) / 2.5 + 4px);
+      padding-bottom: calc(var(--search-height, 52px) / 2.5 + 4px);
+      overflow-y: auto;
+      // 确保内容被裁剪在 textarea 内部
+      overflow-x: hidden;
+    }
+
+    .searchIcons {
+      display: flex;
+      align-items: flex-start;
+      padding-top: calc((var(--search-height, 52px) - clamp(28px, calc(var(--search-height, 52px) * 0.9), 42px)) / 2);
+      height: auto;
+      align-self: stretch;
+    }
+
+    .searchSubmit {
+      align-self: stretch;
+      height: auto;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: calc((var(--search-height, 52px) - 26px) / 2);
+
+      svg {
+        margin-bottom: 0;
+      }
+
+      &::after,
+      &::before {
+        border-radius: 0 calc(var(--search-height, 52px) / 2.5) calc(var(--search-height, 52px) / 2.5) 0;
+      }
+    }
+  }
 }
 
 .searchInputWrap {
@@ -73,11 +157,34 @@
   flex: 1;
   min-width: 0;
   height: 100%;
+  align-self: stretch;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 
   // 图片模式下为相机按钮留出空间
   &.searchInputWrapWithCamera {
-    input[type='text'] {
+    textarea.searchTextarea {
       padding-right: 38px;
+    }
+  }
+
+  // 多行模式
+  &.searchInputWrapMultiline {
+    align-items: stretch;
+    overflow: visible;
+
+    textarea.searchTextarea {
+      align-self: stretch;
+      height: 100%;
+      max-height: 100%;
+      overflow-y: auto !important;
+    }
+
+    .searchClear {
+      top: calc(var(--search-height, 52px) / 2);
+    }
+
+    .searchImageUpload {
+      top: calc(var(--search-height, 52px) / 2);
     }
   }
 }
@@ -174,18 +281,23 @@
   0% {
     transform: scale(1) rotate(0deg) translateY(0);
   }
+
   20% {
     transform: scale(1.25) rotate(-12deg) translateY(-2px);
   }
+
   40% {
     transform: scale(1.35) rotate(15deg) translateY(-4px);
   }
+
   60% {
     transform: scale(1.28) rotate(-8deg) translateY(-3px);
   }
+
   80% {
     transform: scale(1.32) rotate(5deg) translateY(-3px);
   }
+
   100% {
     transform: scale(1.3) rotate(0deg) translateY(-2px);
   }
@@ -197,6 +309,7 @@
     opacity: 0.6;
     transform: scale(0.8);
   }
+
   100% {
     opacity: 0;
     transform: scale(1.2);
@@ -208,15 +321,19 @@
   0% {
     transform: scale(1.15) rotate(8deg);
   }
+
   30% {
     transform: scale(0.85) rotate(-5deg);
   }
+
   50% {
     transform: scale(1.1) rotate(3deg);
   }
+
   70% {
     transform: scale(0.95) rotate(-2deg);
   }
+
   100% {
     transform: scale(1) rotate(0deg);
   }
@@ -261,10 +378,12 @@
     transform: translateY(-35%) scale(1);
     opacity: 1;
   }
+
   50% {
     transform: translateY(-35%) scale(1.2);
     opacity: 0.5;
   }
+
   100% {
     transform: translateY(-35%) scale(0);
     opacity: 0;
@@ -276,10 +395,12 @@
     opacity: 0;
     transform: scale(0.6);
   }
+
   55% {
     opacity: 0.35;
     transform: scale(1);
   }
+
   100% {
     opacity: 0;
     transform: scale(1.18);
@@ -368,10 +489,12 @@
     opacity: 0;
     transform: translateY(-50%) scale(0.7);
   }
+
   60% {
     opacity: 1;
     transform: translateY(-50%) scale(1.05);
   }
+
   100% {
     opacity: 1;
     transform: translateY(-50%) scale(1);
@@ -380,10 +503,13 @@
 
 // 鸿蒙风格脉冲动画
 @keyframes harmonyPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.7;
     transform: translateY(-50%) scale(1);
   }
+
   50% {
     opacity: 1;
     transform: translateY(-50%) scale(1.1);
@@ -395,6 +521,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -441,12 +568,10 @@
   .searchUploadPreviewOverlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      90deg,
-      rgba(60, 60, 60, 0.5) 0%,
-      rgba(80, 80, 80, 0.3) 50%,
-      rgba(60, 60, 60, 0.5) 100%
-    );
+    background: linear-gradient(90deg,
+        rgba(60, 60, 60, 0.5) 0%,
+        rgba(80, 80, 80, 0.3) 50%,
+        rgba(60, 60, 60, 0.5) 100%);
     animation: harmonyOverlayPulse 1.5s ease-in-out infinite;
   }
 
@@ -454,14 +579,12 @@
   .searchUploadPreviewShine {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0) 30%,
-      rgba(255, 255, 255, 0.5) 50%,
-      rgba(255, 255, 255, 0) 70%,
-      transparent 100%
-    );
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0) 70%,
+        transparent 100%);
     animation: harmonyShineLoop 1.8s ease-in-out infinite;
   }
 }
@@ -472,10 +595,12 @@
     opacity: 0;
     transform: scale(0.6) translateY(10px);
   }
+
   60% {
     opacity: 1;
     transform: scale(1.05) translateY(-2px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -488,10 +613,12 @@
     opacity: 0;
     transform: scale(0.6) translateY(-10px);
   }
+
   60% {
     opacity: 1;
     transform: scale(1.05) translateY(2px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -500,10 +627,13 @@
 
 // 图片脉冲动画 - 循环
 @keyframes harmonyImagePulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: saturate(0.3) brightness(0.85);
     transform: scale(1);
   }
+
   50% {
     filter: saturate(0.5) brightness(0.95);
     transform: scale(1.02);
@@ -512,9 +642,12 @@
 
 // 遮罩脉冲动画 - 循环
 @keyframes harmonyOverlayPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.6;
   }
+
   50% {
     opacity: 0.3;
   }
@@ -525,6 +658,7 @@
   0% {
     transform: translateX(-100%);
   }
+
   100% {
     transform: translateX(100%);
   }
@@ -569,6 +703,12 @@
   transform: scale(var(--search-scale, 1));
   transform-origin: top left;
   z-index: 100;
+
+  // 初始化时隐藏，防止在左上角闪烁
+  &.searchComponentsInitializing {
+    opacity: 0;
+    visibility: hidden;
+  }
 
   &.searchComponentsEditable {
     cursor: grab;
@@ -687,6 +827,112 @@
       font-weight: 600;
     }
   }
+
+  .searchDropdownIcon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .searchDropdownLabel {
+    min-width: 0;
+  }
+
+  &.searchDropdownHorizontal {
+    padding: 6px 10px 8px;
+    gap: 6px;
+    min-width: 0;
+    width: var(--search-length, 400px);
+    min-width: var(--search-length, 400px);
+    max-width: var(--search-length, 400px);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    border-radius: 18px;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(240, 244, 249, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 8px 18px rgba(15, 22, 38, 0.12);
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 22, 38, 0.2) transparent;
+
+    &::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(15, 22, 38, 0.18);
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.8), transparent 45%);
+      pointer-events: none;
+    }
+
+    button {
+      flex: 0 0 auto;
+      min-width: 56px;
+      max-width: 76px;
+      padding: 6px 4px 5px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #1a1d22;
+      transition: transform 0.18s $ease-spring, box-shadow 0.18s $ease-spring,
+        background 0.18s $ease-spring, color 0.18s $ease-spring;
+
+      &:hover,
+      &:focus {
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: 0 8px 18px rgba(15, 22, 38, 0.12);
+        transform: translateY(-2px);
+      }
+
+      &.searchDropdownListActive {
+        background: rgba(10, 89, 247, 0.12);
+        color: $harmony-blue;
+      }
+    }
+
+    .searchDropdownIcon {
+      width: 26px;
+      height: 26px;
+      border-radius: 10px;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 5px 10px rgba(15, 22, 38, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      color: $harmony-blue;
+    }
+
+    .searchDropdownLabel {
+      width: 100%;
+      text-align: center;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 
 .searchDropdownTop {
@@ -797,6 +1043,7 @@
     opacity: 0;
     transform: translateY(-8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

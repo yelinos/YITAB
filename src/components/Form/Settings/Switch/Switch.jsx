@@ -5,7 +5,16 @@ import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
 
 const Switch = memo((props) => {
-  const [checked, setChecked] = useState(localStorage.getItem(props.name) === 'true');
+  const getInitialValue = () => {
+    const stored = localStorage.getItem(props.name);
+    if (stored === null) {
+      // 如果没有存储值，使用默认值
+      return props.defaultValue ?? false;
+    }
+    return stored === 'true';
+  };
+
+  const [checked, setChecked] = useState(getInitialValue);
 
   const handleChange = useCallback(() => {
     const value = !checked;

@@ -128,6 +128,22 @@ const SearchVisibilityOptions = ({ final = true }) => (
   </Row>
 );
 
+const SearchMultilineOptions = ({ final = true }) => (
+  <Row final={final}>
+    <Content
+      title={variables.getMessage(`${SEARCH_SECTION}.multiline`) || '多行输入模式'}
+      subtitle={variables.getMessage(`${SEARCH_SECTION}.multiline_subtitle`) || '允许搜索框自动扩展以支持多行输入 (Shift+Enter 换行)'}
+    />
+    <Action>
+      <Switch
+        name="searchMultiline"
+        category="search"
+        defaultValue={true}
+      />
+    </Action>
+  </Row>
+);
+
 const SearchBarShell = ({ children, showHeader = true, hideTitle = false }) => (
   <>
     {showHeader ? (
@@ -164,6 +180,7 @@ const SearchOptions = ({ showHeader = true, hideTitle = false }) => {
       <SearchEngineSettings compactHeader={true} final={false} />
       <SearchEngineLayoutOptions />
       <SearchPositionOptions />
+      <SearchMultilineOptions final={false} />
       <SearchVisibilityOptions final={true} />
     </SearchBarShell>
   );
@@ -248,6 +265,7 @@ export {
   SearchPositionOptions,
   SearchSizeOptions,
   SearchVisibilityOptions,
+  SearchMultilineOptions,
   SearchEngineSettings,
   SearchLayoutPage,
   SearchPositionPage,

@@ -1,5 +1,5 @@
 import variables from 'config/variables';
-import { memo, useState, useCallback } from 'react';
+import { memo, useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { Slider } from '@mui/material';
 import { MdRefresh } from 'react-icons/md';
@@ -9,67 +9,193 @@ import { showReminderIfMissing } from 'utils/reminder';
 
 const SliderComponent = memo((props) => {
   const [value, setValue] = useState(localStorage.getItem(props.name) || props.default);
+  const lastEmitRef = useRef(0);
+  const emitTimerRef = useRef(null);
+  const pendingValueRef = useRef(value);
+  const scaleRafRef = useRef(null);
+  const pendingScaleRef = useRef(null);
+  const THROTTLE_MS = 80;
 
-  const handleChange = useCallback((e, text) => {
-    let newValue = e.target.value;
-    newValue = Number(newValue);
-
-    if (text) {
-      if (newValue === '') {
-        setValue(0);
-        return;
-      }
-
-      if (newValue > props.max) {
-        newValue = props.max;
-      }
-
-      if (newValue < props.min) {
-        newValue = props.min;
-      }
-    }
-
-    localStorage.setItem(props.name, newValue);
-    setValue(newValue);
-
-    if (showReminderIfMissing(props.element)) {
+  const applyLiveScale = useCallback((nextValue, immediate = false) => {
+    if (typeof document === 'undefined') {
       return;
     }
 
+    const isScaleSlider = props.name === 'settingsScale' || props.name === 'screenScale';
+    if (!isScaleSlider) {
+      return;
+    }
+
+    const scaled = Number(nextValue);
+    if (!Number.isFinite(scaled)) {
+      return;
+    }
+
+    const setScaleVar = (value) => {
+      const cssValue = `${value / 100}`;
+      if (props.name === 'settingsScale') {
+        document.documentElement.style.setProperty('--settings-scale', cssValue);
+      } else {
+        document.documentElement.style.setProperty('--screen-scale', cssValue);
+      }
+    };
+
+    if (immediate || typeof requestAnimationFrame !== 'function') {
+      if (scaleRafRef.current) {
+        cancelAnimationFrame(scaleRafRef.current);
+        scaleRafRef.current = null;
+      }
+      pendingScaleRef.current = null;
+      setScaleVar(scaled);
+      return;
+    }
+
+    pendingScaleRef.current = scaled;
+    if (scaleRafRef.current) {
+      return;
+    }
+
+    scaleRafRef.current = requestAnimationFrame(() => {
+      scaleRafRef.current = null;
+      if (pendingScaleRef.current == null) {
+        return;
+      }
+      setScaleVar(pendingScaleRef.current);
+      pendingScaleRef.current = null;
+    });
+  }, [props.name]);
+
+  const clampValue = useCallback((rawValue) => {
+    const minValue = Number(props.min);
+    const maxValue = Number(props.max);
+    let nextValue = Number(rawValue);
+    if (!Number.isFinite(nextValue)) {
+      nextValue = 0;
+    }
+    if (Number.isFinite(minValue)) {
+      nextValue = Math.max(minValue, nextValue);
+    }
+    if (Number.isFinite(maxValue)) {
+      nextValue = Math.min(maxValue, nextValue);
+    }
+    return nextValue;
+  }, [props.max, props.min]);
+
+  const applyValue = useCallback((rawValue, commit) => {
+    const nextValue = clampValue(rawValue);
+    setValue(nextValue);
+    applyLiveScale(nextValue, commit);
+
+    if (!commit) {
+      return;
+    }
+
+    localStorage.setItem(props.name, nextValue);
+    if (showReminderIfMissing(props.element)) {
+      return;
+    }
     EventBus.emit('refresh', props.category);
-  }, [props]);
+  }, [applyLiveScale, clampValue, props.category, props.element, props.name]);
+
+  const emitValue = useCallback((nextValue) => {
+    localStorage.setItem(props.name, nextValue);
+    if (showReminderIfMissing(props.element)) {
+      return;
+    }
+    EventBus.emit('refresh', props.category);
+  }, [props.category, props.element, props.name]);
+
+  const scheduleEmit = useCallback((nextValue) => {
+    pendingValueRef.current = nextValue;
+    const now = Date.now();
+    const elapsed = now - lastEmitRef.current;
+
+    if (elapsed >= THROTTLE_MS) {
+      lastEmitRef.current = now;
+      emitValue(nextValue);
+      return;
+    }
+
+    if (emitTimerRef.current) {
+      return;
+    }
+
+    emitTimerRef.current = setTimeout(() => {
+      emitTimerRef.current = null;
+      lastEmitRef.current = Date.now();
+      emitValue(pendingValueRef.current);
+    }, THROTTLE_MS - elapsed);
+  }, [emitValue]);
+
+  const handleChange = useCallback((event, newValue) => {
+    const rawValue = typeof newValue === 'number' ? newValue : event?.target?.value;
+    const nextValue = clampValue(rawValue);
+    setValue(nextValue);
+    applyLiveScale(nextValue);
+    scheduleEmit(nextValue);
+  }, [applyLiveScale, clampValue, scheduleEmit]);
+
+  const handleChangeCommitted = useCallback((event, newValue) => {
+    const rawValue = typeof newValue === 'number' ? newValue : event?.target?.value;
+    const nextValue = clampValue(rawValue);
+    setValue(nextValue);
+    applyLiveScale(nextValue, true);
+    if (emitTimerRef.current) {
+      clearTimeout(emitTimerRef.current);
+      emitTimerRef.current = null;
+    }
+    lastEmitRef.current = Date.now();
+    emitValue(nextValue);
+  }, [applyLiveScale, clampValue, emitValue]);
 
   const resetItem = useCallback(() => {
-    handleChange({
-      target: {
-        value: props.default || '',
-      },
-    });
+    applyValue(props.default || '', true);
     toast(variables.getMessage('toasts.reset'));
-  }, [handleChange, props.default]);
+  }, [applyValue, props.default]);
+
+  useEffect(() => () => {
+    if (emitTimerRef.current) {
+      clearTimeout(emitTimerRef.current);
+    }
+    if (scaleRafRef.current) {
+      cancelAnimationFrame(scaleRafRef.current);
+    }
+  }, []);
+
+  const formatValue = useCallback(
+    (rawValue) => `${rawValue}${props.display || ''}`,
+    [props.display],
+  );
+
+  const valueLabelDisplay = props.valueLabelDisplay || 'off';
 
   return (
-    <>
-      <span className={'sliderTitle'}>
-        {props.title}
-        <span>{Number(value)}</span>
-        <span className="link" onClick={resetItem}>
-          <MdRefresh />
-          {variables.getMessage('modals.main.settings.buttons.reset')}
-        </span>
-      </span>
+    <div className="settings-slider">
+      <div className="settings-slider-head">
+        <span className="settings-slider-title">{props.title}</span>
+        <div className="settings-slider-meta">
+          <span className="settings-slider-value">{formatValue(Number(value))}</span>
+          <button type="button" className="settings-slider-reset" onClick={resetItem}>
+            <MdRefresh />
+            {variables.getMessage('modals.main.settings.buttons.reset')}
+          </button>
+        </div>
+      </div>
       <Slider
+        className="settings-slider-control"
         value={Number(value)}
         onChange={handleChange}
-        valueLabelDisplay="auto"
+        onChangeCommitted={handleChangeCommitted}
+        valueLabelDisplay={valueLabelDisplay}
+        valueLabelFormat={valueLabelDisplay === 'off' ? undefined : formatValue}
         default={Number(props.default)}
         min={Number(props.min)}
         max={Number(props.max)}
         step={Number(props.step) || 1}
-        getAriaValueText={(value) => `${value}`}
+        getAriaValueText={formatValue}
         marks={props.marks || []}
       />
-    </>
+    </div>
   );
 });
 

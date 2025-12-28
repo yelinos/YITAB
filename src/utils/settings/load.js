@@ -251,10 +251,19 @@ export function loadSettings(hotreload) {
     }
     return Math.min(max, Math.max(min, numeric));
   };
+  const SCREEN_SCALE_MIN = 50;
+  const SCREEN_SCALE_MAX = 200;
+  const SETTINGS_SCALE_MIN = 80;
+  const SETTINGS_SCALE_MAX = 130;
   const rawScreenScale = localStorage.getItem('screenScale');
   const rawSettingsScale = localStorage.getItem('settingsScale');
-  const screenScale = clampScale(rawScreenScale ?? 100, 50, 200, 100);
-  const settingsScale = clampScale(rawSettingsScale ?? 100, 50, 200, 100);
+  const screenScale = clampScale(rawScreenScale ?? 100, SCREEN_SCALE_MIN, SCREEN_SCALE_MAX, 100);
+  const settingsScale = clampScale(
+    rawSettingsScale ?? 100,
+    SETTINGS_SCALE_MIN,
+    SETTINGS_SCALE_MAX,
+    100,
+  );
 
   if (String(screenScale) !== rawScreenScale) {
     localStorage.setItem('screenScale', screenScale);

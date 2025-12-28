@@ -27,7 +27,30 @@ const CHINESE_FONTS = [
   { value: 'PingFang SC', text: '苹方' },
   { value: 'Noto Serif SC', text: '思源宋体' },
 ];
-const SCALE_MARKS = values.zoom.filter((mark) => mark.value >= 50 && mark.value <= 200);
+const SCREEN_SCALE_MIN = 50;
+const SCREEN_SCALE_MAX = 200;
+const SETTINGS_SCALE_MIN = 80;
+const SETTINGS_SCALE_MAX = 130;
+const SCALE_STEP = 1;
+const SCREEN_SCALE_MARKS = values.zoom.filter(
+  (mark) => mark.value >= SCREEN_SCALE_MIN && mark.value <= SCREEN_SCALE_MAX,
+);
+const buildScaleMarks = (min, max) => {
+  const marks = [];
+  const addMark = (value, label) => {
+    if (marks.some((mark) => mark.value === value)) {
+      return;
+    }
+    marks.push({ value, label });
+  };
+  addMark(min, `${min / 100}x`);
+  if (min < 100 && max > 100) {
+    addMark(100, '1x');
+  }
+  addMark(max, `${max / 100}x`);
+  return marks;
+};
+const SETTINGS_SCALE_MARKS = buildScaleMarks(SETTINGS_SCALE_MIN, SETTINGS_SCALE_MAX);
 const LIGHT_UNSUPPORTED_CHINESE_FONTS = new Set(['KaiTi']);
 
 const FontOptions = ({ final = false }) => {
@@ -119,22 +142,22 @@ const ScaleOptions = ({ final = false }) => (
       <Slider
         title={variables.getMessage('modals.main.settings.sections.appearance.scale.main')}
         name="screenScale"
-        min="50"
-        max="200"
-        step="5"
+        min={SCREEN_SCALE_MIN}
+        max={SCREEN_SCALE_MAX}
+        step={SCALE_STEP}
         default="100"
-        marks={SCALE_MARKS}
-        category="other"
+        marks={SCREEN_SCALE_MARKS}
+        category="scale"
       />
       <Slider
         title={variables.getMessage('modals.main.settings.sections.appearance.scale.settings')}
         name="settingsScale"
-        min="50"
-        max="200"
-        step="5"
+        min={SETTINGS_SCALE_MIN}
+        max={SETTINGS_SCALE_MAX}
+        step={SCALE_STEP}
         default="120"
-        marks={SCALE_MARKS}
-        category="other"
+        marks={SETTINGS_SCALE_MARKS}
+        category="scale"
       />
     </Action>
   </Row>
