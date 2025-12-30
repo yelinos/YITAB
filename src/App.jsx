@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { ToastContainer } from 'react-toastify';
 import Background from 'features/background/Background';
 import Search from 'features/search/Search';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
@@ -25,16 +24,40 @@ const useAppSetup = () => {
 
     EventBus.on('refresh', refreshHandler);
 
+    // Listen for system theme changes (for "auto" mode)
+    const darkModeMediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const handleSystemThemeChange = () => {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'auto') {
+        loadSettings(true);
+        EventBus.emit('refresh', 'other');
+      }
+    };
+
+    // Use addEventListener with fallback for older browsers
+    if (darkModeMediaQuery) {
+      if (darkModeMediaQuery.addEventListener) {
+        darkModeMediaQuery.addEventListener('change', handleSystemThemeChange);
+      } else if (darkModeMediaQuery.addListener) {
+        // Fallback for older browsers (Safari < 14, older Edge, etc.)
+        darkModeMediaQuery.addListener(handleSystemThemeChange);
+      }
+    }
+
     return () => {
       EventBus.off('refresh', refreshHandler);
+      if (darkModeMediaQuery) {
+        if (darkModeMediaQuery.removeEventListener) {
+          darkModeMediaQuery.removeEventListener('change', handleSystemThemeChange);
+        } else if (darkModeMediaQuery.removeListener) {
+          darkModeMediaQuery.removeListener(handleSystemThemeChange);
+        }
+      }
     };
   }, []);
 };
 
 const App = () => {
-  const [toastDisplayTime, setToastDisplayTime] = useState(
-    Number(localStorage.getItem('toastDisplayTime') || 2500),
-  );
   const [showBackground, setShowBackground] = useState(localStorage.getItem('background') === 'true');
   const [showSearch, setShowSearch] = useState(localStorage.getItem('searchBar') !== 'false');
 
@@ -82,7 +105,6 @@ const App = () => {
 
   useEffect(() => {
     const refreshHandler = () => {
-      setToastDisplayTime(Number(localStorage.getItem('toastDisplayTime') || 2500));
       setShowBackground(localStorage.getItem('background') === 'true');
       setShowSearch(localStorage.getItem('searchBar') !== 'false');
     };
@@ -100,13 +122,6 @@ const App = () => {
   return (
     <>
       {showBackground && <Background />}
-      <ToastContainer
-        position="top-center"
-        autoClose={toastDisplayTime}
-        newestOnTop={true}
-        closeOnClick
-        pauseOnFocusLoss
-      />
       <div id="center">
         {showSearch && <Search />}
       </div>

@@ -5,8 +5,6 @@ import ErrorBoundary from './ErrorBoundary';
 import variables from './config/variables';
 
 import './scss/index.scss';
-// the toast css is based on default so we need to import it
-import 'react-toastify/dist/ReactToastify.css';
 
 import { getSupportedLanguageCode, initTranslations } from 'lib/translations';
 

@@ -5,22 +5,46 @@ import variables from 'config/variables';
  * @param hotreload - boolean
  */
 export function loadSettings(hotreload) {
-  switch (localStorage.getItem('theme')) {
-    case 'dark':
-      document.body.classList.add('dark');
-      document.body.classList.remove('light');
-      break;
-    case 'auto':
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.body.classList.add('dark');
-      } else {
-        document.body.classList.remove('dark');
-        document.body.classList.add('light');
-      }
-      break;
-    default:
-      document.body.classList.add('light');
-      document.body.classList.remove('dark');
+  const storedTheme = localStorage.getItem('theme');
+  const prefersDark = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  const isDark = storedTheme === 'dark' || (storedTheme === 'auto' && prefersDark);
+
+  const applyThemeClasses = (el) => {
+    if (!el) return;
+    el.classList.toggle('dark', isDark);
+    el.classList.toggle('light', !isDark);
+  };
+
+  // Theme classes must exist on an ancestor of <body> for selectors like `.dark body { ... }`.
+  applyThemeClasses(document.documentElement);
+  applyThemeClasses(document.body);
+
+  // Ensure dark-mode background brightness key exists so dark theme can be slightly dimmer
+  // without mutating the light-mode value.
+  const DEFAULT_DARK_BRIGHTNESS = 70;
+  const rawDarkBrightness = localStorage.getItem('brightnessDark');
+
+  const clampPercent = (value, fallback) => {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) {
+      return fallback;
+    }
+    return Math.max(0, Math.min(100, numeric));
+  };
+
+  if (rawDarkBrightness == null) {
+    localStorage.setItem('brightnessDark', String(DEFAULT_DARK_BRIGHTNESS));
+  } else {
+    // Migration: previous versions auto-derived dark brightness as `brightness - 10`.
+    // If the stored dark value still matches that legacy default, update it to the new 70% baseline.
+    const baseBrightness = clampPercent(localStorage.getItem('brightness') ?? 90, 90);
+    const legacyDefaultDark = clampPercent(baseBrightness - 10, 80);
+    const currentDark = clampPercent(rawDarkBrightness, DEFAULT_DARK_BRIGHTNESS);
+    if (currentDark === legacyDefaultDark) {
+      localStorage.setItem('brightnessDark', String(DEFAULT_DARK_BRIGHTNESS));
+    }
   }
 
   document.title = variables.getMessage('tabname');

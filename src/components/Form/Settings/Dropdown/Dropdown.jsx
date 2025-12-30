@@ -36,6 +36,19 @@ const Dropdown = memo((props) => {
     setValue(resolveValue());
   }, [resolveValue]);
 
+  useEffect(() => {
+    const handleRefresh = (refreshCategory) => {
+      if (typeof refreshCategory !== 'undefined' && category && refreshCategory !== category) {
+        return;
+      }
+      const nextValue = resolveValue();
+      setValue((prev) => (prev === nextValue ? prev : nextValue));
+    };
+
+    EventBus.on('refresh', handleRefresh);
+    return () => EventBus.off('refresh', handleRefresh);
+  }, [category, resolveValue]);
+
   const onChange = useCallback((event) => {
     const newValue = event.target.value;
 
@@ -47,7 +60,9 @@ const Dropdown = memo((props) => {
 
     if (!noSetting) {
       localStorage.setItem(name, newValue);
-      localStorage.setItem(name2, value2);
+      if (name2 !== undefined && name2 !== null) {
+        localStorage.setItem(name2, value2);
+      }
     }
 
     if (onChangeProp) {
@@ -73,6 +88,9 @@ const Dropdown = memo((props) => {
         value={value}
         label={label}
         onChange={onChange}
+        MenuProps={{
+          disableScrollLock: true,
+        }}
         ref={dropdown}
         key={id}
       >

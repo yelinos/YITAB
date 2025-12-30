@@ -10,9 +10,33 @@ const FILTER_DEFAULTS = {
   contrast: 100,
 };
 
+const resolveEffectiveTheme = () => {
+  const storedTheme = localStorage.getItem('theme');
+  if (storedTheme === 'dark') {
+    return 'dark';
+  }
+  if (storedTheme === 'light') {
+    return 'light';
+  }
+  const prefersDark = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  return prefersDark ? 'dark' : 'light';
+};
+
+const resolveBrightnessValue = () => {
+  const theme = resolveEffectiveTheme();
+  const key = theme === 'dark' ? 'brightnessDark' : 'brightness';
+  const stored = localStorage.getItem(key);
+  if (stored != null) {
+    return stored;
+  }
+  return localStorage.getItem('brightness') || '100';
+};
+
 export function getBackgroundFilterStyle() {
   const blur = localStorage.getItem('blur') || '0';
-  const brightness = localStorage.getItem('brightness') || '100';
+  const brightness = resolveBrightnessValue();
   const storedFilters = localStorage.getItem('backgroundFilters');
   const legacyFilter = localStorage.getItem('backgroundFilter');
   const legacyAmount = localStorage.getItem('backgroundFilterAmount') || '100';
@@ -50,7 +74,7 @@ export function getBackgroundFilterStyle() {
  */
 export function getBackgroundOverlayStyle() {
   const blur = localStorage.getItem('blur') || '0';
-  const brightness = localStorage.getItem('brightness') || '100';
+  const brightness = resolveBrightnessValue();
   const storedFilters = localStorage.getItem('backgroundFilters');
   const legacyFilter = localStorage.getItem('backgroundFilter');
   const legacyAmount = localStorage.getItem('backgroundFilterAmount') || '100';
@@ -82,7 +106,7 @@ export function getBackgroundOverlayStyle() {
   // Calculate brightness overlay (black overlay for darkening)
   // brightness 100% = no overlay (opacity 0)
   // brightness 0% = full black overlay (opacity 1)
-  const brightnessValue = parseInt(brightness, 10);
+  const brightnessValue = Math.max(0, Math.min(100, parseInt(brightness, 10) || 100));
   const overlayOpacity = (100 - brightnessValue) / 100;
 
   return {

@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { MdSearch, MdClose, MdTranslate, MdPublic, MdCameraAlt } from 'react-icons/md';
 import { SiBaidu, SiDuckduckgo, SiGoogle } from 'react-icons/si';
 import { TbBrandBing, TbBrandYahoo, TbBrandYandex } from 'react-icons/tb';
-import { Tooltip } from 'components/Elements';
+import { Tooltip } from 'components/Elements/Tooltip';
 import EventBus from 'utils/eventbus';
 
 import './search.scss';
@@ -44,12 +44,23 @@ const SEARCH_HEIGHT_MIN = 24;
 const SEARCH_HEIGHT_MAX = 80;
 const SEARCH_LENGTH_DEFAULT = 400;
 const SEARCH_LENGTH_MIN = 200;
-const SEARCH_LENGTH_MAX = 800;
+const SEARCH_LENGTH_MAX_FALLBACK = 800;
 const SEARCH_POSITION_STORAGE_KEY = 'searchPositionCustom';
 const SEARCH_POSITION_EDIT_KEY = 'searchPositionEditing';
 const DEFAULT_POSITION_RATIO = { x: 0.5, y: 0.3 };
 
 const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
+const getMaxSearchLength = (searchScale = 1) => {
+  if (typeof window === 'undefined') {
+    return SEARCH_LENGTH_MAX_FALLBACK;
+  }
+
+  const viewportWidth =
+    window.innerWidth || document.documentElement?.clientWidth || SEARCH_LENGTH_MAX_FALLBACK;
+  const safeScale = Number.isFinite(searchScale) && searchScale > 0 ? searchScale : 1;
+
+  return Math.max(SEARCH_LENGTH_MIN, Math.floor(viewportWidth / safeScale));
+};
 const normalizeRatio = (ratio) => {
   const x = Number(ratio?.x);
   const y = Number(ratio?.y);
@@ -168,19 +179,61 @@ function Search() {
   }, []);
   const resolveSearchLength = useCallback(() => {
     const storedValue = Number(localStorage.getItem('searchLength'));
+
+    const storedSize = Number(localStorage.getItem('searchSize'));
+    const safeSize =
+      Number.isFinite(storedSize) && storedSize > 0 ? storedSize : SEARCH_SIZE_DEFAULT;
+    const scale = Math.max(SEARCH_SIZE_MIN, Math.min(SEARCH_SIZE_MAX, safeSize)) / 100;
+    const maxLength = getMaxSearchLength(scale);
+    const defaultLength = Math.min(SEARCH_LENGTH_DEFAULT, maxLength);
+
     if (!Number.isFinite(storedValue) || storedValue <= 0) {
-      return SEARCH_LENGTH_DEFAULT;
+      return defaultLength;
     }
 
-    return Math.max(SEARCH_LENGTH_MIN, Math.min(SEARCH_LENGTH_MAX, storedValue));
+    return Math.max(SEARCH_LENGTH_MIN, Math.min(maxLength, storedValue));
   }, []);
   const resolveMultilineEnabled = useCallback(() => {
     // 默认启用多行模式
     return localStorage.getItem('searchMultiline') !== 'false';
   }, []);
+  const resolveSearchOpacity = useCallback(() => {
+    const storedValue = Number(localStorage.getItem('searchOpacity'));
+    if (!Number.isFinite(storedValue)) {
+      return 70; // 默认透明度
+    }
+    return Math.max(0, Math.min(100, storedValue));
+  }, []);
+  const resolveSearchRadius = useCallback(() => {
+    const storedValue = Number(localStorage.getItem('searchRadius'));
+    if (!Number.isFinite(storedValue)) {
+      return 100; // 默认圆角（100 = 完全胶囊形）
+    }
+    return Math.max(0, Math.min(100, storedValue));
+  }, []);
+  const resolveSearchBlur = useCallback(() => {
+    const storedValue = Number(localStorage.getItem('searchBlur'));
+    if (!Number.isFinite(storedValue)) {
+      return 40; // 默认模糊 40px
+    }
+    return Math.max(0, Math.min(100, storedValue));
+  }, []);
+  // 读取预设ID
+  const resolveSearchPreset = useCallback(() => {
+    return localStorage.getItem('searchStylePreset') || 'default';
+  }, []);
+  // 读取强调色
+  const resolveSearchAccentColor = useCallback(() => {
+    return localStorage.getItem('searchAccentColor') || '#0A59F7';
+  }, []);
   const [searchSize, setSearchSize] = useState(() => resolveSearchSize());
   const [searchHeight, setSearchHeight] = useState(() => resolveSearchHeight());
   const [searchLength, setSearchLength] = useState(() => resolveSearchLength());
+  const [searchOpacity, setSearchOpacity] = useState(() => resolveSearchOpacity());
+  const [searchRadius, setSearchRadius] = useState(() => resolveSearchRadius());
+  const [searchBlur, setSearchBlur] = useState(() => resolveSearchBlur());
+  const [searchPreset, setSearchPreset] = useState(() => resolveSearchPreset());
+  const [searchAccentColor, setSearchAccentColor] = useState(() => resolveSearchAccentColor());
   const [multilineEnabled, setMultilineEnabled] = useState(() => resolveMultilineEnabled());
   const [searchEngineLayout, setSearchEngineLayout] = useState(() =>
     resolveSearchEngineLayout('web'),
@@ -366,56 +419,47 @@ function Search() {
       }
     };
 
-    // 构建fallback URL
+    // 构建 fallback URL（当浏览器原生 API 不可用时使用 Google）
+    // 注意：图片搜索和翻译没有浏览器原生 API，所以默认使用 Google
     const buildFallbackUrl = () => {
+      const encodedQuery = encodeURIComponent(query);
       if (isTranslate) {
         const targetLang = isChinese ? 'en' : 'zh-CN';
-        return `https://translate.google.com/?sl=auto&tl=${targetLang}&text=${encodeURIComponent(query)}`;
+        return `https://translate.google.com/?sl=auto&tl=${targetLang}&text=${encodedQuery}`;
       }
       if (isImageSearch) {
-        return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
+        return `https://www.google.com/search?tbm=isch&q=${encodedQuery}`;
       }
-      return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      return `https://www.google.com/search?q=${encodedQuery}`;
     };
 
     // 默认搜索引擎：使用浏览器原生API
     if (engine.id === 'default') {
-      // 图片/翻译搜索没有原生API，直接跳转
+      // 图片/翻译搜索没有原生API，直接跳转到 Google
       if (isImageSearch || isTranslate) {
         navigateTo(buildFallbackUrl());
         return;
       }
 
-      // 如果选择在新标签页打开，不使用原生API
+      // 如果选择在新标签页打开，不使用原生API（原生API只能在当前标签页搜索）
       if (openInNewTab) {
         navigateTo(buildFallbackUrl());
         return;
       }
 
-      // 尝试浏览器原生搜索API (Chrome / Firefox)
-      const chromeSearch = globalThis.chrome?.search?.query;
-      const firefoxSearch = globalThis.browser?.search?.search;
-
-      if (chromeSearch) {
-        try {
-          const result = chromeSearch({ text: query, disposition: 'CURRENT_TAB' });
-          if (result?.catch) {
-            result.catch(() => { navigateTo(buildFallbackUrl()); });
+      // 通过 background script 调用浏览器搜索 API
+      const runtime = globalThis.chrome?.runtime || globalThis.browser?.runtime;
+      if (runtime?.sendMessage) {
+        runtime.sendMessage({ type: 'search', query }, (response) => {
+          // 如果搜索失败，使用 fallback
+          if (!response?.success) {
+            navigateTo(buildFallbackUrl());
           }
-          return;
-        } catch { /* fallthrough */ }
+        });
+        return;
       }
 
-      if (firefoxSearch) {
-        try {
-          const result = firefoxSearch({ query });
-          if (result?.catch) {
-            result.catch(() => { navigateTo(buildFallbackUrl()); });
-          }
-          return;
-        } catch { /* fallthrough */ }
-      }
-
+      // 如果 runtime 不可用，使用 fallback
       navigateTo(buildFallbackUrl());
       return;
     }
@@ -437,6 +481,17 @@ function Search() {
     SEARCH_SIZE_MIN,
     Math.min(SEARCH_SIZE_MAX, Number(searchSize) || SEARCH_SIZE_DEFAULT),
   ) / 100;
+
+  const searchLengthMax = getMaxSearchLength(searchScale);
+
+  useEffect(() => {
+    if (searchLength <= searchLengthMax) {
+      return;
+    }
+    localStorage.setItem('searchLength', String(searchLengthMax));
+    setSearchLength(searchLengthMax);
+    requestAnimationFrame(() => applyPositionFromRatio());
+  }, [applyPositionFromRatio, searchLength, searchLengthMax]);
 
   const toggleSearchEngineList = useCallback(() => {
     setShowEngineList((previous) => !previous);
@@ -1099,12 +1154,26 @@ function Search() {
         setSearchSize(resolveSearchSize());
         setSearchHeight(resolveSearchHeight());
         setSearchLength(resolveSearchLength());
+        setSearchOpacity(resolveSearchOpacity());
+        setSearchRadius(resolveSearchRadius());
+        setSearchBlur(resolveSearchBlur());
+        setSearchPreset(resolveSearchPreset());
+        setSearchAccentColor(resolveSearchAccentColor());
         setSearchEngineLayout(resolveSearchEngineLayout(searchMode));
         setMultilineEnabled(resolveMultilineEnabled());
         setIsPositionEditing(localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true');
         // Re-read stored ratio for reset functionality
         positionRatioRef.current = readStoredRatio() || DEFAULT_POSITION_RATIO;
         applyPositionFromRatio();
+        return;
+      }
+      if (category === 'searchStyle') {
+        // 样式变更时更新透明度、模糊、圆角、预设和强调色
+        setSearchOpacity(resolveSearchOpacity());
+        setSearchBlur(resolveSearchBlur());
+        setSearchRadius(resolveSearchRadius());
+        setSearchPreset(resolveSearchPreset());
+        setSearchAccentColor(resolveSearchAccentColor());
         return;
       }
       if (category === 'scale') {
@@ -1114,7 +1183,7 @@ function Search() {
 
     EventBus.on('refresh', handleRefresh);
     return () => EventBus.off('refresh', handleRefresh);
-  }, [searchMode, getSearchEngine, resolveSearchSize, resolveSearchHeight, resolveSearchLength, resolveSearchEngineLayout, resolveMultilineEnabled, applyPositionFromRatio]);
+  }, [searchMode, getSearchEngine, resolveSearchSize, resolveSearchHeight, resolveSearchLength, resolveSearchOpacity, resolveSearchBlur, resolveSearchRadius, resolveSearchPreset, resolveSearchAccentColor, resolveSearchEngineLayout, resolveMultilineEnabled, applyPositionFromRatio]);
 
   useEffect(() => {
     if (!isPositionEditing) {
@@ -1153,12 +1222,12 @@ function Search() {
       localStorage.setItem('searchHeight', clamped);
       setSearchHeight(clamped);
     } else if (type === 'length') {
-      const clamped = clampValue(numValue, SEARCH_LENGTH_MIN, SEARCH_LENGTH_MAX);
+      const clamped = clampValue(numValue, SEARCH_LENGTH_MIN, getMaxSearchLength(searchScale));
       localStorage.setItem('searchLength', clamped);
       setSearchLength(clamped);
     }
     EventBus.emit('refresh', 'search');
-  }, []);
+  }, [searchScale]);
 
   const resetSizeToDefault = useCallback(() => {
     localStorage.setItem('searchSize', SEARCH_SIZE_DEFAULT);
@@ -1258,15 +1327,24 @@ function Search() {
     isPositionEditing ? 'searchComponentsEditable' : '',
     isDragging ? 'searchComponentsDragging' : '',
     !isPositionReady ? 'searchComponentsInitializing' : '',
+    `searchPreset-${searchPreset}`, // 添加预设类名
   ]
     .filter(Boolean)
     .join(' ');
+  // 计算圆角：0 = 完全直角(0px), 100 = 完全胶囊形(height/2)
+  const maxRadius = searchHeight / 2;
+  const calculatedRadius = (searchRadius / 100) * maxRadius;
+
   const searchComponentStyle = {
     left: `${position.left}px`,
     top: `${position.top}px`,
     '--search-scale': searchScale,
     '--search-height': `${searchHeight}px`,
     '--search-length': `${searchLength}px`,
+    '--search-opacity': searchOpacity / 100,
+    '--search-blur': `${searchBlur}px`,
+    '--search-radius': `${calculatedRadius}px`,
+    '--search-accent': searchAccentColor,
   };
 
   return (
@@ -1307,7 +1385,7 @@ function Search() {
                     <input
                       type="range"
                       min={SEARCH_LENGTH_MIN}
-                      max={SEARCH_LENGTH_MAX}
+                      max={searchLengthMax}
                       step="10"
                       value={searchLength}
                       onChange={(e) => handleSizeChange('length', e.target.value)}

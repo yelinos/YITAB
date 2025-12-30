@@ -114,7 +114,7 @@
               "settings": "设置页面缩放"
             },
             "theme": {
-              "auto": "自动选择",
+              "auto": "跟随系统",
               "dark": "夜间主题",
               "description": "选择界面主题",
               "light": "日间主题",
@@ -233,7 +233,36 @@
             "size_height": "高度",
             "visibility": "显示搜索栏",
             "visibility_subtitle": "控制搜索栏是否在主页面显示",
-            "title": "搜索栏"
+            "title": "搜索栏",
+            "style_title": "搜索栏样式",
+            "style_subtitle": "调整搜索栏的外观、透明度和圆角",
+            "style_action": "打开",
+            "style": {
+              "presets_title": "外观预设",
+              "presets_subtitle": "选择一个可爱的搜索栏风格",
+              "presets": {
+                "default": "默认",
+                "geometric": "几何",
+                "aurora": "极光",
+                "neon": "霓虹",
+                "candy": "糖果",
+                "minimal": "极简"
+              },
+              "opacity": "透明度",
+              "opacity_subtitle": "调整搜索栏的背景透明度",
+              "blur": "模糊效果",
+              "blur_subtitle": "调整搜索栏的背景模糊程度",
+              "radius": "圆润程度",
+              "radius_subtitle": "调整搜索栏的圆角大小",
+              "size_section": "尺寸调节",
+              "size_hint": "调整搜索栏的高度和长度",
+              "height": "高度",
+              "height_subtitle": "搜索栏的垂直高度",
+              "width": "长度",
+              "width_subtitle": "搜索栏的水平宽度"
+            },
+            "multiline": "多行输入模式",
+            "multiline_subtitle": "允许搜索框自动扩展以支持多行输入 (Shift+Enter 换行)"
           }
         }
       }

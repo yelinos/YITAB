@@ -30,7 +30,7 @@
       margin-bottom: 0;
       border-bottom: 1px solid rgba(0, 0, 0, 0.05); // Separator
 
-      :global(.dark) & {
+      .dark & {
         border-bottom-color: rgba(255, 255, 255, 0.05);
       }
 

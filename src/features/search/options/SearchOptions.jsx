@@ -49,6 +49,25 @@ const SearchEnginesEntry = ({ onOpenSearchEngines = () => {}, final = false }) =
   </Row>
 );
 
+const SearchStyleEntry = ({ onOpenSearchStyle = () => {}, final = false }) => (
+  <Row final={final}>
+    <Content
+      title={variables.getMessage(`${SEARCH_SECTION}.style_title`) || '搜索栏样式'}
+      subtitle={
+        variables.getMessage(`${SEARCH_SECTION}.style_subtitle`) ||
+        '调整搜索栏的外观、透明度和圆角'
+      }
+    />
+    <Action>
+      <Button
+        type="settings"
+        label={variables.getMessage(`${SEARCH_SECTION}.style_action`) || 'Open'}
+        onClick={onOpenSearchStyle}
+      />
+    </Action>
+  </Row>
+);
+
 // Filter engines by mode type
 const getEnginesForMode = (mode) => {
   return searchEngines.filter((engine) => {
@@ -225,10 +244,11 @@ const SearchSizePage = ({ compact = false }) => (
   </SearchBarShell>
 );
 
-const SearchOptions = ({ showHeader = true, hideTitle = false, onOpenSearchEngines = () => {} }) => {
+const SearchOptions = ({ showHeader = true, hideTitle = false, onOpenSearchEngines = () => {}, onOpenSearchStyle = () => {} }) => {
   return (
     <SearchBarShell showHeader={showHeader} hideTitle={hideTitle}>
       <SearchEnginesEntry onOpenSearchEngines={onOpenSearchEngines} />
+      <SearchStyleEntry onOpenSearchStyle={onOpenSearchStyle} />
       <SearchPositionOptions />
       <SearchMultilineOptions final={false} />
       <SearchVisibilityOptions final={true} />

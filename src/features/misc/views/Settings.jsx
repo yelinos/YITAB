@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useState, useRef } from 'react';
 import {
   MdArrowBack,
   MdChevronRight,
+  MdFormatPaint,
   MdImage,
   MdPalette,
   MdPublic,
@@ -12,7 +13,7 @@ import {
   MdTune,
 } from 'react-icons/md';
 
-import { SearchEnginesOptions, SearchOptions } from 'features/search';
+import { SearchEnginesOptions, SearchOptions, SearchStyleOptions } from 'features/search';
 import { BackgroundOptions } from 'features/background/options';
 import { AdvancedOptions, AppearanceOptions, GeneralOptions, StylePresets } from '../sections';
 
@@ -56,6 +57,13 @@ const SETTINGS_NAV = [
         description: 'modals.main.settings.sections.search.engines_subtitle',
         icon: MdPublic,
         component: SearchEnginesOptions,
+      },
+      {
+        id: 'search-style',
+        label: 'modals.main.settings.sections.search.style_title',
+        description: 'modals.main.settings.sections.search.style_subtitle',
+        icon: MdFormatPaint,
+        component: SearchStyleOptions,
       },
     ],
   },
@@ -134,7 +142,19 @@ function Settings() {
       if (isScrollingRef.current) return;
 
       const scrollTop = scrollEl.scrollTop;
+      const scrollHeight = scrollEl.scrollHeight;
+      const clientHeight = scrollEl.clientHeight;
       const categories = SETTINGS_NAV;
+
+      // 检测是否滚动到底部（留5px容差）
+      const isAtBottom = scrollTop + clientHeight >= scrollHeight - 5;
+      if (isAtBottom) {
+        const lastCategory = categories[categories.length - 1];
+        if (activeCategory !== lastCategory.id) {
+          setActiveCategory(lastCategory.id);
+        }
+        return;
+      }
 
       for (let i = categories.length - 1; i >= 0; i--) {
         const cat = categories[i];
@@ -228,6 +248,7 @@ function Settings() {
                 }
                 if (cat.id === 'search') {
                   props.onOpenSearchEngines = () => openItemById('search-engines');
+                  props.onOpenSearchStyle = () => openItemById('search-style');
                 }
 
                 return (

@@ -29,7 +29,7 @@
   line-height: 1.4;
   color: #101216;
 
-  :global(.dark) & {
+  .dark & {
     --settings-bg: linear-gradient(160deg, #0e1116 0%, #12161d 50%, #0b0d12 100%);
     --settings-panel: #171b22;
     --settings-surface: #11151b;
@@ -239,7 +239,7 @@
   }
 }
 
-:global(.dark) {
+.dark {
   .settings-menu-card {
     .menu-card-icon {
       background: rgba(10, 89, 247, 0.2);
@@ -303,7 +303,7 @@
       transform: scale(0.97);
     }
 
-    :global(.dark) & {
+    .dark & {
       background: rgba(255, 255, 255, 0.08);
 
       &:hover {
@@ -478,7 +478,7 @@
       transform: scale(0.97);
     }
 
-    :global(.dark) & {
+    .dark & {
       background: rgba(255, 255, 255, 0.08);
 
       &:hover {
@@ -542,7 +542,7 @@
       background: rgba(0, 0, 0, 0.08);
     }
 
-    :global(.dark) & {
+    .dark & {
       background: rgba(255, 255, 255, 0.08);
 
       &:hover {
@@ -591,7 +591,7 @@
       box-shadow: 0 14px 32px rgba(10, 89, 247, 0.18);
     }
 
-    :global(.dark) & {
+    .dark & {
       background: linear-gradient(160deg, rgba(22, 26, 34, 0.92), rgba(17, 21, 28, 0.9));
       border-color: rgba(255, 255, 255, 0.08);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
@@ -748,7 +748,7 @@
       outline-offset: 2px;
     }
 
-    :global(.dark) & {
+    .dark & {
       background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.12);
       color: rgba(255, 255, 255, 0.75);
@@ -800,7 +800,7 @@
       box-shadow: 0 6px 14px rgba(10, 89, 247, 0.25);
     }
 
-    :global(.dark) & {
+    .dark & {
       background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.12);
       color: rgba(255, 255, 255, 0.75);
@@ -861,7 +861,7 @@
         color: var(--settings-muted);
       }
 
-      :global(.dark) & {
+      .dark & {
         background: rgba(255, 255, 255, 0.08);
 
         &:hover {
@@ -992,7 +992,7 @@
       animation: harmonySliderPop 0.2s ease-out forwards;
     }
 
-    :global(.dark) & {
+    .dark & {
       .MuiSlider-track {
         background: linear-gradient(90deg, rgba(72, 148, 255, 0.95), rgba(138, 190, 255, 0.95));
         box-shadow: 0 8px 18px rgba(72, 148, 255, 0.28);
@@ -1066,7 +1066,7 @@
       background-color: rgba(0, 0, 0, 0.2);
       opacity: 1;
 
-      :global(.dark) & {
+      .dark & {
         background-color: rgba(255, 255, 255, 0.2);
       }
     }
@@ -1107,46 +1107,44 @@
 }
 
 // MUI 下拉菜单弹出层样式
-:global {
-  .MuiPaper-root.MuiMenu-paper {
-    border-radius: 14px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
-    margin-top: 4px;
+.MuiPaper-root.MuiMenu-paper {
+  border-radius: 14px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+  margin-top: 4px;
 
-    .dark & {
-      background: #1e2128 !important;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  .dark & {
+    background: #1e2128 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .MuiList-root {
+    padding: 6px;
+  }
+
+  .MuiMenuItem-root {
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    min-height: 36px;
+    transition: background-color 0.1s ease;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.06);
     }
 
-    .MuiList-root {
-      padding: 6px;
-    }
-
-    .MuiMenuItem-root {
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      min-height: 36px;
-      transition: background-color 0.1s ease;
+    &.Mui-selected {
+      background: #0A59F7;
+      color: #fff;
 
       &:hover {
-        background: rgba(0, 0, 0, 0.06);
-      }
-
-      &.Mui-selected {
         background: #0A59F7;
-        color: #fff;
-
-        &:hover {
-          background: #0A59F7;
-        }
       }
+    }
 
-      .dark & {
-        &:hover {
-          background: rgba(255, 255, 255, 0.08);
-        }
+    .dark & {
+      &:hover {
+        background: rgba(255, 255, 255, 0.08);
       }
     }
   }

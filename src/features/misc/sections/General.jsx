@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useCallback } from 'react';
 
 import variables from 'config/variables';
 
@@ -6,6 +6,7 @@ import { Switch, Dropdown } from 'components/Form/Settings';
 import { Header, Row, Content, Action } from 'components/Layout/Settings';
 
 const GENERAL_SECTION = 'modals.main.settings.sections.general';
+const SEARCH_SECTION = 'modals.main.settings.sections.search';
 
 // 新标签页打开搜索结果
 const NewTabOptions = ({ final = false }) => (
@@ -43,6 +44,51 @@ const ReverseImageEngineOptions = ({ final = false }) => (
   </Row>
 );
 
+// 搜索引擎菜单布局（全局）
+const SearchEngineMenuLayoutOptions = ({ final = false }) => {
+  const applyToAllModes = useCallback((value) => {
+    ['web', 'images', 'translate'].forEach((mode) => {
+      localStorage.setItem(`searchEngineLayout.${mode}`, value);
+    });
+  }, []);
+
+  return (
+    <Row final={final}>
+      <Content
+        title={
+          variables.getMessage(`${SEARCH_SECTION}.search_engine_layout`) ||
+          '搜索引擎菜单布局'
+        }
+        subtitle={
+          variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_subtitle`) ||
+          '设置搜索引擎选择菜单的排列方式'
+        }
+      />
+      <Action>
+        <Dropdown
+          name="searchEngineLayout"
+          category="search"
+          items={[
+            {
+              value: 'vertical',
+              text:
+                variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_vertical`) ||
+                '竖排',
+            },
+            {
+              value: 'horizontal',
+              text:
+                variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_horizontal`) ||
+                '横排',
+            },
+          ]}
+          onChange={applyToAllModes}
+        />
+      </Action>
+    </Row>
+  );
+};
+
 // 图片压缩选项
 const ImageCompressionOptions = ({ final = true }) => (
   <Row final={final}>
@@ -71,6 +117,7 @@ function GeneralOptions({ showHeader = true }) {
       ) : null}
       <NewTabOptions />
       <ReverseImageEngineOptions />
+      <SearchEngineMenuLayoutOptions />
       <ImageCompressionOptions final={true} />
     </>
   );

@@ -42,8 +42,22 @@ const getInitialSelectedFilters = () => {
   return [];
 };
 
+const resolveIsDarkTheme = () => {
+  const storedTheme = localStorage.getItem('theme');
+  if (storedTheme === 'dark') {
+    return true;
+  }
+  if (storedTheme === 'light') {
+    return false;
+  }
+  return Boolean(
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+};
+
 const EffectsSettings = () => {
   const [selectedFilters, setSelectedFilters] = useState(getInitialSelectedFilters);
+  const [isDarkTheme, setIsDarkTheme] = useState(resolveIsDarkTheme);
 
   useEffect(() => {
     const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
@@ -65,6 +79,17 @@ const EffectsSettings = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const handleRefresh = (category) => {
+      if (category === 'other' || typeof category === 'undefined') {
+        setIsDarkTheme(resolveIsDarkTheme());
+      }
+    };
+
+    EventBus.on('refresh', handleRefresh);
+    return () => EventBus.off('refresh', handleRefresh);
+  }, []);
+
   const filters = backgroundImageEffects.filter((f) => f.value !== 'none');
   const selectLabel = variables.getMessage('modals.main.settings.buttons.select') || 'Select';
   const selectedLabel = variables.getMessage('modals.main.settings.buttons.selected') || 'Selected';
@@ -78,6 +103,9 @@ const EffectsSettings = () => {
       return next;
     });
   }, []);
+
+  const brightnessKey = isDarkTheme ? 'brightnessDark' : 'brightness';
+  const brightnessDefault = isDarkTheme ? '70' : '90';
 
   return (
     <div className="effects-page-container">
@@ -99,13 +127,14 @@ const EffectsSettings = () => {
 
       {/* Brightness Slider */}
       <Slider
+        key={brightnessKey}
         title={variables.getMessage(
           'modals.main.settings.sections.background.effects.brightness',
         )}
-        name="brightness"
+        name={brightnessKey}
         min="0"
         max="100"
-        default="90"
+        default={brightnessDefault}
         display="%"
         marks={values.background}
         category="backgroundeffect"

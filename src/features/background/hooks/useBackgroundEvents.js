@@ -14,7 +14,7 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
         handleVisibilityToggle();
       } else if (['backgroundwelcome', 'backgroundrefresh'].includes(event)) {
         refreshBackground();
-      } else if (event === 'backgroundeffect') {
+      } else if (event === 'backgroundeffect' || event === 'other') {
         applyFilters();
       }
     };
