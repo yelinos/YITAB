@@ -124,14 +124,14 @@ const SearchEngineLayoutOptionsInternal = ({ final = false, mode }) => {
 
 const startPositionEdit = () => {
   localStorage.setItem('searchPositionEditing', 'true');
-  EventBus.emit('refresh', 'search');
+  EventBus.emitBuffered('refresh', 'search');
   EventBus.emit('search-position-edit');
 };
 
 const resetPositionToDefault = () => {
   localStorage.removeItem('searchPositionCustom');
   localStorage.setItem('searchSize', '100');
-  EventBus.emit('refresh', 'search');
+  EventBus.emitBuffered('refresh', 'search');
 };
 
 const SearchPositionOptions = ({ final = false }) => (

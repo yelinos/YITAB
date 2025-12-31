@@ -77,16 +77,19 @@ body {
 }
 
 .no-animations {
-
-  .ReactModal__Content,
-  button,
-  svg,
-  input[type='text'],
-  .MuiSwitch-switchBase,
-  .tooltipTitle,
-  .quicklinks-container img {
+  &,
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
   }
+}
+
+html[data-motion-paused='true'] *,
+html[data-motion-paused='true'] *::before,
+html[data-motion-paused='true'] *::after {
+  animation-play-state: paused !important;
 }
 
 .frame {

@@ -73,7 +73,7 @@ const Dropdown = memo((props) => {
       return;
     }
 
-    EventBus.emit('refresh', category);
+    EventBus.emitBuffered('refresh', category);
   }, [name, name2, value2, noSetting, onChangeProp, element, category]);
 
   const id = 'dropdown' + name;

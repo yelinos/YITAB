@@ -32,14 +32,14 @@ const SearchSizeDropdown = () => {
     const newValue = Number(e.target.value);
     setWidth(newValue);
     localStorage.setItem('searchSize', newValue);
-    EventBus.emit('refresh', 'search');
+    EventBus.emitBuffered('refresh', 'search');
   }, []);
 
   const handleHeightChange = useCallback((e) => {
     const newValue = Number(e.target.value);
     setHeight(newValue);
     localStorage.setItem('searchHeight', newValue);
-    EventBus.emit('refresh', 'search');
+    EventBus.emitBuffered('refresh', 'search');
   }, []);
 
   const resetToDefault = useCallback(() => {
@@ -47,7 +47,7 @@ const SearchSizeDropdown = () => {
     setHeight(52);
     localStorage.setItem('searchSize', 100);
     localStorage.setItem('searchHeight', 52);
-    EventBus.emit('refresh', 'search');
+    EventBus.emitBuffered('refresh', 'search');
   }, []);
 
   const toggleDropdown = useCallback(() => {

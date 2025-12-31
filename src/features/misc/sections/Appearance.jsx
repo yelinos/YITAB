@@ -85,7 +85,7 @@ const FontOptions = ({ final = false }) => {
 
     if (localStorage.getItem('fontweight') === '300') {
       localStorage.setItem('fontweight', '400');
-      EventBus.emit('refresh', 'other');
+      EventBus.emitBuffered('refresh', 'other');
       setWeightKey((value) => value + 1);
     }
   }, [supportsLightWeight]);

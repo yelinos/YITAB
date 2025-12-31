@@ -8,10 +8,13 @@ import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
 
 const SliderComponent = memo((props) => {
-  const [value, setValue] = useState(() => {
+  const initialValueRef = useRef({ initialized: false, value: null });
+  if (!initialValueRef.current.initialized) {
     const storedValue = localStorage.getItem(props.name);
-    return storedValue !== null ? storedValue : props.default;
-  });
+    initialValueRef.current.value = storedValue !== null ? storedValue : props.default;
+    initialValueRef.current.initialized = true;
+  }
+  const [value, setValue] = useState(initialValueRef.current.value);
   const isDisabled = Boolean(props.disabled);
   const [isPeeking, setIsPeeking] = useState(false);
   const isCompact = Boolean(props.compact);
@@ -22,7 +25,8 @@ const SliderComponent = memo((props) => {
   const pendingValueRef = useRef(value);
   const scaleRafRef = useRef(null);
   const pendingScaleRef = useRef(null);
-  const liveEmitRafRef = useRef(null);
+  const initialNumeric = Number(initialValueRef.current.value);
+  const lastEmittedRef = useRef(Number.isFinite(initialNumeric) ? initialNumeric : null);
   const THROTTLE_MS = 80;
 
   const applyLiveScale = useCallback((nextValue, immediate = false) => {
@@ -90,6 +94,21 @@ const SliderComponent = memo((props) => {
     return nextValue;
   }, [props.max, props.min]);
 
+  const emitValue = useCallback((nextValue) => {
+    const numericValue = Number(nextValue);
+    if (Number.isFinite(numericValue) && lastEmittedRef.current === numericValue) {
+      return;
+    }
+    if (Number.isFinite(numericValue)) {
+      lastEmittedRef.current = numericValue;
+    }
+    localStorage.setItem(props.name, nextValue);
+    if (showReminderIfMissing(props.element)) {
+      return;
+    }
+    EventBus.emitBuffered('refresh', props.category);
+  }, [props.category, props.element, props.name]);
+
   const applyValue = useCallback((rawValue, commit) => {
     const nextValue = clampValue(rawValue);
     setValue(nextValue);
@@ -99,36 +118,31 @@ const SliderComponent = memo((props) => {
       return;
     }
 
-    localStorage.setItem(props.name, nextValue);
-    if (showReminderIfMissing(props.element)) {
-      return;
-    }
-    EventBus.emit('refresh', props.category);
-  }, [applyLiveScale, clampValue, props.category, props.element, props.name]);
-
-  const emitValue = useCallback((nextValue) => {
-    localStorage.setItem(props.name, nextValue);
-    if (showReminderIfMissing(props.element)) {
-      return;
-    }
-    EventBus.emit('refresh', props.category);
-  }, [props.category, props.element, props.name]);
+    emitValue(nextValue);
+  }, [applyLiveScale, clampValue, emitValue]);
 
   const scheduleEmit = useCallback((nextValue) => {
     pendingValueRef.current = nextValue;
 
     if (props.liveUpdate) {
-      if (typeof requestAnimationFrame !== 'function') {
-        emitValue(pendingValueRef.current);
+      const now = Date.now();
+      const elapsed = now - lastEmitRef.current;
+
+      if (elapsed >= THROTTLE_MS) {
+        lastEmitRef.current = now;
+        emitValue(nextValue);
         return;
       }
-      if (liveEmitRafRef.current) {
+
+      if (emitTimerRef.current) {
         return;
       }
-      liveEmitRafRef.current = requestAnimationFrame(() => {
-        liveEmitRafRef.current = null;
+
+      emitTimerRef.current = setTimeout(() => {
+        emitTimerRef.current = null;
+        lastEmitRef.current = Date.now();
         emitValue(pendingValueRef.current);
-      });
+      }, THROTTLE_MS - elapsed);
       return;
     }
 
@@ -169,10 +183,6 @@ const SliderComponent = memo((props) => {
       clearTimeout(emitTimerRef.current);
       emitTimerRef.current = null;
     }
-    if (liveEmitRafRef.current) {
-      cancelAnimationFrame(liveEmitRafRef.current);
-      liveEmitRafRef.current = null;
-    }
     lastEmitRef.current = Date.now();
     emitValue(nextValue);
     if (props.autoHideSettings) {
@@ -189,9 +199,6 @@ const SliderComponent = memo((props) => {
   useEffect(() => () => {
     if (emitTimerRef.current) {
       clearTimeout(emitTimerRef.current);
-    }
-    if (liveEmitRafRef.current) {
-      cancelAnimationFrame(liveEmitRafRef.current);
     }
     if (scaleRafRef.current) {
       cancelAnimationFrame(scaleRafRef.current);
@@ -240,8 +247,9 @@ const SliderComponent = memo((props) => {
   return (
     <div className={sliderClassName}>
       <div className="settings-slider-head">
-        <span className="settings-slider-title">{props.title}</span>
+        {!props.noTitle && <span className="settings-slider-title">{props.title}</span>}
         <div className="settings-slider-meta">
+          {props.actions}
           {isSelectable && (
             <button
               type="button"

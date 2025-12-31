@@ -2,44 +2,130 @@
 @use 'mixins' as *;
 
 .Toastify__toast-container {
-  padding: 16px !important;
-  width: auto !important;
+  --toastify-toast-width: min(90vw, 240px);
+  --toastify-toast-min-height: 34px;
+  --toastify-toast-max-height: 120px;
+  --toastify-toast-padding: 0;
+  --toastify-toast-offset: 6px;
+  padding: 2px 6px !important;
+  width: var(--toastify-toast-width) !important;
+  max-width: var(--toastify-toast-width);
 }
 
 .Toastify__toast {
-  @include glass($opacity: 0.85, $blur: 24px);
-  border-radius: $radius-lg !important;
-  padding: 12px 16px !important;
-  box-shadow: $shadow-lg !important;
-  margin-bottom: 12px !important;
+  @include glass($opacity: 0.92, $blur: 14px, $border: false);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.97), rgba(244, 246, 250, 0.9));
+  border-radius: $radius-full !important;
+  padding: 4px 8px !important;
+  border: 1px solid rgba(15, 22, 38, 0.08);
+  box-shadow: 0 4px 8px rgba(15, 22, 38, 0.12) !important;
+  margin-bottom: 3px !important;
   font-family: inherit !important;
   overflow: hidden;
   cursor: pointer;
+  pointer-events: auto;
+  min-height: 34px !important;
+  position: relative;
+  transition: transform 0.14s $ease-spring, box-shadow 0.14s $ease-spring;
 
   // Dark mode adjustment via mixins
   @include themed {
     color: t($color) !important;
   }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), transparent 62%);
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 10px rgba(15, 22, 38, 0.14) !important;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  .dark & {
+    background: rgba(20, 24, 32, 0.8);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35) !important;
+
+    &::after {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 55%);
+      opacity: 0.45;
+    }
+  }
 }
 
 .Toastify__toast-body {
-  font-size: 0.95rem !important;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem !important;
   font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
   padding: 0 !important;
-  color: #333;
-}
+  color: inherit;
 
-.Toastify__close-button {
-  color: rgba(0, 0, 0, 0.4) !important;
-  transition: color 0.2s;
+  &::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, $harmony-blue, $harmony-cyan);
+    box-shadow: 0 0 0 2px rgba(10, 89, 247, 0.12);
+    flex: 0 0 auto;
+  }
 
-  &:hover {
-    color: #000 !important;
+  > * {
+    margin: 0;
   }
 }
 
 .Toastify__progress-bar {
   background: linear-gradient(90deg, $harmony-blue, $harmony-cyan) !important;
-  height: 3px !important;
+  height: 1px !important;
   border-radius: 2px;
+}
+
+.harmony-toast-enter {
+  animation: harmonyToastIn 0.16s $ease-bounce both;
+}
+
+.harmony-toast-exit {
+  animation: harmonyToastOut 0.12s $ease-standard both;
+}
+
+@keyframes harmonyToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.995);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes harmonyToastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.997);
+  }
 }

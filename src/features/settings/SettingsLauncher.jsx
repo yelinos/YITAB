@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState, useRef, useCallback } from 'react';
 import Modal from 'react-modal';
 import { MdSettings } from 'react-icons/md';
 
@@ -17,6 +17,7 @@ export default function SettingsLauncher() {
   const [open, setOpen] = useState(false);
   const [isPeeking, setIsPeeking] = useState(false);
   const [mountModal, setMountModal] = useState(false);
+  const preloadedRef = useRef(false);
 
   useEffect(() => {
     const handlePositionEdit = () => setOpen(false);
@@ -36,10 +37,14 @@ export default function SettingsLauncher() {
     }
   }, [open, isPeeking]);
 
-  const preloadSettingsUI = () => {
+  const preloadSettingsUI = useCallback(() => {
+    if (preloadedRef.current) {
+      return;
+    }
+    preloadedRef.current = true;
     loadMainModal();
     loadToastHost();
-  };
+  }, []);
 
   const openSettings = () => {
     setMountModal(true);

@@ -4,7 +4,7 @@ import { generateBlurHashDataUrl } from '../api/blurHash';
 import { getBackgroundFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
 
 // Constants
-const TRANSITION_DURATION = 1200; // milliseconds
+const BASE_TRANSITION_DURATION = 1200; // milliseconds
 
 /**
  * Hook for rendering backgrounds to the DOM
@@ -28,10 +28,35 @@ export function useBackgroundRenderer(backgroundData) {
     const applyBackground = async () => {
       if (backgroundData.url) {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const animationsEnabled = localStorage.getItem('animations') !== 'false';
+        const transitionEnabled = localStorage.getItem('animBackgroundTransition') !== 'false';
 
-        if (prefersReducedMotion) {
+        if (prefersReducedMotion || !animationsEnabled || !transitionEnabled) {
           element.style.background = `url(${backgroundData.url})`;
           return;
+        }
+
+        const rawSpeed = Number(localStorage.getItem('animationSpeed'));
+        const speedValue = Number.isFinite(rawSpeed) ? Math.min(2, Math.max(0.5, rawSpeed)) : 1;
+        const speedScale = speedValue > 0 ? speedValue : 1;
+        const transitionDurationMs = BASE_TRANSITION_DURATION / speedScale;
+        const transitionDurationSec = transitionDurationMs / 1000;
+        const transitionStyle = localStorage.getItem('animBackgroundTransitionStyle') || 'fade';
+        const transitionEase = 'ease-in-out';
+        const transitionProps = [`opacity ${transitionDurationSec}s ${transitionEase}`];
+        let startTransform = 'none';
+        let endTransform = 'none';
+
+        if (transitionStyle === 'zoom') {
+          startTransform = 'scale(1.04)';
+          endTransform = 'scale(1)';
+          transitionProps.push(`transform ${transitionDurationSec}s ${transitionEase}`);
+        }
+
+        if (transitionStyle === 'slide') {
+          startTransform = 'translateY(2%)';
+          endTransform = 'translateY(0)';
+          transitionProps.push(`transform ${transitionDurationSec}s ${transitionEase}`);
         }
 
         // Create or get overlay element for smooth transitions
@@ -80,6 +105,7 @@ export function useBackgroundRenderer(backgroundData) {
         overlay.style.transition = 'none';
         overlay.style.opacity = '0';
         overlay.style.backgroundImage = '';
+        overlay.style.transform = startTransform;
 
         // Force a reflow to ensure opacity is actually 0
         void overlay.offsetHeight;
@@ -91,20 +117,22 @@ export function useBackgroundRenderer(backgroundData) {
         void overlay.offsetHeight;
 
         // Re-enable transition
-        overlay.style.transition = `opacity ${TRANSITION_DURATION / 1000}s ease-in-out`;
+        overlay.style.transition = transitionProps.join(', ');
 
         // Force another reflow before changing opacity
         void overlay.offsetHeight;
 
         // Now fade it in
         overlay.style.opacity = '1';
+        overlay.style.transform = endTransform;
 
         // After fade completes, swap to main element and reset overlay
         setTimeout(() => {
           element.style.backgroundImage = `url(${finalUrl})`;
           overlay.style.opacity = '0';
           overlay.style.backgroundImage = '';
-        }, TRANSITION_DURATION + 100);
+          overlay.style.transform = startTransform;
+        }, transitionDurationMs + 100);
       } else if (backgroundData.style) {
         element.setAttribute('style', backgroundData.style);
       }

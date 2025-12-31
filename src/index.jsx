@@ -4,6 +4,7 @@ import App from './App';
 import ErrorBoundary from './ErrorBoundary';
 import variables from './config/variables';
 
+import 'react-toastify/dist/ReactToastify.css';
 import './scss/index.scss';
 
 import { getSupportedLanguageCode, initTranslations } from 'lib/translations';

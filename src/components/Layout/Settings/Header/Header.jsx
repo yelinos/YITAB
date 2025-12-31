@@ -53,7 +53,7 @@ function Header(props) {
       return;
     }
 
-    EventBus.emit('refresh', category);
+    EventBus.emitBuffered('refresh', category);
   };
 
   return (

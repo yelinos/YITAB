@@ -32,7 +32,147 @@
             },
             "style_presets": "样式预设",
             "style_presets_action": "打开",
+            "animations": "动画",
+            "animations_description": "调节新标签页所有动画",
+            "animations_action": "打开",
             "title": "高级"
+          },
+          "animations": {
+            "title": "动画",
+            "subtitle": "控制新标签页的全部动画与过渡效果",
+            "enable_title": "启用动画",
+            "enable_subtitle": "关闭后将停用所有动画与过渡",
+            "speed_title": "动画速度",
+            "speed_subtitle": "统一缩放所有动画时长",
+            "speed_label": "速度",
+            "style_title": "动画节奏",
+            "style_subtitle": "调整交互动效的缓动风格",
+            "reset_title": "恢复默认动画",
+            "reset_subtitle": "清除所有动画自定义设置并恢复默认选项",
+            "reset_action": "恢复默认",
+            "reset_toast": "动画设置已恢复默认",
+            "groups": {
+              "global": "全局",
+              "background": "背景",
+              "search_interactions": "搜索交互",
+              "search_dropdowns": "搜索下拉",
+              "search_upload": "以图搜图上传",
+              "search_presets": "预设共通动效",
+              "search_preset_default": "默认预设",
+              "search_preset_geometric": "几何预设",
+              "search_preset_aurora": "极光预设",
+              "search_preset_neon": "霓虹预设",
+              "search_preset_candy": "糖果预设",
+              "search_preset_minimal": "极简预设",
+              "tooltip": "提示气泡"
+            },
+            "controls": {
+              "background_transition": "背景切换过渡",
+              "background_filter": "背景滤镜过渡",
+              "search_hover": "搜索按钮悬停",
+              "search_ripple": "搜索按钮波纹",
+              "search_bounce": "搜索按钮弹跳",
+              "search_clear": "清空按钮动效",
+              "search_engine_dropdown": "搜索引擎下拉",
+              "search_toolbar_dropdown": "尺寸面板下拉",
+              "search_dropdown_style": "下拉动画样式",
+              "search_upload_enter": "上传按钮进场",
+              "search_upload_pulse": "上传按钮脉冲",
+              "search_upload_spin": "上传图标旋转",
+              "search_upload_preview_enter": "上传预览进场",
+              "search_upload_preview_image": "预览图片脉冲",
+              "search_upload_preview_overlay": "预览遮罩脉冲",
+              "search_upload_preview_shine": "预览扫光",
+              "preset_default_float": "基础漂浮",
+              "preset_default_type_select": "基础选中",
+              "preset_default_type_glow": "基础发光",
+              "preset_default_indicator": "基础指示线",
+              "preset_geometric_scan": "几何预设扫描线",
+              "preset_geometric_type_glitch": "几何预设文字抖动",
+              "preset_geometric_type_border": "几何预设边框呼吸",
+              "preset_geometric_indicator": "几何预设指示扫描",
+              "preset_aurora_glow": "极光预设光晕",
+              "preset_aurora_flow": "极光预设流光",
+              "preset_aurora_star": "极光预设星点",
+              "preset_aurora_type_float": "极光预设文字浮动",
+              "preset_aurora_type_star": "极光预设文字星光",
+              "preset_aurora_indicator": "极光预设指示器",
+              "preset_aurora_icon_float": "极光预设图标漂浮",
+              "preset_aurora_dropdown_glow": "极光预设下拉发光",
+              "preset_aurora_icon_glow": "极光预设图标发光",
+              "preset_neon_pulse": "霓虹预设脉冲",
+              "preset_neon_outer_pulse": "霓虹预设外圈脉冲",
+              "preset_neon_blink": "霓虹预设闪烁",
+              "preset_neon_type_flicker": "霓虹预设文字闪烁",
+              "preset_neon_type_select": "霓虹预设文字选中",
+              "preset_neon_type_border": "霓虹预设文字边框脉冲",
+              "preset_neon_indicator": "霓虹预设指示流动",
+              "preset_neon_icon_pulse": "霓虹预设图标脉冲",
+              "preset_neon_dropdown_pulse": "霓虹预设下拉脉冲",
+              "preset_neon_icon_flicker": "霓虹预设图标闪烁",
+              "preset_candy_float": "糖果预设漂浮",
+              "preset_candy_bounce_left": "糖果预设左侧弹跳",
+              "preset_candy_bounce_right": "糖果预设右侧弹跳",
+              "preset_candy_gradient": "糖果预设渐变流动",
+              "preset_candy_icon_spin": "糖果预设图标旋转",
+              "preset_candy_type_select": "糖果预设文字选中",
+              "preset_candy_type_heart": "糖果预设爱心跳动",
+              "preset_candy_indicator": "糖果预设指示泡泡",
+              "preset_candy_dropdown_bounce": "糖果预设下拉弹跳",
+              "preset_minimal_type_select": "极简预设文字选中",
+              "preset_minimal_indicator": "极简预设指示滑动",
+              "tooltip": "提示气泡动画"
+            },
+            "styles": {
+              "motion": {
+                "default": "默认",
+                "spring": "弹性",
+                "smooth": "柔和",
+                "snappy": "利落",
+                "linear": "线性"
+              },
+              "background_transition": {
+                "fade": "淡入淡出",
+                "zoom": "轻微缩放",
+                "slide": "滑入"
+              },
+              "hover": {
+                "tilt": "摇摆",
+                "pulse": "脉冲",
+                "spin": "旋转"
+              },
+              "ripple": {
+                "ripple": "波纹",
+                "flash": "闪烁",
+                "ring": "光环"
+              },
+              "bounce": {
+                "bounce": "弹跳",
+                "squeeze": "挤压",
+                "twist": "扭动"
+              },
+              "clear": {
+                "smash": "快速消失",
+                "shrink": "缩小消失",
+                "fade": "淡出"
+              },
+              "dropdown": {
+                "auto": "自动",
+                "pop": "弹出",
+                "fade": "淡入",
+                "slide": "滑入"
+              },
+              "upload_enter": {
+                "pop": "弹出",
+                "slide": "上滑",
+                "scale": "放大"
+              },
+              "tooltip": {
+                "float": "浮动",
+                "fade": "淡入",
+                "scale": "缩放"
+              }
+            }
           },
           "presets": {
             "title": "样式预设",

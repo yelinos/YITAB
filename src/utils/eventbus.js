@@ -1,5 +1,7 @@
 export default class EventBus {
   static listeners = {};
+  static bufferedEvents = new Map();
+  static bufferedTimer = null;
 
   /**
    * The on function adds an event listener to the document, and then pushes the callback function into
@@ -27,6 +29,38 @@ export default class EventBus {
         detail: data,
       }),
     );
+  }
+
+  /**
+   * Buffer emits to coalesce repeated events (e.g. slider drags) into a single frame.
+   * @param event - The name of the event you want to emit.
+   * @param data - The data you want to pass to the event.
+   */
+  static emitBuffered(event, data) {
+    const pendingForEvent = this.bufferedEvents.get(event) || new Set();
+    pendingForEvent.add(data);
+    this.bufferedEvents.set(event, pendingForEvent);
+
+    if (this.bufferedTimer) {
+      return;
+    }
+
+    const flush = () => {
+      this.bufferedTimer = null;
+      const pending = this.bufferedEvents;
+      this.bufferedEvents = new Map();
+      pending.forEach((payloads, eventName) => {
+        payloads.forEach((payload) => {
+          this.emit(eventName, payload);
+        });
+      });
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+      this.bufferedTimer = requestAnimationFrame(flush);
+    } else {
+      this.bufferedTimer = setTimeout(flush, 0);
+    }
   }
 
   /**

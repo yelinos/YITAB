@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Background from 'features/background/Background';
 import Search from 'features/search/Search';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
-import { loadSettings, setDefaultSettings } from 'utils/settings';
+import { applyAnimationSettings, loadSettings, setDefaultSettings } from 'utils/settings';
 import EventBus from 'utils/eventbus';
 
 const useAppSetup = () => {
@@ -17,6 +17,10 @@ const useAppSetup = () => {
 
     const refreshHandler = (data) => {
       // "other" is used for theme/font/custom css changes; some controls emit without category.
+      if (data === 'animation') {
+        applyAnimationSettings();
+        return;
+      }
       if (data === 'other' || typeof data === 'undefined') {
         loadSettings(true);
       }
@@ -30,7 +34,7 @@ const useAppSetup = () => {
       const storedTheme = localStorage.getItem('theme');
       if (storedTheme === 'auto') {
         loadSettings(true);
-        EventBus.emit('refresh', 'other');
+        EventBus.emitBuffered('refresh', 'other');
       }
     };
 
@@ -101,6 +105,47 @@ const App = () => {
       window.removeEventListener('gesturechange', handleGesture);
       window.removeEventListener('gestureend', handleGesture);
     };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const MOTION_ATTR = 'data-motion-paused';
+    const VIDEO_PAUSED_ATTR = 'data-visibility-paused';
+
+    const pauseVideos = (shouldPause) => {
+      const videos = document.querySelectorAll('video');
+      videos.forEach((video) => {
+        if (shouldPause) {
+          if (!video.paused && !video.ended) {
+            video.setAttribute(VIDEO_PAUSED_ATTR, 'true');
+            video.pause();
+          }
+          return;
+        }
+
+        if (video.getAttribute(VIDEO_PAUSED_ATTR) === 'true') {
+          video.removeAttribute(VIDEO_PAUSED_ATTR);
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+          }
+        }
+      });
+    };
+
+    const updateMotionState = () => {
+      const shouldPause = document.visibilityState !== 'visible';
+      if (shouldPause) {
+        root.setAttribute(MOTION_ATTR, 'true');
+      } else {
+        root.removeAttribute(MOTION_ATTR);
+      }
+      pauseVideos(shouldPause);
+    };
+
+    updateMotionState();
+    document.addEventListener('visibilitychange', updateMotionState);
+    return () => document.removeEventListener('visibilitychange', updateMotionState);
   }, []);
 
   useEffect(() => {

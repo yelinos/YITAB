@@ -2,7 +2,7 @@ import variables from 'config/variables';
 import { memo, useCallback, useEffect, useState, useRef } from 'react';
 import {
   MdArrowBack,
-  MdChevronRight,
+  MdAnimation,
   MdFormatPaint,
   MdImage,
   MdPalette,
@@ -15,7 +15,13 @@ import {
 
 import { SearchEnginesOptions, SearchOptions, SearchStyleOptions } from 'features/search';
 import { BackgroundOptions } from 'features/background/options';
-import { AdvancedOptions, AppearanceOptions, GeneralOptions, StylePresets } from '../sections';
+import {
+  AdvancedOptions,
+  AnimationsOptions,
+  AppearanceOptions,
+  GeneralOptions,
+  StylePresets,
+} from '../sections';
 
 import SettingsSidebar from 'features/settings/components/SettingsSidebar';
 import 'features/settings/settingsLayout.scss';
@@ -82,11 +88,16 @@ const SETTINGS_NAV = [
         component: StylePresets,
         props: { compactHeader: true },
       },
+      {
+        id: 'advanced-animations',
+        label: 'modals.main.settings.sections.animations.title',
+        description: 'modals.main.settings.sections.animations.subtitle',
+        icon: MdAnimation,
+        component: AnimationsOptions,
+      },
     ],
   },
 ];
-
-const resolveLabel = (item) => variables.getMessage(item.label) || item.label;
 
 // 根据id查找菜单项
 const findItemById = (items, id) => {
@@ -107,12 +118,75 @@ const restoreNavState = () => {
     if (saved) {
       sessionStorage.removeItem('settingsNavPath');
       const { category, path } = JSON.parse(saved);
-      const navStack = path.map(id => findItemById(SETTINGS_NAV, id)).filter(Boolean);
+      const navStack = path.map((navId) => findItemById(SETTINGS_NAV, navId)).filter(Boolean);
       return { category, navStack };
     }
   } catch { }
   return { category: SETTINGS_NAV[0].id, navStack: [] };
 };
+
+const SettingsContent = memo(
+  ({ navStack, scrollRef, sectionRefs, onBack, onOpenItemById, onPushToNav }) => {
+    const isInSubMenu = navStack.length > 0;
+    const currentSubMenu = isInSubMenu ? navStack[navStack.length - 1] : null;
+    const SubMenuComponent = currentSubMenu?.component;
+    const subMenuProps = { ...(currentSubMenu?.props || {}), pushToNav: onPushToNav };
+
+    return (
+      <main className="settings-content-area">
+        <div className="content-scroll" ref={scrollRef}>
+          {isInSubMenu ? (
+            <div className="settings-group-card">
+              <div className="submenu-header">
+                <button type="button" className="submenu-back-btn" onClick={onBack}>
+                  <MdArrowBack />
+                  <span>{variables.getMessage('modals.main.settings.back') || '返回'}</span>
+                </button>
+                <div className="submenu-header-actions" id="submenu-header-actions" />
+              </div>
+              {SubMenuComponent ? <SubMenuComponent {...subMenuProps} /> : null}
+            </div>
+          ) : (
+            <>
+              {SETTINGS_NAV.map((cat) => {
+                const Component = cat.component;
+                const props = { ...(cat.props || {}) };
+
+                if (cat.id === 'appearance') {
+                  props.onOpenBackground = () => onOpenItemById('appearance-background');
+                }
+                if (cat.id === 'advanced') {
+                  props.onOpenStylePresets = () => onOpenItemById('advanced-presets');
+                  props.onOpenAnimations = () => onOpenItemById('advanced-animations');
+                }
+                if (cat.id === 'search') {
+                  props.onOpenSearchEngines = () => onOpenItemById('search-engines');
+                  props.onOpenSearchStyle = () => onOpenItemById('search-style');
+                }
+
+                return (
+                  <div
+                    key={cat.id}
+                    ref={(el) => {
+                      sectionRefs.current[cat.id] = el;
+                    }}
+                    className="settings-section"
+                  >
+                    <div className="settings-group-card">
+                      <Component {...props} />
+                    </div>
+                  </div>
+                );
+              })}
+            </>
+          )}
+        </div>
+      </main>
+    );
+  },
+);
+
+SettingsContent.displayName = 'SettingsContent';
 
 function Settings() {
   const initialState = restoreNavState();
@@ -121,14 +195,39 @@ function Settings() {
   const scrollRef = useRef(null);
   const sectionRefs = useRef({});
   const isScrollingRef = useRef(false);
+  const activeCategoryRef = useRef(activeCategory);
+  const scrollRafRef = useRef(null);
+  const navSaveTimerRef = useRef(null);
+  const lastSavedNavRef = useRef('');
+
+  const setActiveCategorySafe = useCallback((nextId) => {
+    activeCategoryRef.current = nextId;
+    setActiveCategory((prev) => (prev === nextId ? prev : nextId));
+  }, []);
 
   // 保存导航状态到localStorage
   useEffect(() => {
     const navPath = {
       category: activeCategory,
-      path: navStack.map(item => item.id)
+      path: navStack.map((item) => item.id),
     };
-    localStorage.setItem('settingsNavPath', JSON.stringify(navPath));
+    const serialized = JSON.stringify(navPath);
+    if (navSaveTimerRef.current) {
+      clearTimeout(navSaveTimerRef.current);
+      navSaveTimerRef.current = null;
+    }
+    if (serialized !== lastSavedNavRef.current) {
+      navSaveTimerRef.current = setTimeout(() => {
+        lastSavedNavRef.current = serialized;
+        localStorage.setItem('settingsNavPath', serialized);
+      }, 150);
+    }
+    return () => {
+      if (navSaveTimerRef.current) {
+        clearTimeout(navSaveTimerRef.current);
+        navSaveTimerRef.current = null;
+      }
+    };
   }, [activeCategory, navStack]);
 
   // 滚动监听，更新侧边栏选中状态
@@ -140,41 +239,51 @@ function Settings() {
 
     const handleScroll = () => {
       if (isScrollingRef.current) return;
+      if (scrollRafRef.current) return;
+      scrollRafRef.current = requestAnimationFrame(() => {
+        scrollRafRef.current = null;
 
-      const scrollTop = scrollEl.scrollTop;
-      const scrollHeight = scrollEl.scrollHeight;
-      const clientHeight = scrollEl.clientHeight;
-      const categories = SETTINGS_NAV;
+        const scrollTop = scrollEl.scrollTop;
+        const scrollHeight = scrollEl.scrollHeight;
+        const clientHeight = scrollEl.clientHeight;
+        const categories = SETTINGS_NAV;
 
-      // 检测是否滚动到底部（留5px容差）
-      const isAtBottom = scrollTop + clientHeight >= scrollHeight - 5;
-      if (isAtBottom) {
-        const lastCategory = categories[categories.length - 1];
-        if (activeCategory !== lastCategory.id) {
-          setActiveCategory(lastCategory.id);
-        }
-        return;
-      }
-
-      for (let i = categories.length - 1; i >= 0; i--) {
-        const cat = categories[i];
-        const el = sectionRefs.current[cat.id];
-        if (el && el.offsetTop <= scrollTop + 50) {
-          if (activeCategory !== cat.id) {
-            setActiveCategory(cat.id);
+        // 检测是否滚动到底部（留5px容差）
+        const isAtBottom = scrollTop + clientHeight >= scrollHeight - 5;
+        if (isAtBottom) {
+          const lastCategory = categories[categories.length - 1];
+          if (lastCategory && activeCategoryRef.current !== lastCategory.id) {
+            setActiveCategorySafe(lastCategory.id);
           }
-          break;
+          return;
         }
-      }
+
+        for (let i = categories.length - 1; i >= 0; i--) {
+          const cat = categories[i];
+          const el = sectionRefs.current[cat.id];
+          if (el && el.offsetTop <= scrollTop + 50) {
+            if (activeCategoryRef.current !== cat.id) {
+              setActiveCategorySafe(cat.id);
+            }
+            break;
+          }
+        }
+      });
     };
 
-    scrollEl.addEventListener('scroll', handleScroll);
-    return () => scrollEl.removeEventListener('scroll', handleScroll);
-  }, [activeCategory, navStack.length]);
+    scrollEl.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      scrollEl.removeEventListener('scroll', handleScroll);
+      if (scrollRafRef.current) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+    };
+  }, [navStack.length, setActiveCategorySafe]);
 
   const handleCategoryChange = useCallback((catId) => {
     setNavStack([]);
-    setActiveCategory(catId);
+    setActiveCategorySafe(catId);
 
     // 滚动到对应区域
     const el = sectionRefs.current[catId];
@@ -185,7 +294,7 @@ function Settings() {
         isScrollingRef.current = false;
       }, 500);
     }
-  }, []);
+  }, [setActiveCategorySafe]);
 
   const openItemById = useCallback((id) => {
     const item = findItemById(SETTINGS_NAV, id);
@@ -204,13 +313,6 @@ function Settings() {
 
   // 是否在二级菜单中
   const isInSubMenu = navStack.length > 0;
-  // 支持多级菜单，取栈顶元素
-  const currentSubMenu = isInSubMenu ? navStack[navStack.length - 1] : null;
-  const SubMenuComponent = currentSubMenu?.component;
-  const subMenuProps = { ...(currentSubMenu?.props || {}) };
-
-  // 注入导航能力
-  subMenuProps.pushToNav = handlePushToNav;
 
   return (
     <div className={`settings-layout ${isInSubMenu ? 'submenu-active' : ''}`}>
@@ -221,52 +323,14 @@ function Settings() {
           categories={SETTINGS_NAV}
         />
       )}
-      <main className="settings-content-area">
-        <div className="content-scroll" ref={scrollRef}>
-          {isInSubMenu ? (
-            <div className="settings-group-card">
-              <div className="submenu-header">
-                <button type="button" className="submenu-back-btn" onClick={handleBack}>
-                  <MdArrowBack />
-                  <span>{variables.getMessage('modals.main.settings.back') || '返回'}</span>
-                </button>
-                <div className="submenu-header-actions" id="submenu-header-actions" />
-              </div>
-              {SubMenuComponent ? <SubMenuComponent {...subMenuProps} /> : null}
-            </div>
-          ) : (
-            <>
-              {SETTINGS_NAV.map((cat) => {
-                const Component = cat.component;
-                const props = { ...(cat.props || {}) };
-
-                if (cat.id === 'appearance') {
-                  props.onOpenBackground = () => openItemById('appearance-background');
-                }
-                if (cat.id === 'advanced') {
-                  props.onOpenStylePresets = () => openItemById('advanced-presets');
-                }
-                if (cat.id === 'search') {
-                  props.onOpenSearchEngines = () => openItemById('search-engines');
-                  props.onOpenSearchStyle = () => openItemById('search-style');
-                }
-
-                return (
-                  <div
-                    key={cat.id}
-                    ref={(el) => (sectionRefs.current[cat.id] = el)}
-                    className="settings-section"
-                  >
-                    <div className="settings-group-card">
-                      <Component {...props} />
-                    </div>
-                  </div>
-                );
-              })}
-            </>
-          )}
-        </div>
-      </main>
+      <SettingsContent
+        navStack={navStack}
+        scrollRef={scrollRef}
+        sectionRefs={sectionRefs}
+        onBack={handleBack}
+        onOpenItemById={openItemById}
+        onPushToNav={handlePushToNav}
+      />
     </div>
   );
 }

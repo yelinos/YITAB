@@ -10,35 +10,72 @@ function MainModal({ modalClose }) {
   // Initial width
   const [width, setWidth] = useState(600);
   const isResizing = useRef(false);
-
-  const startResizing = useCallback((mouseDownEvent) => {
-    mouseDownEvent.preventDefault();
-    isResizing.current = true;
-  }, []);
-
-  const stopResizing = useCallback(() => {
-    isResizing.current = false;
-  }, []);
+  const resizeRafRef = useRef(null);
+  const pendingWidthRef = useRef(600);
 
   const resize = useCallback(
     (mouseMoveEvent) => {
-      if (isResizing.current) {
-        // Calculate new width based on mouse position from the right edge of the screen
-        const newWidth = document.body.clientWidth - mouseMoveEvent.clientX;
-        if (newWidth >= MIN_WIDTH && newWidth <= MAX_WIDTH) {
-          setWidth(newWidth);
-        }
+      if (!isResizing.current) {
+        return;
       }
+
+      // Calculate new width based on mouse position from the right edge of the screen
+      const newWidth = document.body.clientWidth - mouseMoveEvent.clientX;
+      if (newWidth < MIN_WIDTH || newWidth > MAX_WIDTH) {
+        return;
+      }
+      if (pendingWidthRef.current === newWidth) {
+        return;
+      }
+
+      pendingWidthRef.current = newWidth;
+      if (resizeRafRef.current) {
+        return;
+      }
+
+      resizeRafRef.current = requestAnimationFrame(() => {
+        resizeRafRef.current = null;
+        setWidth(pendingWidthRef.current);
+      });
     },
     []
   );
 
+  const stopResizing = useCallback(() => {
+    if (!isResizing.current) {
+      return;
+    }
+    isResizing.current = false;
+    window.removeEventListener('mousemove', resize);
+    window.removeEventListener('mouseup', stopResizing);
+  }, [resize]);
+
+  const startResizing = useCallback(
+    (mouseDownEvent) => {
+      mouseDownEvent.preventDefault();
+      if (isResizing.current) {
+        return;
+      }
+      isResizing.current = true;
+      window.addEventListener('mousemove', resize);
+      window.addEventListener('mouseup', stopResizing);
+    },
+    [resize, stopResizing]
+  );
+
   useEffect(() => {
-    window.addEventListener('mousemove', resize);
-    window.addEventListener('mouseup', stopResizing);
+    pendingWidthRef.current = width;
+  }, [width]);
+
+  useEffect(() => {
     return () => {
+      isResizing.current = false;
       window.removeEventListener('mousemove', resize);
       window.removeEventListener('mouseup', stopResizing);
+      if (resizeRafRef.current) {
+        cancelAnimationFrame(resizeRafRef.current);
+        resizeRafRef.current = null;
+      }
     };
   }, [resize, stopResizing]);
 

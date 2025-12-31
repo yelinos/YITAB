@@ -426,7 +426,7 @@ function StylePresets({ onBack, compactHeader = false }) {
     }
     localStorage.setItem(ACTIVE_PRESET_KEY, preset.id);
     setActivePresetId(preset.id);
-    EventBus.emit('refresh', 'other');
+    EventBus.emitBuffered('refresh', 'other');
   }, []);
 
   const openEditor = useCallback((preset, mode) => {

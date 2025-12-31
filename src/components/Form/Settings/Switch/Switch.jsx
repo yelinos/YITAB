@@ -29,7 +29,7 @@ const Switch = memo((props) => {
       return;
     }
 
-    EventBus.emit('refresh', props.category);
+    EventBus.emitBuffered('refresh', props.category);
   }, [checked, props]);
 
   return (

@@ -169,7 +169,7 @@ const SearchStyleOptions = memo(() => {
     localStorage.setItem('searchTextEffect', preset.textEffect || 'normal');
     localStorage.setItem('searchIndicatorStyle', preset.indicatorStyle || 'underline');
     setActivePreset(preset.id);
-    EventBus.emit('refresh', 'search');
+    EventBus.emitBuffered('refresh', 'searchStyle');
   }, []);
 
   // 用户调节滑块时只改变参数值，预设的视觉风格（动画、边框、图标等）仍然保留

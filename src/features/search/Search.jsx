@@ -226,14 +226,22 @@ function Search() {
   const resolveSearchAccentColor = useCallback(() => {
     return localStorage.getItem('searchAccentColor') || '#0A59F7';
   }, []);
+  const searchStyleRef = useRef(null);
+  const presetClassRef = useRef('');
+  if (!searchStyleRef.current) {
+    const preset = resolveSearchPreset();
+    searchStyleRef.current = {
+      opacity: resolveSearchOpacity(),
+      radius: resolveSearchRadius(),
+      blur: resolveSearchBlur(),
+      preset,
+      accent: resolveSearchAccentColor(),
+    };
+    presetClassRef.current = `searchPreset-${preset}`;
+  }
   const [searchSize, setSearchSize] = useState(() => resolveSearchSize());
   const [searchHeight, setSearchHeight] = useState(() => resolveSearchHeight());
   const [searchLength, setSearchLength] = useState(() => resolveSearchLength());
-  const [searchOpacity, setSearchOpacity] = useState(() => resolveSearchOpacity());
-  const [searchRadius, setSearchRadius] = useState(() => resolveSearchRadius());
-  const [searchBlur, setSearchBlur] = useState(() => resolveSearchBlur());
-  const [searchPreset, setSearchPreset] = useState(() => resolveSearchPreset());
-  const [searchAccentColor, setSearchAccentColor] = useState(() => resolveSearchAccentColor());
   const [multilineEnabled, setMultilineEnabled] = useState(() => resolveMultilineEnabled());
   const [searchEngineLayout, setSearchEngineLayout] = useState(() =>
     resolveSearchEngineLayout('web'),
@@ -257,6 +265,72 @@ function Search() {
     positionRef.current = next;
     setPosition(next);
   }, []);
+
+  const applySearchStyleVars = useCallback(
+    (heightOverride) => {
+      const el = searchContainerRef.current;
+      if (!el) {
+        return;
+      }
+      const style = searchStyleRef.current;
+      if (!style) {
+        return;
+      }
+      const height = Number.isFinite(heightOverride) ? heightOverride : searchHeight;
+      const maxRadius = height / 2;
+      const calculatedRadius = (style.radius / 100) * maxRadius;
+      el.style.setProperty('--search-opacity', style.opacity / 100);
+      el.style.setProperty('--search-blur', `${style.blur}px`);
+      el.style.setProperty('--search-radius', `${calculatedRadius}px`);
+      el.style.setProperty('--search-accent', style.accent);
+    },
+    [searchHeight],
+  );
+
+  const applySearchPresetClass = useCallback((nextPreset) => {
+    const el = searchContainerRef.current;
+    if (!el) {
+      return;
+    }
+    const preset = nextPreset || searchStyleRef.current?.preset || 'default';
+    const nextClass = `searchPreset-${preset}`;
+    const prevClass = presetClassRef.current;
+    if (prevClass && prevClass !== nextClass) {
+      el.classList.remove(prevClass);
+    }
+    if (!el.classList.contains(nextClass)) {
+      el.classList.add(nextClass);
+    }
+    presetClassRef.current = nextClass;
+  }, []);
+
+  const syncSearchStyleFromStorage = useCallback(() => {
+    searchStyleRef.current = {
+      opacity: resolveSearchOpacity(),
+      radius: resolveSearchRadius(),
+      blur: resolveSearchBlur(),
+      preset: resolveSearchPreset(),
+      accent: resolveSearchAccentColor(),
+    };
+    applySearchStyleVars();
+    applySearchPresetClass();
+  }, [
+    applySearchPresetClass,
+    applySearchStyleVars,
+    resolveSearchAccentColor,
+    resolveSearchBlur,
+    resolveSearchOpacity,
+    resolveSearchPreset,
+    resolveSearchRadius,
+  ]);
+
+  useEffect(() => {
+    applySearchStyleVars();
+  }, [applySearchStyleVars]);
+
+  useEffect(() => {
+    applySearchPresetClass();
+  }, [applySearchPresetClass]);
 
   const getScreenScale = useCallback(() => {
     const raw = getComputedStyle(document.documentElement).getPropertyValue('--screen-scale');
@@ -1007,7 +1081,7 @@ function Search() {
     setIsPositionEditing(false);
     setIsDragging(false);
     dragStateRef.current = null;
-    EventBus.emit('refresh', 'search');
+    EventBus.emitBuffered('refresh', 'search');
   }, [getPositionBounds, persistRatio]);
 
   const handlePointerMove = useCallback((event) => {
@@ -1154,11 +1228,6 @@ function Search() {
         setSearchSize(resolveSearchSize());
         setSearchHeight(resolveSearchHeight());
         setSearchLength(resolveSearchLength());
-        setSearchOpacity(resolveSearchOpacity());
-        setSearchRadius(resolveSearchRadius());
-        setSearchBlur(resolveSearchBlur());
-        setSearchPreset(resolveSearchPreset());
-        setSearchAccentColor(resolveSearchAccentColor());
         setSearchEngineLayout(resolveSearchEngineLayout(searchMode));
         setMultilineEnabled(resolveMultilineEnabled());
         setIsPositionEditing(localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true');
@@ -1169,11 +1238,7 @@ function Search() {
       }
       if (category === 'searchStyle') {
         // 样式变更时更新透明度、模糊、圆角、预设和强调色
-        setSearchOpacity(resolveSearchOpacity());
-        setSearchBlur(resolveSearchBlur());
-        setSearchRadius(resolveSearchRadius());
-        setSearchPreset(resolveSearchPreset());
-        setSearchAccentColor(resolveSearchAccentColor());
+        syncSearchStyleFromStorage();
         return;
       }
       if (category === 'scale') {
@@ -1183,7 +1248,17 @@ function Search() {
 
     EventBus.on('refresh', handleRefresh);
     return () => EventBus.off('refresh', handleRefresh);
-  }, [searchMode, getSearchEngine, resolveSearchSize, resolveSearchHeight, resolveSearchLength, resolveSearchOpacity, resolveSearchBlur, resolveSearchRadius, resolveSearchPreset, resolveSearchAccentColor, resolveSearchEngineLayout, resolveMultilineEnabled, applyPositionFromRatio]);
+  }, [
+    searchMode,
+    getSearchEngine,
+    resolveSearchSize,
+    resolveSearchHeight,
+    resolveSearchLength,
+    resolveSearchEngineLayout,
+    resolveMultilineEnabled,
+    applyPositionFromRatio,
+    syncSearchStyleFromStorage,
+  ]);
 
   useEffect(() => {
     if (!isPositionEditing) {
@@ -1226,7 +1301,7 @@ function Search() {
       localStorage.setItem('searchLength', clamped);
       setSearchLength(clamped);
     }
-    EventBus.emit('refresh', 'search');
+    EventBus.emitBuffered('refresh', 'search');
   }, [searchScale]);
 
   const resetSizeToDefault = useCallback(() => {
@@ -1236,7 +1311,7 @@ function Search() {
     setSearchSize(SEARCH_SIZE_DEFAULT);
     setSearchHeight(SEARCH_HEIGHT_DEFAULT);
     setSearchLength(SEARCH_LENGTH_DEFAULT);
-    EventBus.emit('refresh', 'search');
+    EventBus.emitBuffered('refresh', 'search');
   }, []);
 
   useEffect(() => {
@@ -1327,13 +1402,14 @@ function Search() {
     isPositionEditing ? 'searchComponentsEditable' : '',
     isDragging ? 'searchComponentsDragging' : '',
     !isPositionReady ? 'searchComponentsInitializing' : '',
-    `searchPreset-${searchPreset}`, // 添加预设类名
+    presetClassRef.current, // 添加预设类名
   ]
     .filter(Boolean)
     .join(' ');
   // 计算圆角：0 = 完全直角(0px), 100 = 完全胶囊形(height/2)
+  const searchStyleValues = searchStyleRef.current;
   const maxRadius = searchHeight / 2;
-  const calculatedRadius = (searchRadius / 100) * maxRadius;
+  const calculatedRadius = (searchStyleValues.radius / 100) * maxRadius;
 
   const searchComponentStyle = {
     left: `${position.left}px`,
@@ -1341,10 +1417,10 @@ function Search() {
     '--search-scale': searchScale,
     '--search-height': `${searchHeight}px`,
     '--search-length': `${searchLength}px`,
-    '--search-opacity': searchOpacity / 100,
-    '--search-blur': `${searchBlur}px`,
+    '--search-opacity': searchStyleValues.opacity / 100,
+    '--search-blur': `${searchStyleValues.blur}px`,
     '--search-radius': `${calculatedRadius}px`,
-    '--search-accent': searchAccentColor,
+    '--search-accent': searchStyleValues.accent,
   };
 
   return (

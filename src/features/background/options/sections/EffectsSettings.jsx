@@ -99,7 +99,7 @@ const EffectsSettings = () => {
       const isSelected = prev.includes(value);
       const next = isSelected ? prev.filter((item) => item !== value) : [...prev, value];
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(next));
-      EventBus.emit('refresh', 'backgroundeffect');
+      EventBus.emitBuffered('refresh', 'backgroundeffect');
       return next;
     });
   }, []);

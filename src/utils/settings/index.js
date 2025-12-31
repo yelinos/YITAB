@@ -1,6 +1,6 @@
 import { setDefaultSettings } from './default';
 import { exportSettings } from './export';
 import { importSettings } from './import';
-import { loadSettings } from './load';
+import { loadSettings, applyAnimationSettings } from './load';
 
-export { setDefaultSettings, exportSettings, importSettings, loadSettings };
+export { setDefaultSettings, exportSettings, importSettings, loadSettings, applyAnimationSettings };

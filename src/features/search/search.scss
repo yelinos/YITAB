@@ -343,7 +343,10 @@
     }
 
     svg {
-      animation: searchHover 0.8s $ease-spring forwards;
+      animation: var(--anim-search-hover-name, searchHover)
+        var(--anim-search-hover-duration, 0.8s)
+        var(--anim-ease-interaction, #{$ease-spring})
+        forwards;
       filter: drop-shadow(0 4px 12px rgba(10, 89, 247, 0.5));
       color: color.adjust($harmony-blue, $lightness: -8%);
     }
@@ -356,11 +359,16 @@
     }
 
     &::before {
-      animation: searchRipple 0.4s ease-out forwards;
+      animation: var(--anim-search-ripple-name, searchRipple)
+        var(--anim-search-ripple-duration, 0.4s)
+        var(--anim-ease-entrance, ease-out)
+        forwards;
     }
 
     svg {
-      animation: searchBounce 0.4s $ease-spring;
+      animation: var(--anim-search-bounce-name, searchBounce)
+        var(--anim-search-bounce-duration, 0.4s)
+        var(--anim-ease-interaction, #{$ease-spring});
     }
   }
 }
@@ -392,6 +400,34 @@
   }
 }
 
+@keyframes searchHoverPulse {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+
+  50% {
+    transform: scale(1.18) translateY(-3px);
+  }
+
+  100% {
+    transform: scale(1.08) translateY(-1px);
+  }
+}
+
+@keyframes searchHoverSpin {
+  0% {
+    transform: rotate(0deg) scale(1) translateY(0);
+  }
+
+  60% {
+    transform: rotate(220deg) scale(1.25) translateY(-3px);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1.1) translateY(-2px);
+  }
+}
+
 // 搜索按钮波纹动画
 @keyframes searchRipple {
   0% {
@@ -402,6 +438,40 @@
   100% {
     opacity: 0;
     transform: scale(1.2);
+  }
+}
+
+@keyframes searchRippleFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  35% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes searchRippleRing {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.6);
+  }
+
+  70% {
+    opacity: 0.25;
+    transform: scale(1.1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
   }
 }
 
@@ -421,6 +491,42 @@
 
   70% {
     transform: scale(0.95) rotate(-2deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes searchBounceSqueeze {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  35% {
+    transform: scale(0.85, 1.08) rotate(-6deg);
+  }
+
+  70% {
+    transform: scale(1.06, 0.96) rotate(4deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes searchBounceTwist {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  40% {
+    transform: scale(1.05) rotate(12deg);
+  }
+
+  80% {
+    transform: scale(0.98) rotate(-6deg);
   }
 
   100% {
@@ -452,7 +558,10 @@
   }
 
   &:active {
-    animation: clearSmash 0.4s ease-out forwards;
+    animation: var(--anim-search-clear-name, clearSmash)
+      var(--anim-search-clear-duration, 0.4s)
+      var(--anim-ease-entrance, ease-out)
+      forwards;
   }
 
   svg {
@@ -475,6 +584,30 @@
 
   100% {
     transform: translateY(-35%) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes clearShrink {
+  0% {
+    transform: translateY(-35%) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-35%) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes clearFade {
+  0% {
+    transform: translateY(-35%) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-35%) scale(1);
     opacity: 0;
   }
 }
@@ -515,7 +648,10 @@
   z-index: 4;
   transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   opacity: 0;
-  animation: harmonyFadeIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: var(--anim-search-upload-fade-name, harmonyFadeIn)
+    var(--anim-search-upload-fade-duration, 0.5s)
+    var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+    forwards;
 
   svg {
     width: 16px;
@@ -562,12 +698,18 @@
 
   // 上传中状态
   &.searchImageUploading {
-    animation: harmonyPulse 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    animation: var(--anim-search-upload-pulse-name, harmonyPulse)
+      var(--anim-search-upload-pulse-duration, 1.2s)
+      var(--anim-ease-ambient, cubic-bezier(0.34, 1.56, 0.64, 1))
+      infinite;
     color: $harmony-blue;
     pointer-events: none;
 
     svg {
-      animation: harmonySpin 1s linear infinite;
+      animation: var(--anim-search-upload-spin-name, harmonySpin)
+        var(--anim-search-upload-spin-duration, 1s)
+        var(--anim-ease-linear, linear)
+        infinite;
     }
   }
 }
@@ -577,6 +719,40 @@
   0% {
     opacity: 0;
     transform: translateY(-50%) scale(0.7);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+@keyframes harmonyFadeInSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(10px) scale(0.95);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1.02);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+}
+
+@keyframes harmonyFadeInScale {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.6);
   }
 
   60% {
@@ -621,7 +797,10 @@
   display: flex;
   justify-content: center;
   margin-bottom: 12px;
-  animation: harmonyPreviewEnter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: var(--anim-search-upload-preview-enter-name, harmonyPreviewEnter)
+    var(--anim-search-upload-preview-enter-duration, 0.5s)
+    var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+    forwards;
   order: 0; // 默认在顶部
 
   // 底部显示时
@@ -629,7 +808,10 @@
     order: 10; // 放到最后
     margin-bottom: 0;
     margin-top: 12px;
-    animation: harmonyPreviewEnterBottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation: var(--anim-search-upload-preview-enter-bottom-name, harmonyPreviewEnterBottom)
+      var(--anim-search-upload-preview-enter-bottom-duration, 0.5s)
+      var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+      forwards;
   }
 }
 
@@ -650,7 +832,10 @@
     height: 100%;
     object-fit: cover;
     filter: saturate(0.3) brightness(0.85);
-    animation: harmonyImagePulse 1.5s ease-in-out infinite;
+    animation: var(--anim-search-upload-preview-image-name, harmonyImagePulse)
+      var(--anim-search-upload-preview-image-duration, 1.5s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
   }
 
   // 进度遮罩层 - 循环扫描效果
@@ -661,7 +846,10 @@
         rgba(60, 60, 60, 0.5) 0%,
         rgba(80, 80, 80, 0.3) 50%,
         rgba(60, 60, 60, 0.5) 100%);
-    animation: harmonyOverlayPulse 1.5s ease-in-out infinite;
+    animation: var(--anim-search-upload-preview-overlay-name, harmonyOverlayPulse)
+      var(--anim-search-upload-preview-overlay-duration, 1.5s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
   }
 
   // 扫描光效 - 循环
@@ -674,7 +862,10 @@
         rgba(255, 255, 255, 0.5) 50%,
         rgba(255, 255, 255, 0) 70%,
         transparent 100%);
-    animation: harmonyShineLoop 1.8s ease-in-out infinite;
+    animation: var(--anim-search-upload-preview-shine-name, harmonyShineLoop)
+      var(--anim-search-upload-preview-shine-duration, 1.8s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
   }
 }
 
@@ -875,7 +1066,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  animation: popIn 0.3s $ease-spring;
+  animation: var(--anim-search-engine-dropdown-name, popIn)
+    var(--anim-search-engine-dropdown-duration, 0.3s)
+    var(--anim-ease-entrance, #{$ease-spring});
 
   .dark & {
     background: rgba(18, 22, 30, 0.95);
@@ -1170,7 +1363,9 @@
   min-width: 240px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
   border: 1px solid rgba(0, 0, 0, 0.05);
-  animation: dropdownFadeIn 0.2s $ease-spring;
+  animation: var(--anim-search-toolbar-dropdown-name, dropdownFadeIn)
+    var(--anim-search-toolbar-dropdown-duration, 0.2s)
+    var(--anim-ease-entrance, #{$ease-spring});
   z-index: 10000;
 
   &::before {
@@ -1193,6 +1388,18 @@
   from {
     opacity: 0;
     transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
   }
 
   to {
@@ -1283,7 +1490,10 @@
 // 默认预设 - 经典毛玻璃风格
 .searchPreset-default {
   .searchBar {
-    animation: presetFloatIdle 6s ease-in-out infinite;
+    animation: var(--anim-preset-float-name, presetFloatIdle)
+      var(--anim-preset-float-duration, 6s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
 
     // 微妙的光晕效果
     &::after {
@@ -1321,19 +1531,27 @@
     }
 
     &.searchTypeActive {
-      animation: defaultTypeSelect 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: var(--anim-default-type-select-name, defaultTypeSelect)
+        var(--anim-default-type-select-duration, 0.5s)
+        var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1));
 
       &::before {
         opacity: 1;
         transform: scale(1.1);
         background: radial-gradient(ellipse at center, rgba(10, 89, 247, 0.2), transparent 70%);
-        animation: defaultTypeGlow 2s ease-in-out infinite;
+        animation: var(--anim-default-type-glow-name, defaultTypeGlow)
+          var(--anim-default-type-glow-duration, 2s)
+          var(--anim-ease-ambient, ease-in-out)
+          infinite;
       }
 
       &::after {
         background: linear-gradient(90deg, transparent, var(--search-accent, $harmony-cyan), transparent);
         box-shadow: 0 0 12px var(--search-accent, $harmony-cyan);
-        animation: defaultIndicatorExpand 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        animation: var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
+          var(--anim-default-indicator-expand-duration, 0.4s)
+          var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+          forwards;
       }
     }
   }
@@ -1356,26 +1574,26 @@
 }
 
 @keyframes presetFloatIdle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
 }
 
 // 默认预设动画
 @keyframes defaultTypeSelect {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.12); }
-  60% { transform: scale(1.02); }
-  100% { transform: scale(1.05); }
+  0% { scale: 1; }
+  30% { scale: 1.12; }
+  60% { scale: 1.02; }
+  100% { scale: 1.05; }
 }
 
 @keyframes defaultTypeGlow {
   0%, 100% {
     opacity: 1;
-    transform: scale(1.1);
+    scale: 1.1;
   }
   50% {
     opacity: 0.7;
-    transform: scale(1.15);
+    scale: 1.15;
   }
 }
 
@@ -1401,6 +1619,10 @@
       0 0 0 1px rgba(0, 212, 170, 0.3),
       0 4px 20px rgba(0, 0, 0, 0.3),
       inset 0 1px 0 rgba(0, 212, 170, 0.2) !important;
+    animation: var(--anim-preset-float-name, presetFloatIdle)
+      var(--anim-preset-float-duration, 6s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
 
     // 科技网格背景
     &::before {
@@ -1424,7 +1646,10 @@
       width: 100%;
       height: 100%;
       background: linear-gradient(90deg, transparent, rgba(0, 212, 170, 0.1), transparent);
-      animation: geometricScan 3s linear infinite;
+      animation: var(--anim-geometric-scan-name, geometricScan)
+        var(--anim-geometric-scan-duration, 3s)
+        var(--anim-ease-linear, linear)
+        infinite;
       pointer-events: none;
       border-radius: inherit;
     }
@@ -1472,20 +1697,42 @@
     &.searchTypeActive {
       color: #00D4AA;
       text-shadow: 0 0 10px rgba(0, 212, 170, 0.5);
-      animation: geometricTypeGlitch 0.3s ease;
+      animation:
+        var(--anim-default-type-select-name, defaultTypeSelect)
+          var(--anim-default-type-select-duration, 0.5s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1)),
+        var(--anim-geometric-type-glitch-name, geometricTypeGlitch)
+          var(--anim-geometric-type-glitch-duration, 0.3s)
+          var(--anim-ease-interaction, ease);
 
       // 选中时的矩形边框 + 扫描线
       &::before {
         border-color: rgba(0, 212, 170, 0.6);
         background: rgba(0, 212, 170, 0.05);
-        animation: geometricTypeBorder 2s linear infinite;
+        animation:
+          var(--anim-default-type-glow-name, defaultTypeGlow)
+            var(--anim-default-type-glow-duration, 2s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite,
+          var(--anim-geometric-type-border-name, geometricTypeBorder)
+            var(--anim-geometric-type-border-duration, 2s)
+            var(--anim-ease-ambient, linear)
+            infinite;
       }
 
       &::after {
         height: 2px;
         background: #00D4AA;
         box-shadow: 0 0 10px #00D4AA, 0 0 20px #00D4AA;
-        animation: geometricIndicatorScan 1.5s linear infinite;
+        animation:
+          var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
+            var(--anim-default-indicator-expand-duration, 0.4s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+            forwards,
+          var(--anim-geometric-indicator-scan-name, geometricIndicatorScan)
+            var(--anim-geometric-indicator-scan-duration, 1.5s)
+            var(--anim-ease-linear, linear)
+            infinite;
       }
     }
 
@@ -1637,7 +1884,15 @@
       0 0 30px rgba(168, 85, 247, 0.3),
       0 0 60px rgba(59, 130, 246, 0.2),
       inset 0 0 30px rgba(168, 85, 247, 0.1) !important;
-    animation: auroraGlow 8s ease-in-out infinite;
+    animation:
+      var(--anim-preset-float-name, presetFloatIdle)
+        var(--anim-preset-float-duration, 6s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite,
+      var(--anim-aurora-glow-name, auroraGlow)
+        var(--anim-aurora-glow-duration, 8s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
     overflow: visible;
 
     // 极光流动背景
@@ -1656,7 +1911,10 @@
       background-size: 400% 400%;
       border-radius: inherit;
       z-index: -1;
-      animation: auroraFlow 6s ease infinite;
+      animation: var(--anim-aurora-flow-name, auroraFlow)
+        var(--anim-aurora-flow-duration, 6s)
+        var(--anim-ease-ambient, ease)
+        infinite;
       filter: blur(12px);
       opacity: 0.6;
     }
@@ -1669,7 +1927,10 @@
       right: 30px;
       font-size: 16px;
       color: rgba(255, 255, 255, 0.8);
-      animation: auroraStar 3s ease-in-out infinite;
+      animation: var(--anim-aurora-star-name, auroraStar)
+        var(--anim-aurora-star-duration, 3s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
       text-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
     }
 
@@ -1714,19 +1975,41 @@
       -webkit-text-fill-color: transparent;
       font-weight: 700;
       filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.5));
-      animation: auroraTypeFloat 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation:
+        var(--anim-default-type-select-name, defaultTypeSelect)
+          var(--anim-default-type-select-duration, 0.5s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1)),
+        var(--anim-aurora-type-float-name, auroraTypeFloat)
+          var(--anim-aurora-type-float-duration, 0.6s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1));
 
       // 选中时显示星星并闪烁
       &::before {
         opacity: 1;
         transform: scale(1.2) rotate(15deg);
-        animation: auroraTypeStar 2s ease-in-out infinite;
+        animation:
+          var(--anim-default-type-glow-name, defaultTypeGlow)
+            var(--anim-default-type-glow-duration, 2s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite,
+          var(--anim-aurora-type-star-name, auroraTypeStar)
+            var(--anim-aurora-type-star-duration, 2s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite;
       }
 
       &::after {
         background: linear-gradient(90deg, #A855F7, #3B82F6, #10B981, #A855F7);
         box-shadow: 0 0 15px rgba(168, 85, 247, 0.8), 0 0 30px rgba(59, 130, 246, 0.4);
-        animation: auroraIndicator 3s linear infinite;
+        animation:
+          var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
+            var(--anim-default-indicator-expand-duration, 0.4s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+            forwards,
+          var(--anim-aurora-indicator-name, auroraIndicator)
+            var(--anim-aurora-indicator-duration, 3s)
+            var(--anim-ease-linear, linear)
+            infinite;
         background-size: 300% 100%;
         height: 3px;
         border-radius: 2px;
@@ -1748,7 +2031,10 @@
   .searchSubmit {
     svg {
       color: #A855F7;
-      animation: auroraIconFloat 4s ease-in-out infinite;
+      animation: var(--anim-aurora-icon-float-name, auroraIconFloat)
+        var(--anim-aurora-icon-float-duration, 4s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
     }
     &:hover svg {
       filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.8));
@@ -1780,7 +2066,10 @@
       background-size: 300% 300%;
       border-radius: inherit;
       z-index: -1;
-      animation: auroraDropdownGlow 6s ease infinite;
+      animation: var(--anim-aurora-dropdown-glow-name, auroraDropdownGlow)
+        var(--anim-aurora-dropdown-glow-duration, 6s)
+        var(--anim-ease-ambient, ease)
+        infinite;
       filter: blur(8px);
       opacity: 0.6;
     }
@@ -1806,7 +2095,10 @@
       box-shadow:
         0 0 15px rgba(168, 85, 247, 0.4),
         inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      animation: auroraIconGlow 3s ease-in-out infinite;
+      animation: var(--anim-aurora-icon-glow-name, auroraIconGlow)
+        var(--anim-aurora-icon-glow-duration, 3s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
     }
 
     &.searchDropdownHorizontal .searchDropdownIcon {
@@ -1919,7 +2211,15 @@
       0 0 30px rgba(255, 0, 255, 0.4),
       0 0 50px rgba(255, 0, 255, 0.2),
       inset 0 0 20px rgba(255, 0, 255, 0.1) !important;
-    animation: neonPulse 2s ease-in-out infinite;
+    animation:
+      var(--anim-preset-float-name, presetFloatIdle)
+        var(--anim-preset-float-duration, 6s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite,
+      var(--anim-neon-pulse-name, neonPulse)
+        var(--anim-neon-pulse-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
 
     // 双层边框效果
     &::before {
@@ -1929,7 +2229,11 @@
       background: transparent;
       border: 1px solid rgba(0, 255, 255, 0.4);
       border-radius: calc(var(--search-radius) + 4px);
-      animation: neonOuterPulse 2s ease-in-out infinite 0.5s;
+      animation: var(--anim-neon-outer-pulse-name, neonOuterPulse)
+        var(--anim-neon-outer-pulse-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        var(--anim-neon-outer-pulse-delay, 0.5s)
+        infinite;
     }
 
     // 霓虹闪烁点缀
@@ -1942,7 +2246,10 @@
       font-size: 12px;
       color: #FF00FF;
       text-shadow: 0 0 10px #FF00FF, 0 0 20px #FF00FF;
-      animation: neonBlink 1s ease-in-out infinite;
+      animation: var(--anim-neon-blink-name, neonBlink)
+        var(--anim-neon-blink-duration, 1s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
     }
 
     &:hover {
@@ -1994,7 +2301,17 @@
         0 0 10px #FF00FF,
         0 0 20px #FF00FF,
         0 0 40px #FF00FF;
-      animation: neonTypeFlicker 0.15s infinite, neonTypeSelect 0.4s ease;
+      animation:
+        var(--anim-default-type-select-name, defaultTypeSelect)
+          var(--anim-default-type-select-duration, 0.5s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1)),
+        var(--anim-neon-type-flicker-name, neonTypeFlicker)
+          var(--anim-neon-type-flicker-duration, 0.15s)
+          var(--anim-ease-linear, linear)
+          infinite,
+        var(--anim-neon-type-select-name, neonTypeSelect)
+          var(--anim-neon-type-select-duration, 0.4s)
+          var(--anim-ease-interaction, ease);
 
       // 选中时的双层发光边框
       &::before {
@@ -2003,7 +2320,15 @@
           0 0 8px rgba(255, 0, 255, 0.6),
           0 0 16px rgba(255, 0, 255, 0.4),
           inset 0 0 8px rgba(255, 0, 255, 0.2);
-        animation: neonTypeBorderPulse 1s ease-in-out infinite;
+        animation:
+          var(--anim-default-type-glow-name, defaultTypeGlow)
+            var(--anim-default-type-glow-duration, 2s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite,
+          var(--anim-neon-type-border-pulse-name, neonTypeBorderPulse)
+            var(--anim-neon-type-border-pulse-duration, 1s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite;
       }
 
       &::after {
@@ -2014,7 +2339,15 @@
           0 0 15px #FF00FF,
           0 0 30px #FF00FF;
         height: 3px;
-        animation: neonIndicatorFlow 2s linear infinite;
+        animation:
+          var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
+            var(--anim-default-indicator-expand-duration, 0.4s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+            forwards,
+          var(--anim-neon-indicator-flow-name, neonIndicatorFlow)
+            var(--anim-neon-indicator-flow-duration, 2s)
+            var(--anim-ease-linear, linear)
+            infinite;
       }
     }
 
@@ -2042,7 +2375,10 @@
     svg {
       color: #00FFFF;
       filter: drop-shadow(0 0 5px #00FFFF);
-      animation: neonIconPulse 1s ease-in-out infinite;
+      animation: var(--anim-neon-icon-pulse-name, neonIconPulse)
+        var(--anim-neon-icon-pulse-duration, 1s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
     }
     &::after {
       background: linear-gradient(90deg, transparent, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2)) !important;
@@ -2058,7 +2394,10 @@
       0 0 30px rgba(255, 0, 255, 0.3),
       inset 0 0 20px rgba(255, 0, 255, 0.1),
       0 8px 32px rgba(0, 0, 0, 0.6) !important;
-    animation: neonDropdownPulse 2s ease-in-out infinite;
+    animation: var(--anim-neon-dropdown-pulse-name, neonDropdownPulse)
+      var(--anim-neon-dropdown-pulse-duration, 2s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
 
     // 外层发光边框
     &::before {
@@ -2067,7 +2406,11 @@
       inset: -6px;
       border: 1px solid rgba(0, 255, 255, 0.4);
       border-radius: calc(#{$radius-md} + 4px);
-      animation: neonOuterPulse 2s ease-in-out infinite 0.5s;
+      animation: var(--anim-neon-outer-pulse-name, neonOuterPulse)
+        var(--anim-neon-outer-pulse-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        var(--anim-neon-outer-pulse-delay, 0.5s)
+        infinite;
       pointer-events: none;
     }
 
@@ -2099,7 +2442,10 @@
       box-shadow:
         0 0 10px rgba(255, 0, 255, 0.4),
         inset 0 0 8px rgba(255, 0, 255, 0.2);
-      animation: neonIconFlicker 0.1s infinite;
+      animation: var(--anim-neon-icon-flicker-name, neonIconFlicker)
+        var(--anim-neon-icon-flicker-duration, 0.1s)
+        var(--anim-ease-linear, linear)
+        infinite;
     }
 
     &.searchDropdownHorizontal .searchDropdownIcon {
@@ -2226,7 +2572,15 @@
       0 4px 15px rgba(255, 182, 193, 0.5),
       inset 0 2px 4px rgba(255, 255, 255, 0.6),
       inset 0 -2px 4px rgba(255, 105, 180, 0.2) !important;
-    animation: candyFloat 4s ease-in-out infinite;
+    animation:
+      var(--anim-preset-float-name, presetFloatIdle)
+        var(--anim-preset-float-duration, 6s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite,
+      var(--anim-candy-float-name, candyFloat)
+        var(--anim-candy-float-duration, 4s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
 
     // 糖果装饰
     &::before {
@@ -2235,7 +2589,10 @@
       top: -15px;
       left: 20px;
       font-size: 18px;
-      animation: candyBounceLeft 2s ease-in-out infinite;
+      animation: var(--anim-candy-bounce-left-name, candyBounceLeft)
+        var(--anim-candy-bounce-left-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
     }
 
@@ -2245,7 +2602,11 @@
       bottom: -15px;
       right: 25px;
       font-size: 16px;
-      animation: candyBounceRight 2s ease-in-out infinite 0.3s;
+      animation: var(--anim-candy-bounce-right-name, candyBounceRight)
+        var(--anim-candy-bounce-right-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        var(--anim-candy-bounce-right-delay, 0.3s)
+        infinite;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
     }
 
@@ -2295,7 +2656,13 @@
     &.searchTypeActive {
       color: #FF1493;
       transform: scale(1.15);
-      animation: candyTypeSelect 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation:
+        var(--anim-default-type-select-name, defaultTypeSelect)
+          var(--anim-default-type-select-duration, 0.5s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1)),
+        var(--anim-candy-type-select-name, candyTypeSelect)
+          var(--anim-candy-type-select-duration, 0.6s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1));
 
       // 选中时显示爱心并跳动
       &::before {
@@ -2303,14 +2670,33 @@
         opacity: 1;
         transform: scale(1.2) rotate(10deg);
         color: #FF1493;
-        animation: candyTypeHeart 1s ease-in-out infinite;
+        animation:
+          var(--anim-default-type-glow-name, defaultTypeGlow)
+            var(--anim-default-type-glow-duration, 2s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite,
+          var(--anim-candy-type-heart-name, candyTypeHeart)
+            var(--anim-candy-type-heart-duration, 1s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite;
         text-shadow: 0 0 8px rgba(255, 20, 147, 0.6);
       }
 
       &::after {
         background: linear-gradient(90deg, #FF69B4, #FFB6C1, #DDA0DD, #FF69B4);
         background-size: 300% 100%;
-        animation: candyGradient 2s linear infinite, candyIndicatorBubble 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation:
+          var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
+            var(--anim-default-indicator-expand-duration, 0.4s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+            forwards,
+          var(--anim-candy-gradient-name, candyGradient)
+            var(--anim-candy-gradient-duration, 2s)
+            var(--anim-ease-linear, linear)
+            infinite,
+          var(--anim-candy-indicator-bubble-name, candyIndicatorBubble)
+            var(--anim-candy-indicator-bubble-duration, 0.5s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1));
         border-radius: 10px;
         height: 4px;
         box-shadow: 0 2px 10px rgba(255, 105, 180, 0.6);
@@ -2346,7 +2732,9 @@
       border-radius: 0 var(--search-radius) var(--search-radius) 0 !important;
     }
     &:hover svg {
-      animation: candyIconSpin 0.5s ease;
+      animation: var(--anim-candy-icon-spin-name, candyIconSpin)
+        var(--anim-candy-icon-spin-duration, 0.5s)
+        var(--anim-ease-interaction, ease);
       filter: drop-shadow(0 0 8px rgba(255, 20, 147, 0.6));
     }
   }
@@ -2377,7 +2765,10 @@
       border: none !important;
       border-radius: 0 !important;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)) !important;
-      animation: candyDropdownBounce 2s ease-in-out infinite !important;
+      animation: var(--anim-candy-dropdown-bounce-name, candyDropdownBounce)
+        var(--anim-candy-dropdown-bounce-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite !important;
       pointer-events: none !important;
       z-index: 10 !important;
     }
@@ -2397,7 +2788,11 @@
       border: none !important;
       border-radius: 0 !important;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)) !important;
-      animation: candyDropdownBounce 2s ease-in-out infinite 0.4s !important;
+      animation: var(--anim-candy-dropdown-bounce-name, candyDropdownBounce)
+        var(--anim-candy-dropdown-bounce-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        var(--anim-candy-dropdown-bounce-delay, 0.4s)
+        infinite !important;
       pointer-events: none !important;
       z-index: 10 !important;
     }
@@ -2551,6 +2946,10 @@
     -webkit-backdrop-filter: blur(12px) !important;
     border: 1px solid rgba(0, 0, 0, 0.06) !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    animation: var(--anim-preset-float-name, presetFloatIdle)
+      var(--anim-preset-float-duration, 6s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
     transition: all 0.2s ease !important;
 
     // 底部细线装饰
@@ -2645,19 +3044,36 @@
     &.searchTypeActive {
       color: rgba(0, 0, 0, 0.9);
       font-weight: 500;
-      animation: minimalTypeSelect 0.3s ease;
+      animation:
+        var(--anim-default-type-select-name, defaultTypeSelect)
+          var(--anim-default-type-select-duration, 0.5s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1)),
+        var(--anim-minimal-type-select-name, minimalTypeSelect)
+          var(--anim-minimal-type-select-duration, 0.3s)
+          var(--anim-ease-interaction, ease);
 
       &::before {
         opacity: 1;
         transform: scaleX(1);
         background: rgba(0, 0, 0, 0.04);
+        animation: var(--anim-default-type-glow-name, defaultTypeGlow)
+          var(--anim-default-type-glow-duration, 2s)
+          var(--anim-ease-ambient, ease-in-out)
+          infinite;
       }
 
       &::after {
         height: 1px;
         background: rgba(0, 0, 0, 0.6);
         box-shadow: none;
-        animation: minimalIndicatorSlide 0.3s ease;
+        animation:
+          var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
+            var(--anim-default-indicator-expand-duration, 0.4s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+            forwards,
+          var(--anim-minimal-indicator-slide-name, minimalIndicatorSlide)
+            var(--anim-minimal-indicator-slide-duration, 0.3s)
+            var(--anim-ease-interaction, ease);
       }
     }
 

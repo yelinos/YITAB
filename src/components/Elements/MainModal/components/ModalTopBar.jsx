@@ -80,7 +80,7 @@ function ModalTopBar({ onClose }) {
   const handleLanguageChange = useCallback((value) => {
     localStorage.setItem('language', value);
     setCurrentLang(value);
-    EventBus.emit('refresh', 'language');
+    EventBus.emitBuffered('refresh', 'language');
     // 延迟刷新页面以应用语言
     setTimeout(() => window.location.reload(), 100);
   }, []);
@@ -88,7 +88,7 @@ function ModalTopBar({ onClose }) {
   const handleThemeChange = useCallback((value) => {
     localStorage.setItem('theme', value);
     setCurrentTheme(value);
-    EventBus.emit('refresh', 'other');
+    EventBus.emitBuffered('refresh', 'other');
   }, []);
 
   useEffect(() => {

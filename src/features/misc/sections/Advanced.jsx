@@ -84,6 +84,26 @@ const StylePresetsEntry = ({ onOpenStylePresets = () => {}, final = false }) => 
   </Row>
 );
 
+const AnimationsEntry = ({ onOpenAnimations = () => {}, final = false }) => (
+  <Row final={final}>
+    <Content
+      title={variables.getMessage('modals.main.settings.sections.advanced.animations')}
+      subtitle={variables.getMessage(
+        'modals.main.settings.sections.advanced.animations_description',
+      )}
+    />
+    <Action>
+      <Button
+        type="settings"
+        label={variables.getMessage(
+          'modals.main.settings.sections.advanced.animations_action',
+        )}
+        onClick={onOpenAnimations}
+      />
+    </Action>
+  </Row>
+);
+
 function AdvancedDataOptions({ showHeader = true }) {
   const [resetModal, setResetModal] = useState(false);
 
@@ -107,7 +127,7 @@ function AdvancedDataOptions({ showHeader = true }) {
   );
 }
 
-function AdvancedOptions({ onOpenStylePresets = () => {}, showHeader = true }) {
+function AdvancedOptions({ onOpenStylePresets = () => {}, onOpenAnimations = () => {}, showHeader = true }) {
   const [resetModal, setResetModal] = useState(false);
 
   return (
@@ -116,6 +136,7 @@ function AdvancedOptions({ onOpenStylePresets = () => {}, showHeader = true }) {
         <Header title={variables.getMessage(`${ADVANCED_SECTION}.title`)} report={false} />
       ) : null}
       <StylePresetsEntry onOpenStylePresets={onOpenStylePresets} />
+      <AnimationsEntry onOpenAnimations={onOpenAnimations} />
       <DataSection onOpenResetModal={() => setResetModal(true)} final={true} />
       <Modal
         closeTimeoutMS={100}

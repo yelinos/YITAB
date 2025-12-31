@@ -32,7 +32,7 @@ const Radio = memo((props) => {
       return;
     }
 
-    EventBus.emit('refresh', category);
+    EventBus.emitBuffered('refresh', category);
   }, [name, onChangeProp, element, category]);
 
   return (
