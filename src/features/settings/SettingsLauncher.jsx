@@ -22,7 +22,11 @@ export default function SettingsLauncher() {
   useEffect(() => {
     const handlePositionEdit = () => setOpen(false);
     EventBus.on('search-position-edit', handlePositionEdit);
-    return () => EventBus.off('search-position-edit', handlePositionEdit);
+    EventBus.on('icon-position-edit', handlePositionEdit);
+    return () => {
+      EventBus.off('search-position-edit', handlePositionEdit);
+      EventBus.off('icon-position-edit', handlePositionEdit);
+    };
   }, []);
 
   useEffect(() => {

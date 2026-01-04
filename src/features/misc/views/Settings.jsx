@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useState, useRef } from 'react';
 import {
   MdArrowBack,
   MdAnimation,
+  MdApps,
   MdFormatPaint,
   MdImage,
   MdPalette,
@@ -14,6 +15,7 @@ import {
 } from 'react-icons/md';
 
 import { SearchEnginesOptions, SearchOptions, SearchStyleOptions } from 'features/search';
+import { IconsOptions, IconsStyleOptions } from 'features/icons';
 import { BackgroundOptions } from 'features/background/options';
 import {
   AdvancedOptions,
@@ -70,6 +72,22 @@ const SETTINGS_NAV = [
         description: 'modals.main.settings.sections.search.style_subtitle',
         icon: MdFormatPaint,
         component: SearchStyleOptions,
+      },
+    ],
+  },
+  {
+    id: 'icons',
+    label: 'modals.main.settings.sections.icons.title',
+    icon: MdApps,
+    component: IconsOptions,
+    props: { showHeader: true, hideTitle: false },
+    children: [
+      {
+        id: 'icons-style',
+        label: 'modals.main.settings.sections.icons.style_title',
+        description: 'modals.main.settings.sections.icons.style_subtitle',
+        icon: MdFormatPaint,
+        component: IconsStyleOptions,
       },
     ],
   },
@@ -162,6 +180,9 @@ const SettingsContent = memo(
                 if (cat.id === 'search') {
                   props.onOpenSearchEngines = () => onOpenItemById('search-engines');
                   props.onOpenSearchStyle = () => onOpenItemById('search-style');
+                }
+                if (cat.id === 'icons') {
+                  props.onOpenIconsStyle = () => onOpenItemById('icons-style');
                 }
 
                 return (

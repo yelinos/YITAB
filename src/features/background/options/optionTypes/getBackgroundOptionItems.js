@@ -10,5 +10,9 @@ export function getBackgroundOptionItems() {
       value: 'colour',
       text: variables.getMessage('modals.main.settings.sections.background.type.custom_colour'),
     },
+    {
+      value: 'online',
+      text: variables.getMessage('modals.main.settings.sections.background.type.online'),
+    },
   ];
 }

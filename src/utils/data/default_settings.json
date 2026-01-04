@@ -1,108 +1,446 @@
 [
-  { "name": "background", "value": true },
-  { "name": "backgroundType", "value": "custom" },
-  { "name": "blur", "value": 0 },
-  { "name": "brightness", "value": 90 },
-  { "name": "brightnessDark", "value": 70 },
-  { "name": "backgroundFilter", "value": "none" },
-  { "name": "backgroundFilterAmount", "value": 100 },
-  { "name": "backgroundFilters", "value": "[]" },
-  { "name": "customBackground", "value": "[]" },
-  { "name": "offlineBackgroundHidden", "value": "[]" },
-  { "name": "customBackgroundColour", "value": "rgba(0, 0, 0, 0)" },
-  { "name": "backgroundColourMode", "value": "custom" },
-  { "name": "backgroundVideoLoop", "value": true },
-  { "name": "backgroundVideoMute", "value": true },
-
-  { "name": "searchBar", "value": true },
-  { "name": "searchEngine", "value": "default" },
-  { "name": "searchEngineLayout", "value": "vertical" },
-  { "name": "searchSize", "value": 100 },
-  { "name": "searchHeight", "value": 52 },
-  { "name": "searchLength", "value": 400 },
-  { "name": "searchOpacity", "value": 70 },
-  { "name": "searchBlur", "value": 40 },
-  { "name": "searchRadius", "value": 100 },
-  { "name": "searchStylePreset", "value": "default" },
-
-  { "name": "theme", "value": "auto" },
-  { "name": "animations", "value": true },
-  { "name": "animationSpeed", "value": 1 },
-  { "name": "animationStyle", "value": "default" },
-  { "name": "animBackgroundTransition", "value": true },
-  { "name": "animBackgroundTransitionStyle", "value": "fade" },
-  { "name": "animBackgroundFilterTransition", "value": true },
-  { "name": "animSearchHover", "value": true },
-  { "name": "animSearchHoverStyle", "value": "tilt" },
-  { "name": "animSearchRipple", "value": true },
-  { "name": "animSearchRippleStyle", "value": "ripple" },
-  { "name": "animSearchBounce", "value": true },
-  { "name": "animSearchBounceStyle", "value": "bounce" },
-  { "name": "animSearchClear", "value": true },
-  { "name": "animSearchClearStyle", "value": "smash" },
-  { "name": "animSearchEngineDropdown", "value": true },
-  { "name": "animSearchToolbarDropdown", "value": true },
-  { "name": "animSearchDropdownStyle", "value": "auto" },
-  { "name": "animSearchUploadFade", "value": true },
-  { "name": "animSearchUploadFadeStyle", "value": "pop" },
-  { "name": "animSearchUploadPulse", "value": true },
-  { "name": "animSearchUploadSpin", "value": true },
-  { "name": "animSearchUploadPreviewEnter", "value": true },
-  { "name": "animSearchUploadPreviewImage", "value": true },
-  { "name": "animSearchUploadPreviewOverlay", "value": true },
-  { "name": "animSearchUploadPreviewShine", "value": true },
-  { "name": "animPresetFloatIdle", "value": true },
-  { "name": "animPresetDefaultTypeSelect", "value": true },
-  { "name": "animPresetDefaultTypeGlow", "value": true },
-  { "name": "animPresetDefaultIndicator", "value": true },
-  { "name": "animPresetGeometricScan", "value": true },
-  { "name": "animPresetGeometricTypeGlitch", "value": true },
-  { "name": "animPresetGeometricTypeBorder", "value": true },
-  { "name": "animPresetGeometricIndicatorScan", "value": true },
-  { "name": "animPresetAuroraGlow", "value": true },
-  { "name": "animPresetAuroraFlow", "value": true },
-  { "name": "animPresetAuroraStar", "value": true },
-  { "name": "animPresetAuroraTypeFloat", "value": true },
-  { "name": "animPresetAuroraTypeStar", "value": true },
-  { "name": "animPresetAuroraIndicator", "value": true },
-  { "name": "animPresetAuroraIconFloat", "value": true },
-  { "name": "animPresetAuroraDropdownGlow", "value": true },
-  { "name": "animPresetAuroraIconGlow", "value": true },
-  { "name": "animPresetNeonPulse", "value": true },
-  { "name": "animPresetNeonOuterPulse", "value": true },
-  { "name": "animPresetNeonBlink", "value": true },
-  { "name": "animPresetNeonTypeFlicker", "value": true },
-  { "name": "animPresetNeonTypeSelect", "value": true },
-  { "name": "animPresetNeonTypeBorderPulse", "value": true },
-  { "name": "animPresetNeonIndicatorFlow", "value": true },
-  { "name": "animPresetNeonIconPulse", "value": true },
-  { "name": "animPresetNeonDropdownPulse", "value": true },
-  { "name": "animPresetNeonIconFlicker", "value": true },
-  { "name": "animPresetCandyFloat", "value": true },
-  { "name": "animPresetCandyBounceLeft", "value": true },
-  { "name": "animPresetCandyBounceRight", "value": true },
-  { "name": "animPresetCandyGradient", "value": true },
-  { "name": "animPresetCandyIconSpin", "value": true },
-  { "name": "animPresetCandyTypeSelect", "value": true },
-  { "name": "animPresetCandyTypeHeart", "value": true },
-  { "name": "animPresetCandyIndicatorBubble", "value": true },
-  { "name": "animPresetCandyDropdownBounce", "value": true },
-  { "name": "animPresetMinimalTypeSelect", "value": true },
-  { "name": "animPresetMinimalIndicatorSlide", "value": true },
-  { "name": "animTooltip", "value": true },
-  { "name": "animTooltipStyle", "value": "float" },
-  { "name": "textBorder", "value": "new" },
-  { "name": "widgetStyle", "value": "new" },
-  { "name": "toastDisplayTime", "value": 2500 },
-  { "name": "fontEnglish", "value": "system" },
-  { "name": "fontChinese", "value": "system" },
-  { "name": "fontweight", "value": 400 },
-  { "name": "fontItalic", "value": false },
-  { "name": "screenScale", "value": 100 },
-  { "name": "settingsScale", "value": 100 },
-
-  { "name": "offlineMode", "value": true },
-  { "name": "stylePresetActive", "value": "default" },
-  { "name": "customcss", "value": "" },
-  { "name": "showReminder", "value": false }
+  {
+    "name": "background",
+    "value": true
+  },
+  {
+    "name": "backgroundType",
+    "value": "custom"
+  },
+  {
+    "name": "blur",
+    "value": 0
+  },
+  {
+    "name": "brightness",
+    "value": 90
+  },
+  {
+    "name": "brightnessDark",
+    "value": 70
+  },
+  {
+    "name": "backgroundFilter",
+    "value": "none"
+  },
+  {
+    "name": "backgroundFilterAmount",
+    "value": 100
+  },
+  {
+    "name": "backgroundFilters",
+    "value": "[]"
+  },
+  {
+    "name": "customBackground",
+    "value": "[]"
+  },
+  {
+    "name": "offlineBackgroundHidden",
+    "value": "[]"
+  },
+  {
+    "name": "customBackgroundColour",
+    "value": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "name": "backgroundColourMode",
+    "value": "custom"
+  },
+  {
+    "name": "backgroundVideoLoop",
+    "value": true
+  },
+  {
+    "name": "backgroundVideoMute",
+    "value": true
+  },
+  {
+    "name": "searchBar",
+    "value": true
+  },
+  {
+    "name": "searchEngine",
+    "value": "default"
+  },
+  {
+    "name": "searchEngineLayout",
+    "value": "vertical"
+  },
+  {
+    "name": "searchSize",
+    "value": 100
+  },
+  {
+    "name": "searchHeight",
+    "value": 52
+  },
+  {
+    "name": "searchLength",
+    "value": 400
+  },
+  {
+    "name": "searchOpacity",
+    "value": 70
+  },
+  {
+    "name": "searchBlur",
+    "value": 40
+  },
+  {
+    "name": "searchRadius",
+    "value": 100
+  },
+  {
+    "name": "searchStylePreset",
+    "value": "default"
+  },
+  {
+    "name": "iconBookmarks",
+    "value": true
+  },
+  {
+    "name": "iconSize",
+    "value": 100
+  },
+  {
+    "name": "iconOpacity",
+    "value": 80
+  },
+  {
+    "name": "iconBlur",
+    "value": 20
+  },
+  {
+    "name": "iconGridGap",
+    "value": 16
+  },
+  {
+    "name": "iconContainerWidth",
+    "value": 700
+  },
+  {
+    "name": "iconContainerHeight",
+    "value": 200
+  },
+  {
+    "name": "iconItemSize",
+    "value": 56
+  },
+  {
+    "name": "theme",
+    "value": "auto"
+  },
+  {
+    "name": "animations",
+    "value": true
+  },
+  {
+    "name": "animationSpeed",
+    "value": 1
+  },
+  {
+    "name": "animationStyle",
+    "value": "default"
+  },
+  {
+    "name": "animBackgroundTransition",
+    "value": true
+  },
+  {
+    "name": "animBackgroundTransitionStyle",
+    "value": "fade"
+  },
+  {
+    "name": "animBackgroundFilterTransition",
+    "value": true
+  },
+  {
+    "name": "animSearchHover",
+    "value": true
+  },
+  {
+    "name": "animSearchHoverStyle",
+    "value": "tilt"
+  },
+  {
+    "name": "animSearchRipple",
+    "value": true
+  },
+  {
+    "name": "animSearchRippleStyle",
+    "value": "ripple"
+  },
+  {
+    "name": "animSearchBounce",
+    "value": true
+  },
+  {
+    "name": "animSearchBounceStyle",
+    "value": "bounce"
+  },
+  {
+    "name": "animSearchClear",
+    "value": true
+  },
+  {
+    "name": "animSearchClearStyle",
+    "value": "smash"
+  },
+  {
+    "name": "animSearchEngineDropdown",
+    "value": true
+  },
+  {
+    "name": "animSearchToolbarDropdown",
+    "value": true
+  },
+  {
+    "name": "animSearchDropdownStyle",
+    "value": "auto"
+  },
+  {
+    "name": "animSearchUploadFade",
+    "value": true
+  },
+  {
+    "name": "animSearchUploadFadeStyle",
+    "value": "pop"
+  },
+  {
+    "name": "animSearchUploadPulse",
+    "value": true
+  },
+  {
+    "name": "animSearchUploadSpin",
+    "value": true
+  },
+  {
+    "name": "animSearchUploadPreviewEnter",
+    "value": true
+  },
+  {
+    "name": "animSearchUploadPreviewImage",
+    "value": true
+  },
+  {
+    "name": "animSearchUploadPreviewOverlay",
+    "value": true
+  },
+  {
+    "name": "animSearchUploadPreviewShine",
+    "value": true
+  },
+  {
+    "name": "animPresetFloatIdle",
+    "value": true
+  },
+  {
+    "name": "animPresetDefaultTypeSelect",
+    "value": true
+  },
+  {
+    "name": "animPresetDefaultTypeGlow",
+    "value": true
+  },
+  {
+    "name": "animPresetDefaultIndicator",
+    "value": true
+  },
+  {
+    "name": "animPresetGeometricScan",
+    "value": true
+  },
+  {
+    "name": "animPresetGeometricTypeGlitch",
+    "value": true
+  },
+  {
+    "name": "animPresetGeometricTypeBorder",
+    "value": true
+  },
+  {
+    "name": "animPresetGeometricIndicatorScan",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraGlow",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraFlow",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraStar",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraTypeFloat",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraTypeStar",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraIndicator",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraIconFloat",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraDropdownGlow",
+    "value": true
+  },
+  {
+    "name": "animPresetAuroraIconGlow",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonPulse",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonOuterPulse",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonBlink",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonTypeFlicker",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonTypeSelect",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonTypeBorderPulse",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonIndicatorFlow",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonIconPulse",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonDropdownPulse",
+    "value": true
+  },
+  {
+    "name": "animPresetNeonIconFlicker",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyFloat",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyBounceLeft",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyBounceRight",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyGradient",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyIconSpin",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyTypeSelect",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyTypeHeart",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyIndicatorBubble",
+    "value": true
+  },
+  {
+    "name": "animPresetCandyDropdownBounce",
+    "value": true
+  },
+  {
+    "name": "animPresetMinimalTypeSelect",
+    "value": true
+  },
+  {
+    "name": "animPresetMinimalIndicatorSlide",
+    "value": true
+  },
+  {
+    "name": "animTooltip",
+    "value": true
+  },
+  {
+    "name": "animTooltipStyle",
+    "value": "float"
+  },
+  {
+    "name": "textBorder",
+    "value": "new"
+  },
+  {
+    "name": "widgetStyle",
+    "value": "new"
+  },
+  {
+    "name": "toastDisplayTime",
+    "value": 2500
+  },
+  {
+    "name": "fontEnglish",
+    "value": "system"
+  },
+  {
+    "name": "fontChinese",
+    "value": "system"
+  },
+  {
+    "name": "fontweight",
+    "value": 400
+  },
+  {
+    "name": "fontItalic",
+    "value": false
+  },
+  {
+    "name": "screenScale",
+    "value": 100
+  },
+  {
+    "name": "settingsScale",
+    "value": 100
+  },
+  {
+    "name": "offlineMode",
+    "value": true
+  },
+  {
+    "name": "stylePresetActive",
+    "value": "default"
+  },
+  {
+    "name": "customcss",
+    "value": ""
+  },
+  {
+    "name": "showReminder",
+    "value": false
+  }
 ]

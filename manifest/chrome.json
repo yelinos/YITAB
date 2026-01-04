@@ -6,7 +6,8 @@
   "description": "__MSG_description__",
   "version": "1.0.0",
   "permissions": [
-    "search"
+    "search",
+    "bookmarks"
   ],
   "host_permissions": [
     "https://yandex.ru/*"

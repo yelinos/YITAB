@@ -1,6 +1,7 @@
 import { getOfflineImage } from './offlineImage';
 import { randomColourStyleBuilder } from './randomColour';
 import videoCheck from './videoCheck';
+import { getOnlineBackground } from './onlineBackground';
 
 const parseJSON = (key, fallback = null) => {
   try {
@@ -21,7 +22,7 @@ const resolveBackgroundType = () => {
     return 'colour';
   }
 
-  if (!storedType || storedType === 'api' || storedType === 'photo_pack') {
+  if (!storedType || storedType === 'photo_pack') {
     localStorage.setItem('backgroundType', 'custom');
     return 'custom';
   }
@@ -60,6 +61,10 @@ export async function getBackgroundData() {
 
     case 'custom':
       return getCustomBackground(isOffline);
+
+    case 'online':
+      const provider = localStorage.getItem('backgroundOnlineProvider') || 'bing';
+      return await getOnlineBackground(provider);
 
     default:
       return null;

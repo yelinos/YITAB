@@ -4,7 +4,8 @@
   "description": "Fast, open and free-to-use new tab page for modern browsers.",
   "version": "1.0.0",
   "permissions": [
-    "search"
+    "search",
+    "bookmarks"
   ],
   "host_permissions": [
     "https://yandex.ru/*"

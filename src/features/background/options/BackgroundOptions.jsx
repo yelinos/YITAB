@@ -1,11 +1,13 @@
 import variables from 'config/variables';
-import { memo, useState } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { showReminder } from 'utils/reminder';
 import { MdImage, MdFormatPaint, MdChevronRight } from 'react-icons/md';
 import { Row, Content, Action } from 'components/Layout/Settings/Item';
 
 import ColourSettings from './Colour';
 import CustomSettings from './Custom';
+import OnlineSettings from './Online';
 import EffectsSettings from './sections/EffectsSettings';
 
 const resolveInitialBackgroundType = () => {
@@ -35,12 +37,25 @@ const BackgroundOptions = memo(({ onBack, pushToNav }) => {
     localStorage.getItem('backgroundFilter') || 'none',
   );
 
+  // Expand Modal Width for ALL Background Options
+  useEffect(() => {
+    const event = new CustomEvent('YITAB_RESIZE_MODAL', { detail: { width: 750 } });
+    window.dispatchEvent(event);
+
+    return () => {
+      const resetEvent = new CustomEvent('YITAB_RESIZE_MODAL', { detail: { width: 600 } });
+      window.dispatchEvent(resetEvent);
+    };
+  }, []);
+
   const getBackgroundSettings = () => {
     switch (backgroundType) {
       case 'custom':
         return <CustomSettings />;
       case 'colour':
         return <ColourSettings />;
+      case 'online':
+        return <OnlineSettings />;
       default:
         break;
     }
@@ -58,7 +73,11 @@ const BackgroundOptions = memo(({ onBack, pushToNav }) => {
       <div className="segmented-control">
         <div
           className={`segment-option ${backgroundType === 'custom' ? 'active' : ''}`}
-          onClick={() => setBackgroundType('custom')}
+          onClick={() => {
+            localStorage.setItem('backgroundType', 'custom');
+            setBackgroundType('custom');
+            showReminder();
+          }}
         >
           <MdImage />
           <span>{variables.getMessage('modals.main.settings.sections.background.type.custom_image')}</span>
@@ -69,11 +88,24 @@ const BackgroundOptions = memo(({ onBack, pushToNav }) => {
             if (!localStorage.getItem('backgroundColourMode')) {
               localStorage.setItem('backgroundColourMode', 'custom');
             }
+            localStorage.setItem('backgroundType', 'colour');
             setBackgroundType('colour');
+            showReminder();
           }}
         >
           <MdFormatPaint />
           <span>{variables.getMessage('modals.main.settings.sections.background.type.custom_colour')}</span>
+        </div>
+        <div
+          className={`segment-option ${backgroundType === 'online' ? 'active' : ''}`}
+          onClick={() => {
+            localStorage.setItem('backgroundType', 'online');
+            setBackgroundType('online');
+            showReminder();
+          }}
+        >
+          <MdImage />
+          <span>{variables.getMessage('modals.main.settings.sections.background.type.online')}</span>
         </div>
       </div>,
       HeaderPortal

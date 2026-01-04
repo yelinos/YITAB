@@ -321,7 +321,14 @@
             "type": {
               "custom_colour": "Solid colour",
               "custom_image": "Local image/video",
+              "online": "Online",
               "title": "Type"
+            },
+            "online": {
+              "provider": "Provider",
+              "subtitle": "Select online wallpaper provider",
+              "unsplash_query": "Unsplash Query",
+              "unsplash_subtitle": "Enter keywords to search for specific wallpapers (e.g. nature, city)"
             },
             "colour": {
               "title": "Solid colour background",

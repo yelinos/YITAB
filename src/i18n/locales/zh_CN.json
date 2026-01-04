@@ -321,7 +321,14 @@
             "type": {
               "custom_colour": "纯色背景",
               "custom_image": "本地图像/视频",
+              "online": "在线背景",
               "title": "来源"
+            },
+            "online": {
+              "provider": "图片源",
+              "subtitle": "选择在线壁纸提供商",
+              "unsplash_query": "Unsplash 关键词",
+              "unsplash_subtitle": "输入关键词以搜索特定类型的壁纸 (例如: nature, city)"
             },
             "colour": {
               "title": "纯色背景",
@@ -403,13 +410,32 @@
             },
             "multiline": "多行输入模式",
             "multiline_subtitle": "允许搜索框自动扩展以支持多行输入 (Shift+Enter 换行)"
+          },
+          "icons": {
+            "title": "图标",
+            "style_title": "图标样式",
+            "style_subtitle": "调整图标的外观样式",
+            "position_title": "图标位置",
+            "position_subtitle": "调整图标区域的位置和大小",
+            "position_action": "设置位置",
+            "position_reset": "重置",
+            "size": "图标缩放",
+            "size_subtitle": "调整图标区域的整体大小",
+            "visibility": "显示图标",
+            "visibility_subtitle": "控制书签图标是否在主页面显示",
+            "style": {
+              "width": "宽度",
+              "height": "高度",
+              "icon_size": "图标大小",
+              "grid_gap": "图标间距"
+            }
           }
         }
-      }
-    },
-    "welcome": {
-      "buttons": {
-        "close": "关闭"
+      },
+      "welcome": {
+        "buttons": {
+          "close": "关闭"
+        }
       }
     }
   },

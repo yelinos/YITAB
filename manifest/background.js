@@ -37,4 +37,18 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     return true; // 保持消息通道开放以支持异步响应
   }
+
+  // 获取书签树
+  if (message.type === 'getBookmarks') {
+    if (browser.bookmarks && browser.bookmarks.getTree) {
+      browser.bookmarks.getTree().then((bookmarkTree) => {
+        sendResponse({ success: true, bookmarks: bookmarkTree });
+      }).catch((error) => {
+        sendResponse({ success: false, error: error.message });
+      });
+    } else {
+      sendResponse({ success: false, error: 'Bookmarks API not available' });
+    }
+    return true;
+  }
 });

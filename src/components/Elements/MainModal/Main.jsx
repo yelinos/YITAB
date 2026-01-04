@@ -64,6 +64,16 @@ function MainModal({ modalClose }) {
   );
 
   useEffect(() => {
+    const handleCustomResize = (e) => {
+      if (e.detail && typeof e.detail.width === 'number') {
+        setWidth(e.detail.width);
+      }
+    };
+    window.addEventListener('YITAB_RESIZE_MODAL', handleCustomResize);
+    return () => window.removeEventListener('YITAB_RESIZE_MODAL', handleCustomResize);
+  }, []);
+
+  useEffect(() => {
     pendingWidthRef.current = width;
   }, [width]);
 

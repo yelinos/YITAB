@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Background from 'features/background/Background';
 import Search from 'features/search/Search';
+import Icons from 'features/icons/Icons';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
 import { applyAnimationSettings, loadSettings, setDefaultSettings } from 'utils/settings';
 import EventBus from 'utils/eventbus';
@@ -64,6 +65,7 @@ const useAppSetup = () => {
 const App = () => {
   const [showBackground, setShowBackground] = useState(localStorage.getItem('background') === 'true');
   const [showSearch, setShowSearch] = useState(localStorage.getItem('searchBar') !== 'false');
+  const [showIcons, setShowIcons] = useState(localStorage.getItem('iconBookmarks') !== 'false');
 
   useEffect(() => {
     const handleWheel = (event) => {
@@ -127,7 +129,7 @@ const App = () => {
           video.removeAttribute(VIDEO_PAUSED_ATTR);
           const playPromise = video.play();
           if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {});
+            playPromise.catch(() => { });
           }
         }
       });
@@ -152,6 +154,7 @@ const App = () => {
     const refreshHandler = () => {
       setShowBackground(localStorage.getItem('background') === 'true');
       setShowSearch(localStorage.getItem('searchBar') !== 'false');
+      setShowIcons(localStorage.getItem('iconBookmarks') !== 'false');
     };
 
     EventBus.on('refresh', refreshHandler);
@@ -169,6 +172,7 @@ const App = () => {
       {showBackground && <Background />}
       <div id="center">
         {showSearch && <Search />}
+        {showIcons && <Icons />}
       </div>
       <SettingsLauncher />
     </>
