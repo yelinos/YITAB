@@ -1,0 +1,91 @@
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+
+
+.search-size-toggle-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.search-size-toggle-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--settings-muted);
+  letter-spacing: 0.02em;
+}
+
+.search-size-toggle-hint {
+  font-size: 0.75rem;
+  color: var(--settings-muted);
+  opacity: 0.7;
+}
+
+.search-size-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--settings-surface);
+  color: var(--settings-muted);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &.expanded {
+    transform: rotate(180deg);
+    background: var(--settings-accent);
+    color: #fff;
+  }
+}
+
+// 尺寸调节滑块区域
+.search-size-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.expanded {
+    max-height: 300px;
+    opacity: 1;
+    padding-top: 8px;
+  }
+}
+
+// 深色模式适配
+.dark {
+  .search-preset-card {
+    &:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    &.active {
+      background: rgba(10, 89, 247, 0.15);
+    }
+  }
+
+  .search-preset-preview {
+    &.preset-minimal {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+
+      .preset-search-mock {
+        background: rgba(255, 255, 255, 0.95);
+        border-color: rgba(255, 255, 255, 0.15);
+      }
+    }
+
+    &.preset-geometric {
+      background: linear-gradient(135deg, #0a0f1a 0%, #111827 100%);
+    }
+  }
+}

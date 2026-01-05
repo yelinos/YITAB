@@ -128,6 +128,26 @@
     "value": 56
   },
   {
+    "name": "iconLabelVisible",
+    "value": true
+  },
+  {
+    "name": "iconLabelScale",
+    "value": 100
+  },
+  {
+    "name": "iconLabelOpacity",
+    "value": 100
+  },
+  {
+    "name": "iconLabelColorCustom",
+    "value": false
+  },
+  {
+    "name": "iconLabelColor",
+    "value": "#444444"
+  },
+  {
     "name": "theme",
     "value": "auto"
   },

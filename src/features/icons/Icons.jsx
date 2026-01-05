@@ -1,465 +1,51 @@
 /* global chrome, browser */
-import variables from 'config/variables';
-import { memo, useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { MdAdd, MdLink, MdDragIndicator, MdCheck } from 'react-icons/md';
+import { memo, startTransition, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
 import EventBus from 'utils/eventbus';
+
+import PaginatedGrid from './components/PaginatedGrid';
+import IconsDesktopPortal from './components/IconsDesktopPortal';
+import {
+    DEFAULT_POSITION_RATIO,
+    ICON_CONTAINER_MAX_HEIGHT,
+    ICON_CONTAINER_MAX_WIDTH,
+    ICON_CONTAINER_MIN_HEIGHT,
+    ICON_CONTAINER_MIN_WIDTH,
+    ICON_CONTAINER_SCREEN_GUTTER_X,
+    ICON_CONTAINER_SCREEN_GUTTER_Y,
+    ICON_POSITION_EDIT_KEY,
+    ICON_POSITION_STORAGE_KEY,
+} from './layout/constants';
+import { clampValue, normalizeOrDefaultRatio, normalizeRatio, readStoredRatio, resolveContainerHeight, resolveContainerWidth, resolveGridGap, resolveIconItemSize, resolveIconLabelColor, resolveIconLabelOpacity, resolveIconLabelScale, resolveIconLabelVisible } from './layout/storage';
 
 import './icons.scss';
 
-// 常量定义
-const ICON_POSITION_STORAGE_KEY = 'iconPositionCustom';
-const ICON_POSITION_EDIT_KEY = 'iconPositionEditing';
-const DEFAULT_POSITION_RATIO = { x: 0.5, y: 0.7 };
-const ICON_CONTAINER_MIN_WIDTH = 200;
-const ICON_CONTAINER_MAX_WIDTH = 1500;
-const ICON_CONTAINER_MIN_HEIGHT = 100;
-const ICON_CONTAINER_MAX_HEIGHT = 1000;
-const ICON_CONTAINER_SCREEN_GUTTER_X = 0;
-const ICON_CONTAINER_SCREEN_GUTTER_Y = 0;
+const cursorForResizeEdge = (edge) => {
+    if (!edge) return '';
+    const hasTop = edge.includes('top');
+    const hasBottom = edge.includes('bottom');
+    const hasLeft = edge.includes('left');
+    const hasRight = edge.includes('right');
 
-const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
-
-const normalizeRatio = (ratio) => {
-    const x = Number(ratio?.x);
-    const y = Number(ratio?.y);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) {
-        return null;
-    }
-    return { x: clampValue(x, 0, 1), y: clampValue(y, 0, 1) };
+    if ((hasTop && hasLeft) || (hasBottom && hasRight)) return 'nwse-resize';
+    if ((hasTop && hasRight) || (hasBottom && hasLeft)) return 'nesw-resize';
+    if (hasLeft || hasRight) return 'ew-resize';
+    if (hasTop || hasBottom) return 'ns-resize';
+    return '';
 };
-
-const readStoredRatio = () => {
-    try {
-        const raw = localStorage.getItem(ICON_POSITION_STORAGE_KEY);
-        if (!raw) return null;
-        return normalizeRatio(JSON.parse(raw));
-    } catch {
-        return null;
-    }
-};
-
-// 获取网站 favicon
-const getFaviconUrl = (url) => {
-    try {
-        const urlObj = new URL(url);
-        return `https://www.google.com/s2/favicons?domain=${urlObj.hostname}&sz=128`;
-    } catch {
-        return null;
-    }
-};
-
-// 生成柔和背景色
-const getIconBackgroundColor = (url) => {
-    if (!url) return 'rgba(200, 200, 200, 0.8)';
-    let hash = 0;
-    for (let i = 0; i < url.length; i++) {
-        hash = url.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = Math.abs(hash) % 360;
-    return `hsl(${hue}, 60%, 94%)`;
-};
-
-// 单个应用图标
-const AppIcon = memo(({ item, size, onNavigate }) => {
-    const [imgError, setImgError] = useState(false);
-    const [imgLoaded, setImgLoaded] = useState(false);
-    const faviconUrl = item.url ? getFaviconUrl(item.url) : null;
-    const bgColor = getIconBackgroundColor(item.url);
-
-    const handleClick = useCallback((e) => {
-        e.stopPropagation();
-        if (item.url) {
-            onNavigate(item.url);
-        }
-    }, [item.url, onNavigate]);
-
-    const fontSize = Math.max(10, size * 0.18);
-
-    const displayName = item.title || (item.url ? (() => {
-        try {
-            return new URL(item.url).hostname.replace(/^www\./, '').split('.')[0];
-        } catch {
-            return '链接';
-        }
-    })() : '未命名');
-
-    return (
-        <button
-            type="button"
-            className="desktop-icon"
-            onClick={handleClick}
-            title={item.title || item.url}
-            style={{ '--font-size': `${fontSize}px` }}
-        >
-            <div
-                className="desktop-icon-box"
-                style={{
-                    width: size,
-                    height: size,
-                    backgroundColor: bgColor,
-                }}
-            >
-                {faviconUrl && !imgError ? (
-                    <img
-                        src={faviconUrl}
-                        alt=""
-                        className={imgLoaded ? 'loaded' : ''}
-                        onLoad={() => setImgLoaded(true)}
-                        onError={() => setImgError(true)}
-                        loading="lazy"
-                    />
-                ) : (
-                    <div className="desktop-icon-fallback">
-                        <MdLink />
-                    </div>
-                )}
-            </div>
-            <span className="desktop-icon-name">{displayName}</span>
-        </button>
-    );
-});
-
-AppIcon.displayName = 'AppIcon';
-
-// 添加按钮
-const AddButton = memo(({ size }) => {
-    const handleClick = useCallback((e) => {
-        e.stopPropagation();
-        window.open('chrome://bookmarks/', '_blank');
-    }, []);
-
-    return (
-        <button
-            type="button"
-            className="desktop-icon add-button"
-            onClick={handleClick}
-            title="添加书签"
-        >
-            <div
-                className="desktop-icon-box add-box"
-                style={{ width: size, height: size }}
-            >
-                <MdAdd />
-            </div>
-            <span className="desktop-icon-name">添加图标</span>
-        </button>
-    );
-});
-
-AddButton.displayName = 'AddButton';
-
-// 递归展平书签树
-const flattenBookmarks = (items, result = []) => {
-    if (!items || !Array.isArray(items)) return result;
-    for (const item of items) {
-        if (item.url) {
-            result.push(item);
-        } else if (item.children && item.children.length > 0) {
-            flattenBookmarks(item.children, result);
-        }
-    }
-    return result;
-};
-
-// 分页图标网格
-const PaginatedGrid = memo(({ bookmarks, iconSize, gridGap, containerWidth, containerHeight, onNavigate }) => {
-    const [currentPage, setCurrentPage] = useState(0);
-    const [isDragging, setIsDragging] = useState(false);
-    const [dragOffset, setDragOffset] = useState(0);
-    const containerRef = useRef(null);
-    const dragStateRef = useRef(null);
-    const dragOffsetRef = useRef(0);
-    const containerWidthRef = useRef(containerWidth);
-    const totalPagesRef = useRef(1);
-
-    const allLinks = useMemo(() => flattenBookmarks(bookmarks), [bookmarks]);
-
-    const itemWidth = iconSize + 16;
-    const itemHeight = iconSize + 28;
-
-    const allItems = [...allLinks, { id: '__add__', isAddButton: true }];
-
-    const PAGE_PADDING = 8;
-    const PAGE_PADDING_TOTAL = PAGE_PADDING * 2;
-    const INDICATOR_RESERVE_HEIGHT = 20;
-    const MIN_ROW_GAP = 4;
-
-    const computeLayout = (reserveBottom) => {
-        const availableWidth = Math.max(0, containerWidth - PAGE_PADDING_TOTAL);
-        const availableHeight = Math.max(
-            0,
-            containerHeight - PAGE_PADDING_TOTAL - reserveBottom
-        );
-
-        const cols = Math.max(
-            1,
-            Math.floor((availableWidth + gridGap) / (itemWidth + gridGap))
-        );
-        const rows = Math.max(
-            1,
-            Math.floor((availableHeight + MIN_ROW_GAP) / (itemHeight + MIN_ROW_GAP))
-        );
-
-        const rowGapFit =
-            rows > 1 ? (availableHeight - rows * itemHeight) / (rows - 1) : 0;
-        const rowGap = Math.min(gridGap, Math.max(MIN_ROW_GAP, rowGapFit));
-        const alignContent = rowGapFit > gridGap ? 'space-between' : 'start';
-
-        return {
-            cols,
-            rows,
-            rowGap,
-            alignContent,
-            itemsPerPage: cols * rows,
-        };
-    };
-
-    let layout = computeLayout(0);
-    let totalPages = Math.max(1, Math.ceil(allItems.length / layout.itemsPerPage));
-
-    const reserveBottom = totalPages > 1 ? INDICATOR_RESERVE_HEIGHT : 0;
-    layout = computeLayout(reserveBottom);
-    totalPages = Math.max(1, Math.ceil(allItems.length / layout.itemsPerPage));
-
-    const { cols, rowGap, alignContent, itemsPerPage } = layout;
-    const showIndicators = totalPages > 1;
-
-    useEffect(() => {
-        containerWidthRef.current = containerWidth;
-    }, [containerWidth]);
-
-    useEffect(() => {
-        totalPagesRef.current = totalPages;
-    }, [totalPages]);
-
-    const pages = useMemo(() => {
-        const result = [];
-        for (let i = 0; i < totalPages; i++) {
-            result.push(allItems.slice(i * itemsPerPage, (i + 1) * itemsPerPage));
-        }
-        return result;
-    }, [allItems, itemsPerPage, totalPages]);
-
-    useEffect(() => {
-        if (currentPage >= totalPages) {
-            setCurrentPage(Math.max(0, totalPages - 1));
-        }
-    }, [currentPage, totalPages]);
-
-    const handleDragMove = useCallback((event) => {
-        const state = dragStateRef.current;
-        if (!state) return;
-        if (state.pointerId != null && event.pointerId != null && event.pointerId !== state.pointerId) {
-            return;
-        }
-
-        const offset = event.clientX - state.startX;
-        dragOffsetRef.current = offset;
-        setDragOffset(offset);
-    }, []);
-
-    const handleDragEnd = useCallback((event) => {
-        const state = dragStateRef.current;
-        if (!state) return;
-        if (state.pointerId != null && event?.pointerId != null && event.pointerId !== state.pointerId) {
-            return;
-        }
-
-        dragStateRef.current = null;
-        setIsDragging(false);
-
-        const offset = dragOffsetRef.current;
-        dragOffsetRef.current = 0;
-        setDragOffset(0);
-
-        const threshold = containerWidthRef.current * 0.2;
-        if (offset > threshold) {
-            setCurrentPage((prev) => Math.max(0, prev - 1));
-        } else if (offset < -threshold) {
-            const maxPage = Math.max(0, totalPagesRef.current - 1);
-            setCurrentPage((prev) => Math.min(maxPage, prev + 1));
-        }
-
-        window.removeEventListener('pointermove', handleDragMove);
-        window.removeEventListener('pointerup', handleDragEnd);
-        window.removeEventListener('pointercancel', handleDragEnd);
-        window.removeEventListener('mousemove', handleDragMove);
-        window.removeEventListener('mouseup', handleDragEnd);
-        window.removeEventListener('blur', handleDragEnd);
-    }, [handleDragMove]);
-
-    const cancelDrag = useCallback(() => {
-        if (!dragStateRef.current && !isDragging) {
-            return;
-        }
-        dragStateRef.current = null;
-        dragOffsetRef.current = 0;
-        setIsDragging(false);
-        setDragOffset(0);
-
-        window.removeEventListener('pointermove', handleDragMove);
-        window.removeEventListener('pointerup', handleDragEnd);
-        window.removeEventListener('pointercancel', handleDragEnd);
-        window.removeEventListener('mousemove', handleDragMove);
-        window.removeEventListener('mouseup', handleDragEnd);
-        window.removeEventListener('blur', handleDragEnd);
-    }, [handleDragEnd, handleDragMove, isDragging]);
-
-    const handleWheel = useCallback((e) => {
-        e.preventDefault();
-        cancelDrag();
-        if (e.deltaX > 30 || e.deltaY > 30) {
-            setCurrentPage((prev) => Math.min(totalPages - 1, prev + 1));
-        } else if (e.deltaX < -30 || e.deltaY < -30) {
-            setCurrentPage((prev) => Math.max(0, prev - 1));
-        }
-    }, [cancelDrag, totalPages]);
-
-    const handleDragStart = useCallback((event) => {
-        if (event.target.closest('.desktop-icon')) return;
-        if (dragStateRef.current) return;
-        if (event.button && event.button !== 0) return;
-
-        event.preventDefault();
-        dragStateRef.current = {
-            pointerId: event.pointerId,
-            startX: event.clientX,
-        };
-        dragOffsetRef.current = 0;
-        setIsDragging(true);
-        setDragOffset(0);
-
-        const element = containerRef.current;
-        if (element && event.pointerId != null && typeof element.setPointerCapture === 'function') {
-            try {
-                element.setPointerCapture(event.pointerId);
-            } catch { }
-        }
-
-        window.addEventListener('pointermove', handleDragMove);
-        window.addEventListener('pointerup', handleDragEnd);
-        window.addEventListener('pointercancel', handleDragEnd);
-        window.addEventListener('mousemove', handleDragMove);
-        window.addEventListener('mouseup', handleDragEnd);
-        window.addEventListener('blur', handleDragEnd);
-    }, [handleDragEnd, handleDragMove]);
-
-    useEffect(() => {
-        return () => {
-            window.removeEventListener('pointermove', handleDragMove);
-            window.removeEventListener('pointerup', handleDragEnd);
-            window.removeEventListener('pointercancel', handleDragEnd);
-            window.removeEventListener('mousemove', handleDragMove);
-            window.removeEventListener('mouseup', handleDragEnd);
-            window.removeEventListener('blur', handleDragEnd);
-        };
-    }, [handleDragEnd, handleDragMove]);
-
-    const translateX = -currentPage * containerWidth + (isDragging ? dragOffset : 0);
-
-    return (
-        <div
-            className="paginated-container"
-            ref={containerRef}
-            onWheel={handleWheel}
-            onPointerDown={handleDragStart}
-            onMouseDown={handleDragStart}
-        >
-            <div
-                className="pages-wrapper"
-                style={{
-                    height: showIndicators
-                        ? `calc(100% - ${INDICATOR_RESERVE_HEIGHT}px)`
-                        : '100%',
-                    transform: `translateX(${translateX}px)`,
-                    transition: isDragging ? 'none' : 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                    width: `${totalPages * containerWidth}px`,
-                }}
-            >
-                {pages.map((pageItems, pageIndex) => (
-                    <div
-                        key={pageIndex}
-                        className="desktop-page"
-                        style={{
-                            width: containerWidth,
-                            columnGap: `${gridGap}px`,
-                            rowGap: `${rowGap}px`,
-                            alignContent,
-                            gridTemplateColumns: `repeat(${cols}, ${itemWidth}px)`,
-                        }}
-                    >
-                        {pageItems.map((item) =>
-                            item.isAddButton ? (
-                                <AddButton key="add" size={iconSize} />
-                            ) : (
-                                <AppIcon
-                                    key={item.id}
-                                    item={item}
-                                    size={iconSize}
-                                    onNavigate={onNavigate}
-                                />
-                            )
-                        )}
-                    </div>
-                ))}
-            </div>
-
-            {showIndicators && (
-                <div className="page-indicators">
-                    {Array.from({ length: totalPages }).map((_, index) => (
-                        <button
-                            key={index}
-                            type="button"
-                            className={`page-dot ${index === currentPage ? 'active' : ''}`}
-                            onClick={() => {
-                                cancelDrag();
-                                setCurrentPage(index);
-                            }}
-                            aria-label={`第 ${index + 1} 页`}
-                        />
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-});
-
-PaginatedGrid.displayName = 'PaginatedGrid';
 
 function Icons() {
     const [bookmarks, setBookmarks] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const resolveContainerWidth = useCallback(() => {
-        const stored = Number(localStorage.getItem('iconContainerWidth'));
-        if (!Number.isFinite(stored) || stored <= 0) return 700;
-        return Math.max(ICON_CONTAINER_MIN_WIDTH, Math.min(ICON_CONTAINER_MAX_WIDTH, stored));
-    }, []);
-
-    const resolveContainerHeight = useCallback(() => {
-        const stored = Number(localStorage.getItem('iconContainerHeight'));
-        if (!Number.isFinite(stored) || stored <= 0) return 200;
-        return Math.max(ICON_CONTAINER_MIN_HEIGHT, Math.min(ICON_CONTAINER_MAX_HEIGHT, stored));
-    }, []);
-
-    const resolveIconItemSize = useCallback(() => {
-        const stored = Number(localStorage.getItem('iconItemSize'));
-        if (!Number.isFinite(stored) || stored <= 0) return 56;
-        return Math.max(40, Math.min(80, stored));
-    }, []);
-
-    const resolveGridGap = useCallback(() => {
-        const stored = Number(localStorage.getItem('iconGridGap'));
-        if (!Number.isFinite(stored) || stored <= 0) return 16;
-        return Math.max(8, Math.min(32, stored));
-    }, []);
-
-    const [containerWidth, setContainerWidth] = useState(() => resolveContainerWidth());
-    const [containerHeight, setContainerHeight] = useState(() => resolveContainerHeight());
-    const [iconItemSize, setIconItemSize] = useState(() => resolveIconItemSize());
-    const [gridGap, setGridGap] = useState(() => resolveGridGap());
+    const [containerWidth, setContainerWidth] = useState(resolveContainerWidth);
+    const [containerHeight, setContainerHeight] = useState(resolveContainerHeight);
+    const [iconItemSize, setIconItemSize] = useState(resolveIconItemSize);
+    const [gridGap, setGridGap] = useState(resolveGridGap);
+    const [showIconLabels, setShowIconLabels] = useState(resolveIconLabelVisible);
+    const [iconLabelScale, setIconLabelScale] = useState(() => resolveIconLabelScale() / 100);
+    const [iconLabelOpacity, setIconLabelOpacity] = useState(() => resolveIconLabelOpacity() / 100);
+    const [iconLabelColor, setIconLabelColor] = useState(resolveIconLabelColor);
     const [isPositionEditing, setIsPositionEditing] = useState(
         localStorage.getItem(ICON_POSITION_EDIT_KEY) === 'true'
     );
@@ -470,22 +56,33 @@ function Icons() {
 
     const positionRef = useRef(position);
     const positionRatioRef = useRef(readStoredRatio() || DEFAULT_POSITION_RATIO);
-    const dragStateRef = useRef(null);
-    const resizeStateRef = useRef(null);
     const iconsContainerRef = useRef(null);
-    const iconsMainRef = useRef(null);
     const initRetryRef = useRef(null);
+    const bodyCursorRef = useRef(null);
+    const bodyUserSelectRef = useRef(null);
+    const interactionRef = useRef(null);
+    const pendingUpdateRef = useRef(null);
+    const rafIdRef = useRef(null);
+    const sizeRef = useRef({ width: containerWidth, height: containerHeight });
+    const cursorRef = useRef('');
 
     const updatePosition = useCallback((next) => {
         positionRef.current = next;
         setPosition(next);
     }, []);
 
+    const getScreenScale = useCallback(() => {
+        const raw = getComputedStyle(document.documentElement).getPropertyValue('--screen-scale');
+        const scale = Number(raw);
+        return Number.isFinite(scale) && scale > 0 ? scale : 1;
+    }, []);
+
     const getResizeEdgeFromPointer = useCallback((event) => {
         const container = iconsContainerRef.current;
         if (!container) return null;
         const rect = container.getBoundingClientRect();
-        const hit = 10;
+        const scale = getScreenScale();
+        const hit = Math.max(10, Math.min(16, Math.round(12 * scale)));
         const withinX = event.clientX >= rect.left - hit && event.clientX <= rect.right + hit;
         const withinY = event.clientY >= rect.top - hit && event.clientY <= rect.bottom + hit;
         if (!withinX || !withinY) return null;
@@ -504,13 +101,7 @@ function Icons() {
         if (nearLeft) return 'left';
         if (nearRight) return 'right';
         return null;
-    }, []);
-
-    const getScreenScale = useCallback(() => {
-        const raw = getComputedStyle(document.documentElement).getPropertyValue('--screen-scale');
-        const scale = Number(raw);
-        return Number.isFinite(scale) && scale > 0 ? scale : 1;
-    }, []);
+    }, [getScreenScale]);
 
     const getCenterMetrics = useCallback(() => {
         const center = document.getElementById('center');
@@ -548,6 +139,20 @@ function Icons() {
         return { width: actualWidth, height: actualHeight };
     }, [containerWidth, containerHeight, getScreenScale]);
 
+    const restoreInteractionStyles = useCallback(() => {
+        if (typeof document === 'undefined') {
+            return;
+        }
+        if (bodyCursorRef.current !== null) {
+            document.body.style.cursor = bodyCursorRef.current;
+            bodyCursorRef.current = null;
+        }
+        if (bodyUserSelectRef.current !== null) {
+            document.body.style.userSelect = bodyUserSelectRef.current;
+            bodyUserSelectRef.current = null;
+        }
+    }, []);
+
     const getViewportBounds = useCallback(() => {
         const metrics = getCenterMetrics();
         if (!metrics) return null;
@@ -582,7 +187,7 @@ function Icons() {
     }, [getActualDimensions, getViewportBounds]);
 
     const persistRatio = useCallback((ratio) => {
-        const normalized = normalizeRatio(ratio) || DEFAULT_POSITION_RATIO;
+        const normalized = normalizeOrDefaultRatio(ratio);
         positionRatioRef.current = normalized;
         localStorage.setItem(ICON_POSITION_STORAGE_KEY, JSON.stringify(normalized));
     }, []);
@@ -614,6 +219,10 @@ function Icons() {
     useEffect(() => {
         persistPositionRatioRef.current = persistPositionRatio;
     }, [persistPositionRatio]);
+
+    useEffect(() => {
+        sizeRef.current = { width: containerWidth, height: containerHeight };
+    }, [containerWidth, containerHeight]);
 
     const applyPositionFromRatio = useCallback((retryCount = 0) => {
         if (isResizing) {
@@ -683,12 +292,14 @@ function Icons() {
                         setIsLoading(false);
                         return;
                     }
-                    if (response?.success && response.bookmarks) {
-                        setBookmarks(response.bookmarks);
-                    } else {
-                        setError(response?.error || '获取书签失败');
-                    }
-                    setIsLoading(false);
+                    startTransition(() => {
+                        if (response?.success && response.bookmarks) {
+                            setBookmarks(response.bookmarks);
+                        } else {
+                            setError(response?.error || '获取书签失败');
+                        }
+                        setIsLoading(false);
+                    });
                 });
             } catch (err) {
                 setError(err.message);
@@ -703,17 +314,23 @@ function Icons() {
     useEffect(() => {
         const handleRefresh = (category) => {
             if (category === 'icons' || category === 'iconStyle' || category === 'widgets') {
-                setContainerWidth(resolveContainerWidth());
-                setContainerHeight(resolveContainerHeight());
-                setIconItemSize(resolveIconItemSize());
-                setGridGap(resolveGridGap());
+                startTransition(() => {
+                    setContainerWidth(resolveContainerWidth());
+                    setContainerHeight(resolveContainerHeight());
+                    setIconItemSize(resolveIconItemSize());
+                    setGridGap(resolveGridGap());
+                    setShowIconLabels(resolveIconLabelVisible());
+                    setIconLabelScale(resolveIconLabelScale() / 100);
+                    setIconLabelOpacity(resolveIconLabelOpacity() / 100);
+                    setIconLabelColor(resolveIconLabelColor());
+                });
                 requestAnimationFrame(() => applyPositionFromRatio());
             }
         };
 
         EventBus.on('refresh', handleRefresh);
         return () => EventBus.off('refresh', handleRefresh);
-    }, [resolveContainerWidth, resolveContainerHeight, resolveIconItemSize, resolveGridGap, applyPositionFromRatio]);
+    }, [resolveContainerWidth, resolveContainerHeight, resolveIconItemSize, resolveGridGap, applyPositionFromRatio, resolveIconLabelVisible, resolveIconLabelScale, resolveIconLabelOpacity, resolveIconLabelColor]);
 
     // 监听位置编辑事件
     useEffect(() => {
@@ -725,13 +342,14 @@ function Icons() {
         return () => EventBus.off('icon-position-edit', handlePositionEdit);
     }, []);
 
-    // 调整大小处理（Windows 窗口式）
     const getResizeConstraints = useCallback(() => {
         const bounds = getViewportBounds();
         if (!bounds) return null;
 
-        const maxWidthByScreen = (window.innerWidth - ICON_CONTAINER_SCREEN_GUTTER_X) / bounds.metrics.scale;
-        const maxHeightByScreen = (window.innerHeight - ICON_CONTAINER_SCREEN_GUTTER_Y) / bounds.metrics.scale;
+        const maxWidthByScreen =
+            (window.innerWidth - ICON_CONTAINER_SCREEN_GUTTER_X) / bounds.metrics.scale;
+        const maxHeightByScreen =
+            (window.innerHeight - ICON_CONTAINER_SCREEN_GUTTER_Y) / bounds.metrics.scale;
         const maxWidthByBounds = bounds.maxRight - bounds.minLeft;
         const maxHeightByBounds = bounds.maxBottom - bounds.minTop;
 
@@ -749,41 +367,188 @@ function Icons() {
         };
     }, [getViewportBounds]);
 
-    const handleResizeMove = useCallback((event) => {
-        const state = resizeStateRef.current;
-        if (!state) return;
-        if (state.pointerId != null && event.pointerId != null && event.pointerId !== state.pointerId) {
+    const applyInteractionStyles = useCallback((cursor) => {
+        if (typeof document === 'undefined') return;
+        if (bodyCursorRef.current === null) {
+            bodyCursorRef.current = document.body.style.cursor;
+        }
+        if (bodyUserSelectRef.current === null) {
+            bodyUserSelectRef.current = document.body.style.userSelect;
+        }
+        if (cursor) {
+            document.body.style.cursor = cursor;
+        }
+        document.body.style.userSelect = 'none';
+    }, []);
+
+    const applyUpdateImmediate = useCallback((update) => {
+        const nextWidth = Number(update?.width);
+        const nextHeight = Number(update?.height);
+        const nextLeft = Number(update?.left);
+        const nextTop = Number(update?.top);
+
+        if (Number.isFinite(nextWidth) && nextWidth !== sizeRef.current.width) {
+            sizeRef.current.width = nextWidth;
+            setContainerWidth(nextWidth);
+        }
+        if (Number.isFinite(nextHeight) && nextHeight !== sizeRef.current.height) {
+            sizeRef.current.height = nextHeight;
+            setContainerHeight(nextHeight);
+        }
+        if (
+            Number.isFinite(nextLeft) &&
+            Number.isFinite(nextTop) &&
+            (nextLeft !== positionRef.current.left || nextTop !== positionRef.current.top)
+        ) {
+            updatePosition({ left: nextLeft, top: nextTop });
+        }
+    }, [updatePosition]);
+
+    const flushPendingUpdate = useCallback(() => {
+        if (rafIdRef.current != null) {
+            cancelAnimationFrame(rafIdRef.current);
+            rafIdRef.current = null;
+        }
+        const pending = pendingUpdateRef.current;
+        pendingUpdateRef.current = null;
+        if (pending) {
+            applyUpdateImmediate(pending);
+        }
+    }, [applyUpdateImmediate]);
+
+    const scheduleUpdate = useCallback((update) => {
+        pendingUpdateRef.current = update;
+        if (rafIdRef.current != null) {
+            return;
+        }
+        rafIdRef.current = requestAnimationFrame(() => {
+            rafIdRef.current = null;
+            const pending = pendingUpdateRef.current;
+            pendingUpdateRef.current = null;
+            if (pending) {
+                applyUpdateImmediate(pending);
+            }
+        });
+    }, [applyUpdateImmediate]);
+
+    const handleEditPointerDown = useCallback((event) => {
+        if (!isPositionEditing) return;
+        if (interactionRef.current) return;
+        if (event.button != null && event.button !== 0) return;
+        if (event.target.closest('.icons-edit-confirm')) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const edge = getResizeEdgeFromPointer(event);
+        if (edge) {
+            const constraints = getResizeConstraints();
+            if (!constraints) return;
+            const { width: actualWidth, height: actualHeight } = getActualDimensions();
+            const startLeft = positionRef.current.left;
+            const startTop = positionRef.current.top;
+            const startRect = { left: startLeft, top: startTop, width: actualWidth, height: actualHeight };
+            const startPointer = toUnscaledPoint(event.clientX, event.clientY, constraints.bounds.metrics);
+
+            interactionRef.current = {
+                kind: 'resize',
+                edge,
+                pointerId: event.pointerId,
+                metrics: constraints.bounds.metrics,
+                startPointer,
+                startRect,
+                lastRect: startRect,
+                bounds: constraints.bounds,
+                limits: constraints.limits,
+            };
+            setIsResizing(true);
+            applyInteractionStyles(cursorForResizeEdge(edge));
+        } else {
+            const bounds = getPositionBounds();
+            if (!bounds) return;
+            const startPointer = toUnscaledPoint(event.clientX, event.clientY, bounds.metrics);
+            interactionRef.current = {
+                kind: 'drag',
+                pointerId: event.pointerId,
+                metrics: bounds.metrics,
+                bounds,
+                startPointer,
+                startLeft: positionRef.current.left,
+                startTop: positionRef.current.top,
+            };
+            setIsDragging(true);
+            applyInteractionStyles('grabbing');
+        }
+
+        if (event.currentTarget && event.pointerId != null && typeof event.currentTarget.setPointerCapture === 'function') {
+            try {
+                event.currentTarget.setPointerCapture(event.pointerId);
+            } catch { }
+        }
+    }, [
+        applyInteractionStyles,
+        getActualDimensions,
+        getPositionBounds,
+        getResizeConstraints,
+        getResizeEdgeFromPointer,
+        isPositionEditing,
+        toUnscaledPoint,
+    ]);
+
+    const handleEditPointerMove = useCallback((event) => {
+        if (!isPositionEditing) return;
+        const interaction = interactionRef.current;
+        if (!interaction) {
+            const edge = getResizeEdgeFromPointer(event);
+            const nextCursor = edge ? cursorForResizeEdge(edge) : 'grab';
+            if (cursorRef.current !== nextCursor) {
+                cursorRef.current = nextCursor;
+                event.currentTarget.style.cursor = nextCursor;
+            }
+            return;
+        }
+        if (interaction.pointerId != null && event.pointerId != null && event.pointerId !== interaction.pointerId) {
             return;
         }
 
-        const { bounds, limits, edge } = state;
-        const deltaX = (event.clientX - state.startX) / bounds.metrics.scale;
-        const deltaY = (event.clientY - state.startY) / bounds.metrics.scale;
+        const currentPointer = toUnscaledPoint(event.clientX, event.clientY, interaction.metrics);
+        const deltaX = currentPointer.x - interaction.startPointer.x;
+        const deltaY = currentPointer.y - interaction.startPointer.y;
 
-        let left = state.startLeft;
-        let right = state.startLeft + state.startWidth;
-        let top = state.startTop;
-        let bottom = state.startTop + state.startHeight;
+        if (interaction.kind === 'drag') {
+            const bounds = interaction.bounds;
+            const left = clampValue(interaction.startLeft + deltaX, bounds.minLeft, bounds.maxLeft);
+            const top = clampValue(interaction.startTop + deltaY, bounds.minTop, bounds.maxTop);
+            scheduleUpdate({ left, top });
+            return;
+        }
+
+        const { edge, startRect, bounds, limits } = interaction;
+
+        let left = startRect.left;
+        let right = startRect.left + startRect.width;
+        let top = startRect.top;
+        let bottom = startRect.top + startRect.height;
 
         if (edge.includes('left')) {
-            left = state.startLeft + deltaX;
+            left = startRect.left + deltaX;
             const minLeftLimit = Math.max(bounds.minLeft, right - limits.maxWidth);
             const maxLeftLimit = right - limits.minWidth;
             left = clampValue(left, minLeftLimit, maxLeftLimit);
         } else if (edge.includes('right')) {
-            right = state.startLeft + state.startWidth + deltaX;
+            right = startRect.left + startRect.width + deltaX;
             const minRightLimit = left + limits.minWidth;
             const maxRightLimit = Math.min(bounds.maxRight, left + limits.maxWidth);
             right = clampValue(right, minRightLimit, maxRightLimit);
         }
 
         if (edge.includes('top')) {
-            top = state.startTop + deltaY;
+            top = startRect.top + deltaY;
             const minTopLimit = Math.max(bounds.minTop, bottom - limits.maxHeight);
             const maxTopLimit = bottom - limits.minHeight;
             top = clampValue(top, minTopLimit, maxTopLimit);
         } else if (edge.includes('bottom')) {
-            bottom = state.startTop + state.startHeight + deltaY;
+            bottom = startRect.top + startRect.height + deltaY;
             const minBottomLimit = top + limits.minHeight;
             const maxBottomLimit = Math.min(bounds.maxBottom, top + limits.maxHeight);
             bottom = clampValue(bottom, minBottomLimit, maxBottomLimit);
@@ -791,199 +556,84 @@ function Icons() {
 
         const width = right - left;
         const height = bottom - top;
+        const rect = { left, top, width, height };
+        interaction.lastRect = rect;
+        scheduleUpdate(rect);
+    }, [getResizeEdgeFromPointer, isPositionEditing, scheduleUpdate, toUnscaledPoint]);
 
-        state.lastRect = { left, top, width, height };
-        setContainerWidth(width);
-        setContainerHeight(height);
-        if (left !== positionRef.current.left || top !== positionRef.current.top) {
-            updatePosition({ left, top });
-        }
-    }, [updatePosition]);
-
-    const handleResizeEnd = useCallback((event) => {
-        const state = resizeStateRef.current;
-        if (!state) return;
-        if (state.pointerId != null && event?.pointerId != null && event.pointerId !== state.pointerId) {
+    const handleEditPointerUp = useCallback((event) => {
+        const interaction = interactionRef.current;
+        if (!interaction) return;
+        if (interaction.pointerId != null && event?.pointerId != null && event.pointerId !== interaction.pointerId) {
             return;
         }
 
-        resizeStateRef.current = null;
-        setIsResizing(false);
-
-        const rect = state.lastRect || {
-            left: state.startLeft,
-            top: state.startTop,
-            width: state.startWidth,
-            height: state.startHeight,
-        };
-        persistDimensionsRef.current(rect.width, rect.height);
-        persistPositionRatioRef.current(rect.width, rect.height);
-        EventBus.emitBuffered('refresh', 'icons');
-
-        window.removeEventListener('pointermove', handleResizeMove);
-        window.removeEventListener('pointerup', handleResizeEnd);
-        window.removeEventListener('pointercancel', handleResizeEnd);
-        window.removeEventListener('mousemove', handleResizeMove);
-        window.removeEventListener('mouseup', handleResizeEnd);
-    }, [handleResizeMove]);
-
-    const startResize = useCallback((edge, event) => {
-        if (!isPositionEditing) return;
-        if (resizeStateRef.current) return;
-        if (event.button && event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
 
-        const constraints = getResizeConstraints();
-        if (!constraints) return;
+        flushPendingUpdate();
+        interactionRef.current = null;
 
-        const { width: actualWidth, height: actualHeight } = getActualDimensions();
-        const startLeft = positionRef.current.left;
-        const startTop = positionRef.current.top;
-        const startWidth = actualWidth;
-        const startHeight = actualHeight;
+        if (interaction.kind === 'resize') {
+            const rect = interaction.lastRect || interaction.startRect;
+            applyUpdateImmediate(rect);
+            setIsResizing(false);
+            persistDimensionsRef.current(rect.width, rect.height);
+            persistPositionRatioRef.current(rect.width, rect.height);
+            EventBus.emitBuffered('refresh', 'icons');
+        } else {
+            setIsDragging(false);
+            persistPositionRatioRef.current();
+        }
 
-        resizeStateRef.current = {
-            edge,
-            pointerId: event.pointerId,
-            startX: event.clientX,
-            startY: event.clientY,
-            startLeft,
-            startTop,
-            startWidth,
-            startHeight,
-            bounds: constraints.bounds,
-            limits: constraints.limits,
-            lastRect: { left: startLeft, top: startTop, width: startWidth, height: startHeight },
-        };
-
-        setIsResizing(true);
-        window.addEventListener('pointermove', handleResizeMove);
-        window.addEventListener('pointerup', handleResizeEnd);
-        window.addEventListener('pointercancel', handleResizeEnd);
-        window.addEventListener('mousemove', handleResizeMove);
-        window.addEventListener('mouseup', handleResizeEnd);
-        return true;
-    }, [isPositionEditing, getActualDimensions, getResizeConstraints, handleResizeMove, handleResizeEnd]);
-
-    const handleResizeStart = useCallback((edge) => (event) => {
-        startResize(edge, event);
-    }, [startResize]);
+        if (event.currentTarget && interaction.pointerId != null && typeof event.currentTarget.releasePointerCapture === 'function') {
+            try {
+                event.currentTarget.releasePointerCapture(interaction.pointerId);
+            } catch { }
+        }
+        restoreInteractionStyles();
+    }, [applyUpdateImmediate, flushPendingUpdate, restoreInteractionStyles]);
 
     useEffect(() => {
-        return () => {
-            window.removeEventListener('pointermove', handleResizeMove);
-            window.removeEventListener('pointerup', handleResizeEnd);
-            window.removeEventListener('pointercancel', handleResizeEnd);
-            window.removeEventListener('mousemove', handleResizeMove);
-            window.removeEventListener('mouseup', handleResizeEnd);
-        };
-    }, [handleResizeMove, handleResizeEnd]);
-
-    // 拖拽处理（移动位置）
-    const handleDragMove = useCallback((event) => {
-        const state = dragStateRef.current;
-        if (!state) return;
-        if (state.pointerId != null && event.pointerId != null && event.pointerId !== state.pointerId) {
+        if (!isDragging && !isResizing) {
             return;
         }
-
-        const currentUnscaled = toUnscaledPoint(event.clientX, event.clientY, state.metrics);
-        const deltaX = currentUnscaled.x - state.startX;
-        const deltaY = currentUnscaled.y - state.startY;
-        const bounds = getPositionBounds();
-        if (!bounds) return;
-
-        const newLeft = clampValue(state.initialLeft + deltaX, bounds.minLeft, bounds.maxLeft);
-        const newTop = clampValue(state.initialTop + deltaY, bounds.minTop, bounds.maxTop);
-        updatePosition({ left: newLeft, top: newTop });
-    }, [toUnscaledPoint, getPositionBounds, updatePosition]);
-
-    const handleDragEnd = useCallback((event) => {
-        const state = dragStateRef.current;
-        if (!state) return;
-        if (state.pointerId != null && event?.pointerId != null && event.pointerId !== state.pointerId) {
-            return;
-        }
-
-        dragStateRef.current = null;
-        setIsDragging(false);
-        persistPositionRatioRef.current();
-
-        window.removeEventListener('pointermove', handleDragMove);
-        window.removeEventListener('pointerup', handleDragEnd);
-        window.removeEventListener('pointercancel', handleDragEnd);
-        window.removeEventListener('mousemove', handleDragMove);
-        window.removeEventListener('mouseup', handleDragEnd);
-    }, [handleDragMove]);
-
-    const handlePointerDown = useCallback((event) => {
-        if (!isPositionEditing) return;
-        if (resizeStateRef.current || dragStateRef.current) return;
-        if (event.button && event.button !== 0) return;
-        if (event.target.closest('.icons-edit-confirm')) return;
-
-        const resizeEdge = getResizeEdgeFromPointer(event);
-        if (resizeEdge) {
-            startResize(resizeEdge, event);
-            return;
-        }
-        if (event.target.closest('.resize-handle')) return;
-
-        event.preventDefault();
-        const metrics = getCenterMetrics();
-        if (!metrics) return;
-
-        const startUnscaled = toUnscaledPoint(event.clientX, event.clientY, metrics);
-        dragStateRef.current = {
-            pointerId: event.pointerId,
-            startX: startUnscaled.x,
-            startY: startUnscaled.y,
-            initialLeft: positionRef.current.left,
-            initialTop: positionRef.current.top,
-            metrics,
+        const handleBlur = () => {
+            const interaction = interactionRef.current;
+            if (!interaction) return;
+            flushPendingUpdate();
+            interactionRef.current = null;
+            if (interaction.kind === 'resize') {
+                const rect = interaction.lastRect || interaction.startRect;
+                applyUpdateImmediate(rect);
+                setIsResizing(false);
+                persistDimensionsRef.current(rect.width, rect.height);
+                persistPositionRatioRef.current(rect.width, rect.height);
+                EventBus.emitBuffered('refresh', 'icons');
+            } else {
+                setIsDragging(false);
+                persistPositionRatioRef.current();
+            }
+            restoreInteractionStyles();
         };
-        setIsDragging(true);
 
-        window.addEventListener('pointermove', handleDragMove);
-        window.addEventListener('pointerup', handleDragEnd);
-        window.addEventListener('pointercancel', handleDragEnd);
-        window.addEventListener('mousemove', handleDragMove);
-        window.addEventListener('mouseup', handleDragEnd);
-    }, [getCenterMetrics, getResizeEdgeFromPointer, handleDragEnd, handleDragMove, isPositionEditing, startResize, toUnscaledPoint]);
-
-    useEffect(() => {
-        return () => {
-            window.removeEventListener('pointermove', handleDragMove);
-            window.removeEventListener('pointerup', handleDragEnd);
-            window.removeEventListener('pointercancel', handleDragEnd);
-            window.removeEventListener('mousemove', handleDragMove);
-            window.removeEventListener('mouseup', handleDragEnd);
-        };
-    }, [handleDragMove, handleDragEnd]);
+        window.addEventListener('blur', handleBlur);
+        return () => window.removeEventListener('blur', handleBlur);
+    }, [applyUpdateImmediate, flushPendingUpdate, isDragging, isResizing, restoreInteractionStyles]);
 
     const confirmPosition = useCallback(() => {
+        flushPendingUpdate();
         localStorage.setItem(ICON_POSITION_EDIT_KEY, 'false');
-        persistDimensions();
-        persistPositionRatio();
+        persistDimensions(sizeRef.current.width, sizeRef.current.height);
+        persistPositionRatio(sizeRef.current.width, sizeRef.current.height);
         setIsPositionEditing(false);
         setIsDragging(false);
         setIsResizing(false);
-        dragStateRef.current = null;
-        resizeStateRef.current = null;
-
-        window.removeEventListener('pointermove', handleDragMove);
-        window.removeEventListener('pointerup', handleDragEnd);
-        window.removeEventListener('pointercancel', handleDragEnd);
-        window.removeEventListener('mousemove', handleDragMove);
-        window.removeEventListener('mouseup', handleDragEnd);
-        window.removeEventListener('pointermove', handleResizeMove);
-        window.removeEventListener('pointerup', handleResizeEnd);
-        window.removeEventListener('pointercancel', handleResizeEnd);
-        window.removeEventListener('mousemove', handleResizeMove);
-        window.removeEventListener('mouseup', handleResizeEnd);
+        interactionRef.current = null;
+        restoreInteractionStyles();
+        cursorRef.current = '';
         EventBus.emitBuffered('refresh', 'icons');
-    }, [handleDragEnd, handleDragMove, handleResizeEnd, handleResizeMove, persistDimensions, persistPositionRatio]);
+    }, [flushPendingUpdate, persistDimensions, persistPositionRatio, restoreInteractionStyles]);
 
     const handleNavigate = useCallback((url) => {
         window.location.href = url;
@@ -996,78 +646,48 @@ function Icons() {
 
     const { width: actualWidth, height: actualHeight } = getActualDimensions();
 
-    return createPortal(
-        <div
-            ref={iconsContainerRef}
-            className={`icons-desktop ${isPositionEditing ? 'editing' : ''} ${isDragging ? 'dragging' : ''} ${isResizing ? 'resizing' : ''}`}
-            style={{
-                left: `${position.left}px`,
-                top: `${position.top}px`,
-                width: `${actualWidth}px`,
-                height: `${actualHeight}px`,
-                opacity: isPositionReady ? 1 : 0,
-            }}
+    const content = isLoading ? (
+        <div className="desktop-loading">
+            <div className="loading-spinner" />
+        </div>
+    ) : error ? (
+        <div className="desktop-error">
+            <span>{error}</span>
+        </div>
+    ) : (
+        <PaginatedGrid
+            bookmarks={bookmarks}
+            iconSize={iconItemSize}
+            gridGap={gridGap}
+            containerWidth={actualWidth}
+            containerHeight={actualHeight}
+            showIconLabels={showIconLabels}
+            iconLabelScale={iconLabelScale}
+            onNavigate={handleNavigate}
+        />
+    );
+
+    return (
+        <IconsDesktopPortal
+            containerRef={iconsContainerRef}
+            isPositionEditing={isPositionEditing}
+            isDragging={isDragging}
+            isResizing={isResizing}
+            position={position}
+            actualWidth={actualWidth}
+            actualHeight={actualHeight}
+            isPositionReady={isPositionReady}
+            showIconLabels={showIconLabels}
+            iconLabelScale={iconLabelScale}
+            iconLabelOpacity={iconLabelOpacity}
+            iconLabelColor={iconLabelColor}
+            onConfirmPosition={confirmPosition}
+            onEditPointerDown={handleEditPointerDown}
+            onEditPointerMove={handleEditPointerMove}
+            onEditPointerUp={handleEditPointerUp}
         >
-            <div
-                ref={iconsMainRef}
-                className="icons-desktop-main"
-                onPointerDown={handlePointerDown}
-                onMouseDown={handlePointerDown}
-            >
-                {isPositionEditing && (
-                    <>
-                        {/* 编辑模式覆盖层 */}
-                        <div className="icons-edit-overlay">
-                            <div className="icons-edit-info">
-                                <MdDragIndicator />
-                                <span>拖拽移动 · 边缘调整大小</span>
-                            </div>
-                            <button
-                                type="button"
-                                className="icons-edit-confirm"
-                                onClick={confirmPosition}
-                            >
-                                <MdCheck />
-                                <span>确认</span>
-                            </button>
-                        </div>
-
-                        {/* 调整大小手柄 - 四边 */}
-                        <div className="resize-handle resize-top" onPointerDown={handleResizeStart('top')} onMouseDown={handleResizeStart('top')} />
-                        <div className="resize-handle resize-right" onPointerDown={handleResizeStart('right')} onMouseDown={handleResizeStart('right')} />
-                        <div className="resize-handle resize-bottom" onPointerDown={handleResizeStart('bottom')} onMouseDown={handleResizeStart('bottom')} />
-                        <div className="resize-handle resize-left" onPointerDown={handleResizeStart('left')} onMouseDown={handleResizeStart('left')} />
-                        {/* 调整大小手柄 - 四角 */}
-                        <div className="resize-handle resize-corner resize-tr" onPointerDown={handleResizeStart('top-right')} onMouseDown={handleResizeStart('top-right')} />
-                        <div className="resize-handle resize-corner resize-br" onPointerDown={handleResizeStart('bottom-right')} onMouseDown={handleResizeStart('bottom-right')} />
-                        <div className="resize-handle resize-corner resize-bl" onPointerDown={handleResizeStart('bottom-left')} onMouseDown={handleResizeStart('bottom-left')} />
-                        <div className="resize-handle resize-corner resize-tl" onPointerDown={handleResizeStart('top-left')} onMouseDown={handleResizeStart('top-left')} />
-                    </>
-                )}
-
-                <div className="icons-desktop-content">
-                    {isLoading ? (
-                        <div className="desktop-loading">
-                            <div className="loading-spinner" />
-                        </div>
-                    ) : error ? (
-                        <div className="desktop-error">
-                            <span>{error}</span>
-                        </div>
-                    ) : (
-                        <PaginatedGrid
-                            bookmarks={bookmarks}
-                            iconSize={iconItemSize}
-                            gridGap={gridGap}
-                            containerWidth={actualWidth}
-                            containerHeight={actualHeight}
-                            onNavigate={handleNavigate}
-                        />
-                    )}
-                </div>
-            </div>
-        </div>,
-        document.getElementById('center') || document.body
+            {content}
+        </IconsDesktopPortal>
     );
 }
 

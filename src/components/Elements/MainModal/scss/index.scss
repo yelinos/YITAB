@@ -30,6 +30,16 @@
   backdrop-filter: none;
 }
 
+html[data-settings-open='true'] .settingsOverlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-settings-open='true'] #modal {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .Modal {
   @include glass($opacity: 0.85, $blur: 40px);
   position: relative;

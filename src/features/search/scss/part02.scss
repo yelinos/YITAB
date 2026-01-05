@@ -1,0 +1,520 @@
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+@use 'sass:color';
+
+
+.searchClear {
+  position: absolute;
+  right: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: all 0.2s $ease-spring;
+  color: rgba(0, 0, 0, 0.3);
+  z-index: 5;
+
+  &:hover {
+    transform: translateY(-35%) scale(1.15);
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  &:active {
+    animation: var(--anim-search-clear-name, clearSmash)
+      var(--anim-search-clear-duration, 0.4s)
+      var(--anim-ease-entrance, ease-out)
+      forwards;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// 点击时的快速消失动画
+@keyframes clearSmash {
+  0% {
+    transform: translateY(-35%) scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(-35%) scale(1.2);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: translateY(-35%) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes clearShrink {
+  0% {
+    transform: translateY(-35%) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-35%) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes clearFade {
+  0% {
+    transform: translateY(-35%) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-35%) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes clearPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  55% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+// 以图搜图按钮 - 鸿蒙风格设计
+.searchImageUpload {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: rgba(0, 0, 0, 0.35);
+  z-index: 4;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  opacity: 0;
+  animation: var(--anim-search-upload-fade-name, harmonyFadeIn)
+    var(--anim-search-upload-fade-duration, 0.5s)
+    var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+    forwards;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  // 鸿蒙风格的涟漪背景
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.06) 0%, transparent 70%);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:hover {
+    color: rgba(0, 0, 0, 0.6);
+    transform: translateY(-50%) scale(1.08);
+
+    &::before {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+
+    svg {
+      transform: rotate(-8deg);
+    }
+  }
+
+  &:active {
+    transform: translateY(-50%) scale(0.92);
+    color: $harmony-blue;
+
+    &::before {
+      opacity: 0.8;
+      background: radial-gradient(circle, rgba(10, 89, 247, 0.15) 0%, transparent 70%);
+      transform: scale(1.4);
+    }
+  }
+
+  // 上传中状态
+  &.searchImageUploading {
+    animation: var(--anim-search-upload-pulse-name, harmonyPulse)
+      var(--anim-search-upload-pulse-duration, 1.2s)
+      var(--anim-ease-ambient, cubic-bezier(0.34, 1.56, 0.64, 1))
+      infinite;
+    color: $harmony-blue;
+    pointer-events: none;
+
+    svg {
+      animation: var(--anim-search-upload-spin-name, harmonySpin)
+        var(--anim-search-upload-spin-duration, 1s)
+        var(--anim-ease-linear, linear)
+        infinite;
+    }
+  }
+}
+
+// 鸿蒙风格渐入动画
+@keyframes harmonyFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.7);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+@keyframes harmonyFadeInSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(10px) scale(0.95);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1.02);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+}
+
+@keyframes harmonyFadeInScale {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.6);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+// 鸿蒙风格脉冲动画
+@keyframes harmonyPulse {
+
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translateY(-50%) scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.1);
+  }
+}
+
+// 旋转动画
+@keyframes harmonySpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// 图片上传预览 - 鸿蒙风格
+.searchUploadPreview {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+  animation: var(--anim-search-upload-preview-enter-name, harmonyPreviewEnter)
+    var(--anim-search-upload-preview-enter-duration, 0.5s)
+    var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+    forwards;
+  order: 0; // 默认在顶部
+
+  // 底部显示时
+  &.searchUploadPreviewBottom {
+    order: 10; // 放到最后
+    margin-bottom: 0;
+    margin-top: 12px;
+    animation: var(--anim-search-upload-preview-enter-bottom-name, harmonyPreviewEnterBottom)
+      var(--anim-search-upload-preview-enter-bottom-duration, 0.5s)
+      var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+      forwards;
+  }
+}
+
+.searchUploadPreviewInner {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.9);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.3) brightness(0.85);
+    animation: var(--anim-search-upload-preview-image-name, harmonyImagePulse)
+      var(--anim-search-upload-preview-image-duration, 1.5s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
+  }
+
+  // 进度遮罩层 - 循环扫描效果
+  .searchUploadPreviewOverlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+        rgba(60, 60, 60, 0.5) 0%,
+        rgba(80, 80, 80, 0.3) 50%,
+        rgba(60, 60, 60, 0.5) 100%);
+    animation: var(--anim-search-upload-preview-overlay-name, harmonyOverlayPulse)
+      var(--anim-search-upload-preview-overlay-duration, 1.5s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
+  }
+
+  // 扫描光效 - 循环
+  .searchUploadPreviewShine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0) 70%,
+        transparent 100%);
+    animation: var(--anim-search-upload-preview-shine-name, harmonyShineLoop)
+      var(--anim-search-upload-preview-shine-duration, 1.8s)
+      var(--anim-ease-ambient, ease-in-out)
+      infinite;
+  }
+}
+
+// 预览容器进入动画
+@keyframes harmonyPreviewEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(10px);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.05) translateY(-2px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// 预览容器底部进入动画
+@keyframes harmonyPreviewEnterBottom {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(-10px);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.05) translateY(2px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// 图片脉冲动画 - 循环
+@keyframes harmonyImagePulse {
+
+  0%,
+  100% {
+    filter: saturate(0.3) brightness(0.85);
+    transform: scale(1);
+  }
+
+  50% {
+    filter: saturate(0.5) brightness(0.95);
+    transform: scale(1.02);
+  }
+}
+
+// 遮罩脉冲动画 - 循环
+@keyframes harmonyOverlayPulse {
+
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
+}
+
+// 扫描光效循环
+@keyframes harmonyShineLoop {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.searchIcons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 4px;
+  flex-shrink: 0;
+  height: 100%;
+
+  .navbarButton {
+    @include basic-icon-button(8px, 1.2rem, ui);
+    // 图标大小随搜索栏高度变化，保持约70%的比例
+    width: clamp(28px, calc(var(--search-height, 52px) * 0.9), 42px);
+    height: clamp(28px, calc(var(--search-height, 52px) * 0.9), 42px);
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--engine-accent, rgba(0, 0, 0, 0.6)) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+      width: clamp(24px, calc(var(--search-height, 52px) * 0.55), 30px);
+      height: clamp(24px, calc(var(--search-height, 52px) * 0.55), 30px);
+    }
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.05) !important;
+      color: var(--engine-accent, $harmony-blue) !important;
+    }
+  }
+}
+
+.searchComponents {
+  position: absolute;
+  display: flex;
+  flex-flow: column;
+  transform: scale(var(--search-scale, 1));
+  transform-origin: top left;
+  z-index: 100;
+
+  // 初始化时隐藏，防止在左上角闪烁
+  &.searchComponentsInitializing {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  &.searchComponentsEditable {
+    cursor: grab;
+
+    .searchMain {
+      pointer-events: none;
+      outline: 2px dashed rgba(255, 255, 255, 0.5);
+      border-radius: $radius-lg;
+      padding: 20px;
+    }
+  }
+}
+
+.searchStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Search Type Toggles (Web, Image, Translate)
+.searchTypeToggle {
+  display: flex;
+  gap: 20px;
+  padding-left: 24px;
+  margin-bottom: 4px;
+
+  .searchTypeOption {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    position: relative;
+    padding: 4px 0;
+    transition: all 0.3s;
+
+    &.searchTypeActive {
+      color: #fff;
+      font-weight: 600;
+      transform: scale(1.05);
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: $harmony-cyan;
+        border-radius: 2px;
+        box-shadow: 0 0 8px $harmony-cyan;
+      }
+    }
+
+    &:hover:not(.searchTypeActive) {
+      color: rgba(255, 255, 255, 0.9);
+    }
+  }
+}

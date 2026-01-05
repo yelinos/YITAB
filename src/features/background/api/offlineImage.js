@@ -43,7 +43,7 @@ export function getOfflineImage(type) {
   const randomImage = availableImages[Math.floor(Math.random() * availableImages.length)];
 
   const object = {
-    url: `src/assets/offline-images/${randomImage}.png`,
+    url: `/offline-images/${randomImage}.png`,
     type,
     photoInfo: {},
   };

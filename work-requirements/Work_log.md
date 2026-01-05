@@ -199,6 +199,33 @@ Next.js version: 15.5.4 (Webpack)
 - project-design/MODULE_DESIGN.md
 - work-requirements/Work_content.md
 
+
+完成时间: 2026-01-04 23:14
+完成任务:
+1. 阅读work-requirements文件夹下的AI_presets.md文件，然后完全依照AI_presets.md文件里的内容，对这个项目进行彻底的重构，保留所有功能，删除所有冗余无用的代码和文件
+
+主要变更:
+- src/features/search/Search.jsx
+- src/features/search/hooks/useSearchLayout.js
+- src/features/search/hooks/useSearchEngines.js
+- src/features/search/hooks/useSearchStyle.js
+- src/features/search/layout/utils.js
+- src/features/settings/scss/layoutPart02_pre.scss
+- src/features/settings/scss/layoutPart02_group01.scss
+- src/features/background/api/offlineImage.js
+- src/features/background/options/Custom.jsx
+- vite.config.mjs
+- index.html
+- public/icons/16x16.png
+- public/offline-images/1.png
+- .gitignore
+- project-design/ARCHITECTURE.md
+- project-design/MODULE_DESIGN.md
+- work-requirements/Work_content.md
+
+备注:
+- `npm run build` ✅（生成 `dist/` 与 `build/chrome`、`build/firefox`）
+
 备注:
 - 识别 Content API 的 403 响应中携带的 RateLimit 头，触发 `RateLimitExhaustedError` 并交由上层等待逻辑处理，避免在 Token 间无效轮询导致“死循环”。
 - 文档同步记录内容 API 额度耗尽的透传策略。
@@ -2224,4 +2251,3 @@ GET /repos/chipster6/BinDeployementTES/git/blobs/fcb5b1452fb6a8c35770fb89be3b05b
 - manualQueries.env: 17 条（+4）
 - manualQueries.other: 58 条（+26）
 - keyPatterns: 1 个（保持精准）
-

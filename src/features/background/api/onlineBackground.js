@@ -52,10 +52,8 @@ export async function getOnlineBackground(provider) {
             // Remove from buffer
             buffer.splice(validIndex, 1);
             setBuffer(buffer);
-            console.log(`[OnlineBG] Served from buffer (${buffer.length} left)`);
         } else {
             // Not in buffer, fetch directly
-            console.log('[OnlineBG] Buffer miss, fetching directly');
             selectedItem = await fetchNewBackground(provider);
         }
 
@@ -105,7 +103,6 @@ async function refillBuffer(provider) {
         const validItems = buffer.filter(item => isValidItem(item, provider));
 
         if (validItems.length < BUFFER_SIZE) {
-            console.log(`[OnlineBG] Refilling buffer (current: ${validItems.length}, target: ${BUFFER_SIZE})`);
             const newItem = await fetchNewBackground(provider);
             if (newItem) {
                 // Refresh buffer from storage to avoid race conditions (basic)

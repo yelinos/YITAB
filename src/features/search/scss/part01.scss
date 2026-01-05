@@ -1,0 +1,535 @@
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+@use 'sass:color';
+
+.searchBar {
+  display: flex;
+  position: relative;
+  align-items: center;
+  width: var(--search-length, 400px);
+  min-width: var(--search-length, 400px);
+  height: var(--textarea-height, var(--search-height, 52px));
+  min-height: var(--search-height, 52px);
+  padding: 0;
+  gap: 0;
+
+  // Glassmorphism Pill - 使用 CSS 变量控制透明度、模糊和圆角
+  --opacity-value: var(--search-opacity, 0.7);
+  --blur-value: var(--search-blur, 40px);
+  background: rgba(255, 255, 255, var(--opacity-value));
+  backdrop-filter: blur(var(--blur-value));
+  -webkit-backdrop-filter: blur(var(--blur-value));
+  border: 1px solid rgba(255, 255, 255, calc(0.1 + var(--opacity-value) * 0.3));
+  box-shadow:
+    0 8px 32px rgba(31, 38, 135, calc(0.05 + var(--opacity-value) * 0.15)),
+    inset 0 1px 1px rgba(255, 255, 255, calc(var(--opacity-value) * 0.5));
+  border-radius: var(--search-radius, calc(var(--search-height, 52px) / 2));
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  &:hover {
+    background: rgba(255, 255, 255, calc(var(--opacity-value) + 0.1));
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 40px rgba(31, 38, 135, calc(0.1 + var(--opacity-value) * 0.15)),
+      inset 0 1px 1px rgba(255, 255, 255, calc(var(--opacity-value) * 0.6));
+  }
+
+  &:focus-within {
+    background: rgba(255, 255, 255, calc(var(--opacity-value) + 0.15));
+    box-shadow:
+      0 16px 48px rgba(31, 38, 135, calc(0.12 + var(--opacity-value) * 0.18)),
+      inset 0 1px 2px rgba(255, 255, 255, calc(var(--opacity-value) * 0.7));
+  }
+
+  .dark & {
+    background: rgba(18, 22, 30, var(--opacity-value));
+    border: 1px solid rgba(255, 255, 255, calc(0.05 + var(--opacity-value) * 0.15));
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, calc(0.2 + var(--opacity-value) * 0.3)),
+      inset 0 1px 1px rgba(255, 255, 255, calc(var(--opacity-value) * 0.1));
+
+    &:hover {
+      background: rgba(18, 22, 30, calc(var(--opacity-value) + 0.08));
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, calc(0.25 + var(--opacity-value) * 0.35)),
+        inset 0 1px 1px rgba(255, 255, 255, calc(var(--opacity-value) * 0.12));
+    }
+
+    &:focus-within {
+      background: rgba(18, 22, 30, calc(var(--opacity-value) + 0.12));
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, calc(0.3 + var(--opacity-value) * 0.4)),
+        inset 0 1px 2px rgba(255, 255, 255, calc(var(--opacity-value) * 0.15));
+    }
+
+    input[type='text'],
+    textarea.searchTextarea {
+      color: rgba(255, 255, 255, 0.92);
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      &:-webkit-autofill,
+      &:-webkit-autofill:hover,
+      &:-webkit-autofill:focus {
+        -webkit-text-fill-color: rgba(255, 255, 255, 0.92);
+      }
+    }
+
+    textarea.searchTextarea {
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+
+      &::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.18);
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.28);
+        }
+      }
+    }
+
+    .searchIcons .navbarButton {
+      color: var(--engine-accent, rgba(255, 255, 255, 0.75)) !important;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
+      }
+    }
+
+    .searchClear {
+      color: rgba(255, 255, 255, 0.35);
+
+      &:hover {
+        color: rgba(255, 255, 255, 0.78);
+      }
+    }
+
+    .searchImageUpload {
+      color: rgba(255, 255, 255, 0.45);
+
+      &::before {
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+      }
+
+      &:hover {
+        color: rgba(255, 255, 255, 0.82);
+      }
+    }
+  }
+
+  input[type='text'],
+  textarea.searchTextarea {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 1.1rem;
+    font-weight: 500;
+    box-sizing: border-box;
+    padding: 0 8px 0 6px;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    color: #333;
+    caret-color: $harmony-blue;
+    box-shadow: none;
+
+    &::placeholder {
+      color: rgba(0, 0, 0, 0.4);
+      font-weight: 400;
+    }
+
+    &:focus,
+    &:focus-visible {
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-text-fill-color: #333;
+      -webkit-box-shadow: 0 0 0 1000px transparent inset;
+      box-shadow: 0 0 0 1000px transparent inset;
+      transition: background-color 9999s ease-out;
+    }
+  }
+
+  // Textarea 特殊样式 - 单行模式
+  textarea.searchTextarea {
+    resize: none;
+    overflow: hidden;
+    // 单行居中：使用 line-height 等于容器高度
+    line-height: var(--search-height, 52px);
+    padding-top: 0;
+    padding-bottom: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 2px;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.25);
+      }
+    }
+  }
+
+  // 多行扩展模式 - 放在基础样式之后确保优先级
+  &.searchBarExpanded {
+    border-radius: calc(var(--search-radius, calc(var(--search-height, 52px) / 2)) * 0.8);
+    align-items: stretch;
+    margin-top: var(--expand-offset, 0);
+    // 注意：不使用过渡动画，因为高度和偏移量需要同步变化，过渡会导致跳动
+    // 注意：不使用 overflow: hidden，否则会剪裁搜索引擎下拉列表
+
+    input[type='text'],
+    textarea.searchTextarea {
+      height: 100%;
+      max-height: 100%;
+    }
+
+    textarea.searchTextarea {
+      // 多行模式：恢复正常 line-height 和 padding
+      line-height: 1.5;
+      // 设置足够的 padding，确保内容不会被圆角裁剪
+      // 圆角大小约为 searchHeight / 2.5 ≈ 21px，padding 需要大于这个值
+      padding-top: calc(var(--search-height, 52px) / 2.5 + 4px);
+      padding-bottom: calc(var(--search-height, 52px) / 2.5 + 4px);
+      overflow-y: auto;
+      // 确保内容被裁剪在 textarea 内部
+      overflow-x: hidden;
+    }
+
+    .searchIcons {
+      display: flex;
+      align-items: flex-start;
+      padding-top: calc((var(--search-height, 52px) - clamp(28px, calc(var(--search-height, 52px) * 0.9), 42px)) / 2);
+      height: auto;
+      align-self: stretch;
+    }
+
+    .searchSubmit {
+      align-self: stretch;
+      height: auto;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: calc((var(--search-height, 52px) - 26px) / 2);
+
+      svg {
+        margin-bottom: 0;
+      }
+
+      &::after,
+      &::before {
+        border-radius: 0 calc(var(--search-height, 52px) / 2.5) calc(var(--search-height, 52px) / 2.5) 0;
+      }
+    }
+  }
+}
+
+.searchInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  align-self: stretch;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  // 图片模式下为相机按钮留出空间
+  &.searchInputWrapWithCamera {
+    textarea.searchTextarea {
+      padding-right: 38px;
+    }
+  }
+
+  // 多行模式
+  &.searchInputWrapMultiline {
+    align-items: stretch;
+    overflow: visible;
+
+    textarea.searchTextarea {
+      align-self: stretch;
+      height: 100%;
+      max-height: 100%;
+      overflow-y: auto !important;
+    }
+
+    .searchClear {
+      top: calc(var(--search-height, 52px) / 2);
+    }
+
+    .searchImageUpload {
+      top: calc(var(--search-height, 52px) / 2);
+    }
+  }
+}
+
+.searchSubmit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 40px;
+  height: 100%;
+  padding: 0 3px 0 0;
+  border: none;
+  background: transparent;
+  color: $harmony-blue;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-right: 0;
+  transition: all 0.3s $ease-spring;
+  box-shadow: none;
+  pointer-events: none;
+
+  // hover时的底纹区域 - 从中间开始到右侧，同时作为可点击区域
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 16px;
+    background: rgba(10, 89, 247, 0.08);
+    border-radius: 0 26px 26px 0;
+    opacity: 0;
+    transition: all 0.3s $ease-spring;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  // 点击波纹效果
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 16px;
+    border-radius: 0 26px 26px 0;
+    background: radial-gradient(circle, rgba(10, 89, 247, 0.3) 0%, transparent 70%);
+    opacity: 0;
+    transform: scale(0.5);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  svg {
+    margin-left: 24px;
+    pointer-events: auto;
+    cursor: pointer;
+    width: 26px;
+    height: 26px;
+    transform-origin: center;
+    z-index: 1;
+    transition: all 0.3s $ease-spring;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+
+  &:hover {
+    &::after {
+      opacity: 1;
+      background: rgba(10, 89, 247, 0.15);
+      box-shadow: inset 0 0 20px rgba(10, 89, 247, 0.1);
+    }
+
+    svg {
+      animation: var(--anim-search-hover-name, searchHover)
+        var(--anim-search-hover-duration, 0.8s)
+        var(--anim-ease-interaction, #{$ease-spring})
+        forwards;
+      filter: drop-shadow(0 4px 12px rgba(10, 89, 247, 0.5));
+      color: color.adjust($harmony-blue, $lightness: -8%);
+    }
+  }
+
+  &:active {
+    &::after {
+      background: rgba(10, 89, 247, 0.2);
+      transform: scale(0.95);
+    }
+
+    &::before {
+      animation: var(--anim-search-ripple-name, searchRipple)
+        var(--anim-search-ripple-duration, 0.4s)
+        var(--anim-ease-entrance, ease-out)
+        forwards;
+    }
+
+    svg {
+      animation: var(--anim-search-bounce-name, searchBounce)
+        var(--anim-search-bounce-duration, 0.4s)
+        var(--anim-ease-interaction, #{$ease-spring});
+    }
+  }
+}
+
+// 搜索按钮悬浮动画
+@keyframes searchHover {
+  0% {
+    transform: scale(1) rotate(0deg) translateY(0);
+  }
+
+  20% {
+    transform: scale(1.25) rotate(-12deg) translateY(-2px);
+  }
+
+  40% {
+    transform: scale(1.35) rotate(15deg) translateY(-4px);
+  }
+
+  60% {
+    transform: scale(1.28) rotate(-8deg) translateY(-3px);
+  }
+
+  80% {
+    transform: scale(1.32) rotate(5deg) translateY(-3px);
+  }
+
+  100% {
+    transform: scale(1.3) rotate(0deg) translateY(-2px);
+  }
+}
+
+@keyframes searchHoverPulse {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+
+  50% {
+    transform: scale(1.18) translateY(-3px);
+  }
+
+  100% {
+    transform: scale(1.08) translateY(-1px);
+  }
+}
+
+@keyframes searchHoverSpin {
+  0% {
+    transform: rotate(0deg) scale(1) translateY(0);
+  }
+
+  60% {
+    transform: rotate(220deg) scale(1.25) translateY(-3px);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1.1) translateY(-2px);
+  }
+}
+
+// 搜索按钮波纹动画
+@keyframes searchRipple {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.8);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes searchRippleFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  35% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes searchRippleRing {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.6);
+  }
+
+  70% {
+    opacity: 0.25;
+    transform: scale(1.1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+// 搜索按钮弹跳动画
+@keyframes searchBounce {
+  0% {
+    transform: scale(1.15) rotate(8deg);
+  }
+
+  30% {
+    transform: scale(0.85) rotate(-5deg);
+  }
+
+  50% {
+    transform: scale(1.1) rotate(3deg);
+  }
+
+  70% {
+    transform: scale(0.95) rotate(-2deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes searchBounceSqueeze {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  35% {
+    transform: scale(0.85, 1.08) rotate(-6deg);
+  }
+
+  70% {
+    transform: scale(1.06, 0.96) rotate(4deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes searchBounceTwist {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  40% {
+    transform: scale(1.05) rotate(12deg);
+  }
+
+  80% {
+    transform: scale(0.98) rotate(-6deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}

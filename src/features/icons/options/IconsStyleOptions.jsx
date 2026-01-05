@@ -1,7 +1,8 @@
 import variables from 'config/variables';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 
-import { Slider } from 'components/Form/Settings';
+import { Slider, Switch } from 'components/Form/Settings';
+import EventBus from 'utils/eventbus';
 
 import values from 'utils/data/slider_values.json';
 
@@ -10,6 +11,25 @@ import './iconsStyleOptions.scss';
 const ICONS_SECTION = 'modals.main.settings.sections.icons';
 
 const IconsStyleOptions = memo(() => {
+    const [labelsVisible, setLabelsVisible] = useState(
+        () => localStorage.getItem('iconLabelVisible') !== 'false',
+    );
+    const [customLabelColor, setCustomLabelColor] = useState(
+        () => localStorage.getItem('iconLabelColorCustom') === 'true',
+    );
+    const [labelColor, setLabelColor] = useState(() => {
+        const stored = localStorage.getItem('iconLabelColor') || '#444444';
+        return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(stored) ? stored : '#444444';
+    });
+
+    const updateLabelColor = (event) => {
+        const nextValue = event?.target?.value;
+        if (!nextValue) return;
+        setLabelColor(nextValue);
+        localStorage.setItem('iconLabelColor', nextValue);
+        EventBus.emitBuffered('refresh', 'icons');
+    };
+
     return (
         <div className="icons-style-options-wrapper">
             {/* 显示区域尺寸 */}
@@ -79,6 +99,67 @@ const IconsStyleOptions = memo(() => {
                         autoHideSettings={true}
                         compact={true}
                     />
+                </div>
+            </div>
+
+            {/* 名称文字 */}
+            <div className="icons-style-section">
+                <div className="icons-style-section-title">名称文字</div>
+                <div className="icons-style-sliders-container">
+                    <Switch
+                        name="iconLabelVisible"
+                        category="icons"
+                        defaultValue={true}
+                        text={variables.getMessage(`${ICONS_SECTION}.style.label_visible`) || '显示名称'}
+                        onChange={setLabelsVisible}
+                    />
+                    <Slider
+                        title={variables.getMessage(`${ICONS_SECTION}.style.label_scale`) || '文字大小'}
+                        name="iconLabelScale"
+                        min="70"
+                        max="160"
+                        step="5"
+                        default="100"
+                        display="%"
+                        category="icons"
+                        liveUpdate={true}
+                        autoHideSettings={true}
+                        compact={true}
+                        disabled={!labelsVisible}
+                    />
+                    <Slider
+                        title={variables.getMessage(`${ICONS_SECTION}.style.label_opacity`) || '文字透明度'}
+                        name="iconLabelOpacity"
+                        min="0"
+                        max="100"
+                        step="5"
+                        default="100"
+                        display="%"
+                        category="icons"
+                        liveUpdate={true}
+                        autoHideSettings={true}
+                        compact={true}
+                        disabled={!labelsVisible}
+                    />
+                    <Switch
+                        name="iconLabelColorCustom"
+                        category="icons"
+                        defaultValue={false}
+                        text={variables.getMessage(`${ICONS_SECTION}.style.label_color`) || '自定义文字颜色'}
+                        onChange={setCustomLabelColor}
+                        disabled={!labelsVisible}
+                    />
+                    <div className={`icons-style-color-row ${(!labelsVisible || !customLabelColor) ? 'is-disabled' : ''}`}>
+                        <div className="icons-style-color-row-title">文字颜色</div>
+                        <input
+                            type="color"
+                            className="icons-style-color-input"
+                            value={labelColor}
+                            onChange={updateLabelColor}
+                            disabled={!labelsVisible || !customLabelColor}
+                            aria-label="文字颜色"
+                        />
+                    </div>
                 </div>
             </div>
         </div>

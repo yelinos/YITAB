@@ -4,86 +4,54 @@ import path from 'path';
 import fs from 'fs';
 import progress from 'vite-plugin-progress';
 
-const isProd = process.env.NODE_ENV === 'production';
-
-const prepareBuilds = () => ({
+const prepareBuilds = ({ enabled }) => ({
   name: 'prepareBuilds',
   buildEnd() {
-    if (isProd) {
-      // make directories if not exist
-      fs.mkdirSync(path.resolve(__dirname, './build'), { recursive: true });
-      fs.mkdirSync(path.resolve(__dirname, './dist'), { recursive: true });
-
-      // chrome
-      fs.mkdirSync(path.resolve(__dirname, './build/chrome'), { recursive: true });
-      fs.copyFileSync(
-        path.resolve(__dirname, './manifest/chrome.json'),
-        path.resolve(__dirname, './build/chrome/manifest.json'),
-      );
-      fs.copyFileSync(
-        path.resolve(__dirname, './manifest/background.js'),
-        path.resolve(__dirname, './build/chrome/background.js'),
-      );
-      fs.cpSync(
-        path.resolve(__dirname, './manifest/_locales'),
-        path.resolve(__dirname, './build/chrome/_locales'),
-        { recursive: true },
-      );
-      fs.cpSync(path.resolve(__dirname, './dist'), path.resolve(__dirname, './build/chrome/'), {
-        recursive: true,
-      });
-      fs.cpSync(
-        path.resolve(__dirname, './src/assets/icons'),
-        path.resolve(__dirname, './build/chrome/icons'),
-        { recursive: true },
-      );
-      fs.mkdirSync(path.resolve(__dirname, './build/chrome/src/assets'), { recursive: true });
-      fs.cpSync(
-        path.resolve(__dirname, './src/assets'),
-        path.resolve(__dirname, './build/chrome/src/assets'),
-        { recursive: true },
-      );
-
-      // firefox
-      fs.mkdirSync(path.resolve(__dirname, './build/firefox'), { recursive: true });
-      fs.copyFileSync(
-        path.resolve(__dirname, './manifest/firefox.json'),
-        path.resolve(__dirname, './build/firefox/manifest.json'),
-      );
-      fs.copyFileSync(
-        path.resolve(__dirname, './manifest/background.js'),
-        path.resolve(__dirname, './build/firefox/background.js'),
-      );
-      fs.cpSync(path.resolve(__dirname, './dist'), path.resolve(__dirname, './build/firefox/'), {
-        recursive: true,
-      });
-      fs.cpSync(
-        path.resolve(__dirname, './src/assets/icons'),
-        path.resolve(__dirname, './build/firefox/icons'),
-        { recursive: true },
-      );
-      fs.cpSync(
-        path.resolve(__dirname, './src/assets'),
-        path.resolve(__dirname, './build/firefox/src/assets'),
-        { recursive: true },
-      );
-
-      //todo: fix this
-      // temp copy src for /dist too
-      fs.cpSync(
-        path.resolve(__dirname, './src/assets'),
-        path.resolve(__dirname, './dist/src/assets'),
-        { recursive: true },
-      );
+    if (!enabled) {
+      return;
     }
+
+    const buildDir = path.resolve(__dirname, './build');
+    const distDir = path.resolve(__dirname, './dist');
+    if (!fs.existsSync(distDir)) {
+      return;
+    }
+
+    fs.rmSync(buildDir, { recursive: true, force: true });
+    fs.mkdirSync(buildDir, { recursive: true });
+
+    const copyBuild = ({ browser, manifestFile, includeLocales = false }) => {
+      const outDir = path.resolve(buildDir, browser);
+      fs.mkdirSync(outDir, { recursive: true });
+
+      fs.copyFileSync(path.resolve(__dirname, manifestFile), path.resolve(outDir, './manifest.json'));
+      fs.copyFileSync(
+        path.resolve(__dirname, './manifest/background.js'),
+        path.resolve(outDir, './background.js'),
+      );
+
+      if (includeLocales) {
+        fs.cpSync(path.resolve(__dirname, './manifest/_locales'), path.resolve(outDir, './_locales'), {
+          recursive: true,
+        });
+      }
+
+      fs.cpSync(distDir, outDir, { recursive: true });
+    };
+
+    copyBuild({ browser: 'chrome', manifestFile: './manifest/chrome.json', includeLocales: true });
+    copyBuild({ browser: 'firefox', manifestFile: './manifest/firefox.json' });
   },
 });
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const isProd = mode === 'production';
+  const shouldPrepareBuilds = command === 'build' && isProd;
+
   return {
     define: { __APP_ENV__: JSON.stringify(env.APP_ENV) },
-    plugins: [react(), prepareBuilds(), progress()],
+    plugins: [react(), prepareBuilds({ enabled: shouldPrepareBuilds }), progress()],
     server: { open: true, hmr: { protocol: 'ws', host: 'localhost' } },
     build: {
       target: 'esnext', // Use modern JavaScript features
@@ -101,7 +69,6 @@ export default defineConfig(({ command, mode }) => {
         '@': path.resolve(__dirname, './src'),
         i18n: path.resolve(__dirname, './src/i18n'),
         components: path.resolve(__dirname, './src/components'),
-        assets: path.resolve(__dirname, './src/assets'),
         config: path.resolve(__dirname, './src/config'),
         features: path.resolve(__dirname, './src/features'),
         lib: path.resolve(__dirname, './src/lib'),

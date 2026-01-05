@@ -59,7 +59,7 @@ const CustomSettings = memo(() => {
       .map((id) => ({
         kind: 'offline',
         id,
-        url: `src/assets/offline-images/${id}.png`,
+        url: `/offline-images/${id}.png`,
       }));
   }, [hiddenOffline, offlineImageIds]);
 

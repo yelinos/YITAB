@@ -1,0 +1,581 @@
+@use 'sass:color';
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+
+.settings-layout,
+.settings-group-card {
+
+  .btn-settings,
+  .btn-default {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--settings-surface);
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    .dark & {
+      background: rgba(255, 255, 255, 0.08);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    svg {
+      font-size: 1rem;
+    }
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--settings-border);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    &:hover {
+      background: var(--settings-surface);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    svg {
+      font-size: 1rem;
+    }
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: var(--settings-surface);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .dark & {
+      background: rgba(255, 255, 255, 0.08);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    svg {
+      font-size: 1.1rem;
+    }
+  }
+
+  .settings-slider {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--settings-border);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(244, 247, 252, 0.92));
+    box-shadow: 0 6px 14px rgba(15, 22, 38, 0.06);
+    flex: 1 1 320px;
+    min-width: 240px;
+    max-width: 420px;
+    overflow: visible;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 0%, rgba(10, 89, 247, 0.06), transparent 60%);
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      border-color: rgba(10, 89, 247, 0.18);
+      box-shadow: var(--settings-shadow-md);
+    }
+
+    &:focus-within {
+      border-color: rgba(10, 89, 247, 0.35);
+      box-shadow: 0 14px 32px rgba(10, 89, 247, 0.18);
+    }
+
+    .dark & {
+      background: linear-gradient(160deg, rgba(22, 26, 34, 0.92), rgba(17, 21, 28, 0.9));
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+
+      &::before {
+        background: radial-gradient(circle at 85% 0%, rgba(72, 148, 255, 0.16), transparent 60%);
+      }
+    }
+  }
+
+  .settings-slider.is-compact {
+    padding: 7px 12px 9px;
+    gap: 5px;
+
+    .settings-slider-head {
+      gap: 7px;
+    }
+
+    .settings-slider-title {
+      font-size: 0.88rem;
+    }
+
+    .settings-slider-meta {
+      gap: 5px;
+    }
+
+    .settings-slider-value {
+      padding: 2px 7px;
+      font-size: 0.71rem;
+    }
+
+    .settings-slider-select {
+      height: 23px;
+      padding: 0 7px;
+      font-size: 0.71rem;
+    }
+
+    .settings-slider-reset {
+      height: 23px;
+      padding: 0 7px;
+      font-size: 0.71rem;
+    }
+
+    .MuiSlider-root {
+      padding: 3px 0 8px;
+    }
+
+    .MuiSlider-markLabel {
+      display: none;
+    }
+  }
+
+  .scale-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .settings-row-scale .scale-sliders {
+    padding-right: 6px;
+    box-sizing: border-box;
+  }
+
+  .scale-sliders-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--settings-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .scale-sliders .settings-slider {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .settings-slider.is-selected {
+    border-color: rgba(10, 89, 247, 0.35);
+    box-shadow: 0 12px 26px rgba(10, 89, 247, 0.14);
+  }
+
+  .settings-slider.is-disabled {
+    opacity: 0.72;
+  }
+
+  .settings-slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .settings-slider-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .settings-slider-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .settings-slider-value {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--settings-accent);
+    background: rgba(10, 89, 247, 0.12);
+    border: 1px solid rgba(10, 89, 247, 0.2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .settings-slider-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--settings-border);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--settings-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+      transform 0.12s ease;
+
+    svg {
+      font-size: 0.95rem;
+    }
+
+    &:hover {
+      color: var(--settings-accent);
+      border-color: rgba(10, 89, 247, 0.28);
+      background: rgba(10, 89, 247, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba(10, 89, 247, 0.35);
+      outline-offset: 2px;
+    }
+
+    .dark & {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.75);
+
+      &:hover {
+        color: #cfe2ff;
+        border-color: rgba(72, 148, 255, 0.35);
+        background: rgba(72, 148, 255, 0.12);
+      }
+    }
+  }
+
+  .settings-slider-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--settings-border);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--settings-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+      transform 0.12s ease;
+
+    &:hover {
+      color: var(--settings-accent);
+      border-color: rgba(10, 89, 247, 0.28);
+      background: rgba(10, 89, 247, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba(10, 89, 247, 0.35);
+      outline-offset: 2px;
+    }
+
+    &.is-active {
+      color: #fff;
+      border-color: transparent;
+      background: var(--settings-accent);
+      box-shadow: 0 6px 14px rgba(10, 89, 247, 0.25);
+    }
+
+    .dark & {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.75);
+
+      &:hover {
+        color: #cfe2ff;
+        border-color: rgba(72, 148, 255, 0.35);
+        background: rgba(72, 148, 255, 0.12);
+      }
+
+      &.is-active {
+        background: color.adjust($harmony-blue, $lightness: 5%);
+        border-color: transparent;
+        color: #fff;
+      }
+    }
+  }
+
+  // MUI Select 下拉菜单样式覆盖
+  .MuiFormControl-root {
+    min-width: 120px;
+
+    .MuiInputLabel-root {
+      display: none;
+    }
+
+    .MuiOutlinedInput-root {
+      height: 32px;
+      border-radius: 999px;
+      background: var(--settings-surface);
+      border: none;
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.08);
+      }
+
+      .MuiOutlinedInput-notchedOutline {
+        border: none !important;
+      }
+
+      &.Mui-focused {
+        background: var(--settings-surface);
+        box-shadow: inset 0 0 0 2px var(--settings-accent);
+      }
+
+      .MuiSelect-select {
+        padding: 0 32px 0 14px;
+        display: flex;
+        align-items: center;
+        font-weight: 500;
+      }
+
+      .MuiSelect-icon {
+        right: 8px;
+        color: var(--settings-muted);
+      }
+
+      .dark & {
+        background: rgba(255, 255, 255, 0.08);
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+      }
+    }
+  }
+
+  // Checkbox 样式
+  .MuiCheckbox-root {
+    color: var(--settings-muted);
+    padding: 6px;
+
+    &.Mui-checked {
+      color: var(--settings-accent);
+    }
+  }
+
+  // Slider 样式
+  .MuiSlider-root {
+    color: var(--settings-accent);
+    height: 6px;
+    padding: 10px 4px 24px;
+    width: 100% !important;
+    position: relative;
+    z-index: 1;
+    margin: 0 !important;
+
+    .MuiSlider-thumb {
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border: 2px solid var(--settings-accent);
+      box-shadow: 0 4px 10px rgba(10, 89, 247, 0.18);
+      transition: box-shadow 0.12s ease;
+      position: absolute;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+
+      &:hover,
+      &.Mui-focusVisible {
+        box-shadow: 0 0 0 4px rgba(10, 89, 247, 0.12), 0 4px 10px rgba(10, 89, 247, 0.18);
+      }
+
+      &::after {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--settings-accent);
+      }
+
+      &.Mui-active {
+        transform: translate(-50%, -50%) scale(1.05);
+        box-shadow: 0 6px 12px rgba(10, 89, 247, 0.2);
+        transition: none;
+      }
+    }
+
+    .MuiSlider-track {
+      border: none;
+      border-radius: 999px;
+      height: 6px;
+      background: linear-gradient(90deg, rgba(10, 89, 247, 0.95), rgba(87, 140, 255, 0.95));
+      box-shadow: none;
+      transition: none;
+    }
+
+    .MuiSlider-rail {
+      background: rgba(15, 22, 38, 0.12);
+      opacity: 1;
+      border-radius: 999px;
+      height: 6px;
+    }
+
+    .MuiSlider-mark {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(15, 22, 38, 0.12);
+    }
+
+    .MuiSlider-markActive {
+      background: var(--settings-accent);
+      box-shadow: none;
+    }
+
+    .MuiSlider-markLabel {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--settings-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .MuiSlider-markLabel:first-of-type:not(:only-of-type) {
+      transform: translateX(8px);
+    }
+
+    .MuiSlider-markLabel:last-of-type:not(:only-of-type) {
+      transform: translateX(-8px);
+    }
+
+    .MuiSlider-valueLabel {
+      background: rgba(255, 255, 255, 0.95);
+      color: #101216;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 8px 18px rgba(15, 22, 38, 0.18);
+      backdrop-filter: blur(6px);
+      transform: translateY(-10px) scale(0.92);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      will-change: transform, opacity;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .MuiSlider-valueLabelOpen {
+      animation: harmonySliderPop 0.2s ease-out forwards;
+    }
+
+    .dark & {
+      .MuiSlider-track {
+        background: linear-gradient(90deg, rgba(72, 148, 255, 0.95), rgba(138, 190, 255, 0.95));
+        box-shadow: 0 8px 18px rgba(72, 148, 255, 0.28);
+      }
+
+      .MuiSlider-rail,
+      .MuiSlider-mark {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .MuiSlider-markLabel {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .MuiSlider-thumb {
+        background: rgba(20, 24, 32, 0.9);
+        border-color: rgba(72, 148, 255, 0.95);
+
+        &::after {
+          background: rgba(138, 190, 255, 0.95);
+        }
+      }
+
+      .MuiSlider-valueLabel {
+        background: rgba(18, 22, 30, 0.9);
+        color: #f5f7fa;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      }
+    }
+  }
+}

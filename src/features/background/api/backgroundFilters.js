@@ -68,19 +68,16 @@ export function getBackgroundFilterStyle() {
 }
 
 /**
- * Generates styles for the background filter overlay
- * Uses backdrop-filter for blur and additional effects, and background-color for brightness
- * @returns {Object} Style object with backdropFilter and backgroundColor
+ * Generates the filter string for image backgrounds.
+ * Uses `filter` on the background element itself (cheaper than full-screen `backdrop-filter`).
+ * Brightness is handled by `getBackgroundOverlayStyle()` to preserve existing behavior.
+ * @returns {string} The filter CSS string (or `none`)
  */
-export function getBackgroundOverlayStyle() {
-  const blur = localStorage.getItem('blur') || '0';
-  const brightness = resolveBrightnessValue();
+export function getBackgroundImageFilterStyle() {
+  const blur = Number(localStorage.getItem('blur') || '0');
   const storedFilters = localStorage.getItem('backgroundFilters');
   const legacyFilter = localStorage.getItem('backgroundFilter');
   const legacyAmount = localStorage.getItem('backgroundFilterAmount') || '100';
-
-  // Build backdrop-filter string for blur and other effects
-  let backdropFilterString = `blur(${blur}px)`;
 
   const filters =
     storedFilters !== null
@@ -91,6 +88,11 @@ export function getBackgroundOverlayStyle() {
   const useLegacyAmount = storedFilters === null;
   const seen = new Set();
 
+  const parts = [];
+  if (Number.isFinite(blur) && blur > 0) {
+    parts.push(`blur(${blur}px)`);
+  }
+
   filters.forEach((filter) => {
     if (!filter || filter === 'none' || seen.has(filter)) {
       return;
@@ -100,8 +102,25 @@ export function getBackgroundOverlayStyle() {
     if (!Number.isFinite(amount)) {
       return;
     }
-    backdropFilterString += ` ${filter}(${amount}%)`;
+
+    const defaultAmount = FILTER_DEFAULTS[filter];
+    if (typeof defaultAmount === 'number' && defaultAmount === amount) {
+      return;
+    }
+
+    parts.push(`${filter}(${amount}%)`);
   });
+
+  return parts.length ? parts.join(' ') : 'none';
+}
+
+/**
+ * Generates styles for the background brightness overlay.
+ * Uses background-color for brightness (black overlay for darkening).
+ * @returns {Object} Style object with backgroundColor
+ */
+export function getBackgroundOverlayStyle() {
+  const brightness = resolveBrightnessValue();
 
   // Calculate brightness overlay (black overlay for darkening)
   // brightness 100% = no overlay (opacity 0)
@@ -110,8 +129,6 @@ export function getBackgroundOverlayStyle() {
   const overlayOpacity = (100 - brightnessValue) / 100;
 
   return {
-    backdropFilter: backdropFilterString,
-    WebkitBackdropFilter: backdropFilterString, // Safari support
     backgroundColor: `rgba(0, 0, 0, ${overlayOpacity})`,
   };
 }

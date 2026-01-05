@@ -1,5 +1,190 @@
 import variables from 'config/variables';
 
+const requestIdle = (callback, { timeout = 1500 } = {}) => {
+  if (typeof window === 'undefined') return null;
+  if (typeof window.requestIdleCallback === 'function') {
+    return window.requestIdleCallback(callback, { timeout });
+  }
+  const id = window.setTimeout(() => callback({ didTimeout: true, timeRemaining: () => 0 }), 0);
+  return { __fallback: true, id };
+};
+
+const cancelIdle = (handle) => {
+  if (!handle || typeof window === 'undefined') return;
+  if (handle.__fallback) {
+    window.clearTimeout(handle.id);
+    return;
+  }
+  if (typeof window.cancelIdleCallback === 'function') {
+    window.cancelIdleCallback(handle);
+  }
+};
+
+const setVarIfChanged = (el, name, value) => {
+  if (!el) return;
+  if (el.style.getPropertyValue(name) === value) {
+    return;
+  }
+  el.style.setProperty(name, value);
+};
+
+const upsertStyleTag = (id, cssText) => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const trimmed = typeof cssText === 'string' ? cssText.trim() : '';
+  const existing = document.getElementById(id);
+
+  if (!trimmed) {
+    existing?.remove();
+    return;
+  }
+
+  const el = existing || document.createElement('style');
+  if (!existing) {
+    el.id = id;
+    document.head.appendChild(el);
+  }
+  if (el.textContent !== trimmed) {
+    el.textContent = trimmed;
+  }
+};
+
+const scheduleTimeout = (callback, delay = 0) => {
+  if (typeof window === 'undefined') return null;
+  const id = window.setTimeout(callback, delay);
+  return { __fallback: true, id };
+};
+
+let pendingNonCriticalHandle = null;
+let pendingFontHandle = null;
+let lastAnimationVars = Object.create(null);
+
+const ALLOWED_ENGLISH_FONTS = [
+  'system',
+  'Lexend Deca',
+  'Montserrat',
+  'Arial',
+  'Helvetica',
+  'Georgia',
+  'Times New Roman',
+];
+const ALLOWED_CHINESE_FONTS = [
+  'system',
+  'KaiTi',
+  'STKaiti',
+  'SimSun',
+  'Microsoft YaHei',
+  'PingFang SC',
+  'Noto Serif SC',
+];
+const WEB_FONTS = ['Lexend Deca', 'Montserrat'];
+const LATIN_RANGE =
+  'U+0000-00FF, U+0100-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2070-209F, ' +
+  'U+20A0-20CF, U+2113, U+2122, U+2190-21FF, U+2C60-2C7F, U+A720-A7FF, ' +
+  'U+FEFF, U+FFFD';
+const SYSTEM_ENGLISH_FONTS = [
+  'SF Pro Text',
+  'SF Pro Display',
+  'Segoe UI',
+  'Helvetica Neue',
+  'Arial',
+  'Noto Sans',
+  'Roboto',
+  'Ubuntu',
+  'Cantarell',
+  'Fira Sans',
+  'Droid Sans',
+];
+const SYSTEM_CHINESE_FONTS = [
+  'PingFang SC',
+  'Hiragino Sans GB',
+  'Microsoft YaHei',
+  'SimSun',
+  'STHeiti',
+  'Heiti SC',
+  'WenQuanYi Micro Hei',
+  'Noto Sans CJK SC',
+  'Noto Sans SC',
+  'Source Han Sans SC',
+  'Noto Serif SC',
+];
+const GENERIC_FAMILIES = new Set([
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-serif',
+  'ui-sans-serif',
+  'ui-monospace',
+  'ui-rounded',
+  'emoji',
+  'math',
+  'fangsong',
+]);
+const FONT_WEIGHTS = [300, 400, 700];
+const WEIGHT_SUFFIXES = {
+  300: ['Light', 'Thin', 'ExtraLight', 'UltraLight', 'W3'],
+  400: ['Regular', 'Book', 'Normal', 'Roman', 'W4'],
+  700: ['SemiBold', 'Semibold', 'DemiBold', 'Medium', 'Bold', 'Black', 'W6', 'W7', 'W8'],
+};
+const LIGHT_UNSUPPORTED_CHINESE_FONTS = new Set(['KaiTi']);
+
+export function applyBootSettings() {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  const storedTheme = localStorage.getItem('theme');
+  const prefersDark = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  const isDark = storedTheme === 'dark' || (storedTheme === 'auto' && prefersDark);
+
+  const applyThemeClasses = (el) => {
+    if (!el) return;
+    el.classList.toggle('dark', isDark);
+    el.classList.toggle('light', !isDark);
+  };
+
+  applyThemeClasses(document.documentElement);
+  applyThemeClasses(document.body);
+
+  if (document.body) {
+    if (localStorage.getItem('animations') === 'false') {
+      document.body.classList.add('no-animations');
+    } else {
+      document.body.classList.remove('no-animations');
+    }
+  }
+
+  const clampScale = (value, min, max, fallback) => {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) {
+      return fallback;
+    }
+    return Math.min(max, Math.max(min, numeric));
+  };
+  const SCREEN_SCALE_MIN = 50;
+  const SCREEN_SCALE_MAX = 200;
+  const SETTINGS_SCALE_MIN = 80;
+  const SETTINGS_SCALE_MAX = 130;
+  const rawScreenScale = localStorage.getItem('screenScale');
+  const rawSettingsScale = localStorage.getItem('settingsScale');
+  const screenScale = clampScale(rawScreenScale ?? 100, SCREEN_SCALE_MIN, SCREEN_SCALE_MAX, 100);
+  const settingsScale = clampScale(
+    rawSettingsScale ?? 100,
+    SETTINGS_SCALE_MIN,
+    SETTINGS_SCALE_MAX,
+    100,
+  );
+
+  setVarIfChanged(document.documentElement, '--screen-scale', `${screenScale / 100}`);
+  setVarIfChanged(document.documentElement, '--settings-scale', `${settingsScale / 100}`);
+}
+
 export function applyAnimationSettings() {
   if (typeof document === 'undefined') {
     return;
@@ -12,8 +197,21 @@ export function applyAnimationSettings() {
   }
 
   const root = document.documentElement;
-  const setVar = (name, value) => root.style.setProperty(name, value);
-  const removeVar = (name) => root.style.removeProperty(name);
+  const setVar = (name, value) => {
+    const next = String(value);
+    if (lastAnimationVars[name] === next) {
+      return;
+    }
+    lastAnimationVars[name] = next;
+    root.style.setProperty(name, next);
+  };
+  const removeVar = (name) => {
+    if (!(name in lastAnimationVars) && root.style.getPropertyValue(name) === '') {
+      return;
+    }
+    delete lastAnimationVars[name];
+    root.style.removeProperty(name);
+  };
   const getBool = (key, fallback = true) => {
     const raw = localStorage.getItem(key);
     if (raw === null) return fallback;
@@ -175,7 +373,8 @@ export function applyAnimationSettings() {
  * It loads the settings from localStorage and applies them to the page.
  * @param hotreload - boolean
  */
-export function loadSettings(hotreload) {
+export function loadSettings(hotreload, options = {}) {
+  const { defer = false } = options;
   const storedTheme = localStorage.getItem('theme');
   const prefersDark = Boolean(
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
@@ -223,217 +422,180 @@ export function loadSettings(hotreload) {
     localStorage.removeItem('tabName');
   }
 
-  if (hotreload === true) {
-    // remove old custom stuff and add new
-    const custom = ['customcss', 'customfont'];
-    custom.forEach((element) => {
-      try {
-        document.head.removeChild(document.getElementById(element));
-      } catch {
-        // Disregard exception if custom stuff doesn't exist
-      }
-    });
-  }
+  const applyNonCriticalSettings = () => {
+    // `applyAnimationSettings()` is relatively expensive; avoid running it for hot reloads
+    // triggered by non-animation settings (theme/fonts/custom css).
+    if (hotreload !== true) {
+      applyAnimationSettings();
+    }
 
-  applyAnimationSettings();
+    // technically, this is text SHADOW, and not BORDER
+    const textBorder = localStorage.getItem('textBorder');
+    const center = document.getElementById('center');
+    if (center) {
+      center.classList.toggle('no-textBorder', textBorder === 'none');
+    }
 
-  // technically, this is text SHADOW, and not BORDER
-  // however it's a mess and we'll just leave it at this for now
-  const textBorder = localStorage.getItem('textBorder');
+    const css = localStorage.getItem('customcss');
+    upsertStyleTag('customcss', css || '');
 
-  // remove actual default shadow
-  if (textBorder === 'none') {
-    document.getElementById('center').classList.add('no-textBorder');
-  } else {
-    document.getElementById('center').classList.remove('no-textBorder');
-  }
+    const legacyFont = localStorage.getItem('font');
+    if (!localStorage.getItem('fontEnglish') && legacyFont) {
+      localStorage.setItem('fontEnglish', legacyFont);
+    }
+    if (!localStorage.getItem('fontChinese')) {
+      localStorage.setItem('fontChinese', 'system');
+    }
+    if (localStorage.getItem('font')) {
+      localStorage.removeItem('font');
+    }
+    if (localStorage.getItem('fontGoogle')) {
+      localStorage.removeItem('fontGoogle');
+    }
+    if (localStorage.getItem('fontstyle')) {
+      const legacyStyle = localStorage.getItem('fontstyle');
+      localStorage.setItem('fontItalic', legacyStyle === 'italic' || legacyStyle === 'oblique');
+      localStorage.removeItem('fontstyle');
+    }
 
-  const css = localStorage.getItem('customcss');
-  if (css) {
-    document.head.insertAdjacentHTML('beforeend', '<style id="customcss">' + css + '</style>');
-  }
-
-  const legacyFont = localStorage.getItem('font');
-  if (!localStorage.getItem('fontEnglish') && legacyFont) {
-    localStorage.setItem('fontEnglish', legacyFont);
-  }
-  if (!localStorage.getItem('fontChinese')) {
-    localStorage.setItem('fontChinese', 'system');
-  }
-  if (localStorage.getItem('font')) {
-    localStorage.removeItem('font');
-  }
-  if (localStorage.getItem('fontGoogle')) {
-    localStorage.removeItem('fontGoogle');
-  }
-  if (localStorage.getItem('fontstyle')) {
-    const legacyStyle = localStorage.getItem('fontstyle');
-    localStorage.setItem('fontItalic', legacyStyle === 'italic' || legacyStyle === 'oblique');
-    localStorage.removeItem('fontstyle');
-  }
-
-  const allowedEnglishFonts = [
-    'system',
-    'Lexend Deca',
-    'Montserrat',
-    'Arial',
-    'Helvetica',
-    'Georgia',
-    'Times New Roman',
-  ];
-  const allowedChineseFonts = [
-    'system',
-    'KaiTi',
-    'STKaiti',
-    'SimSun',
-    'Microsoft YaHei',
-    'PingFang SC',
-    'Noto Serif SC',
-  ];
-  const rawEnglish = localStorage.getItem('fontEnglish') || 'system';
-  const rawChinese = localStorage.getItem('fontChinese') || 'system';
-  const safeEnglish = allowedEnglishFonts.includes(rawEnglish) ? rawEnglish : 'system';
-  const safeChinese = allowedChineseFonts.includes(rawChinese) ? rawChinese : 'system';
-  if (safeEnglish !== rawEnglish) {
-    localStorage.setItem('fontEnglish', safeEnglish);
-  }
-  if (safeChinese !== rawChinese) {
-    localStorage.setItem('fontChinese', safeChinese);
-  }
-  let fontWeight = localStorage.getItem('fontweight') || 400;
-  const lightUnsupportedChineseFonts = new Set(['KaiTi']);
-  if (lightUnsupportedChineseFonts.has(safeChinese) && String(fontWeight) === '300') {
-    fontWeight = 400;
-    localStorage.setItem('fontweight', '400');
-  }
-  const fontStyle = localStorage.getItem('fontItalic') === 'true' ? 'italic' : 'normal';
-  const webFonts = ['Lexend Deca', 'Montserrat'];
-  const latinRange =
-    'U+0000-00FF, U+0100-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2070-209F, ' +
-    'U+20A0-20CF, U+2113, U+2122, U+2190-21FF, U+2C60-2C7F, U+A720-A7FF, ' +
-    'U+FEFF, U+FFFD';
-  const systemEnglishFonts = [
-    'SF Pro Text',
-    'SF Pro Display',
-    'Segoe UI',
-    'Helvetica Neue',
-    'Arial',
-    'Noto Sans',
-    'Roboto',
-    'Ubuntu',
-    'Cantarell',
-    'Fira Sans',
-    'Droid Sans',
-  ];
-  const systemChineseFonts = [
-    'PingFang SC',
-    'Hiragino Sans GB',
-    'Microsoft YaHei',
-    'SimSun',
-    'STHeiti',
-    'Heiti SC',
-    'WenQuanYi Micro Hei',
-    'Noto Sans CJK SC',
-    'Noto Sans SC',
-    'Source Han Sans SC',
-    'Noto Serif SC',
-  ];
-  const genericFamilies = new Set([
-    'serif',
-    'sans-serif',
-    'monospace',
-    'cursive',
-    'fantasy',
-    'system-ui',
-    'ui-serif',
-    'ui-sans-serif',
-    'ui-monospace',
-    'ui-rounded',
-    'emoji',
-    'math',
-    'fangsong',
-  ]);
-  const uniqueFonts = (list) => [...new Set(list.filter(Boolean))];
-  const formatFamily = (name) =>
-    genericFamilies.has(name) ? name : `'${name.replace(/'/g, "\\'")}'`;
-  const buildLocalSource = (list) =>
-    uniqueFonts(list).map((name) => `local('${name.replace(/'/g, "\\'")}')`).join(', ');
-  const fontWeights = [300, 400, 700];
-  const weightSuffixes = {
-    300: ['Light', 'Thin', 'ExtraLight', 'UltraLight', 'W3'],
-    400: ['Regular', 'Book', 'Normal', 'Roman', 'W4'],
-    700: ['SemiBold', 'Semibold', 'DemiBold', 'Medium', 'Bold', 'Black', 'W6', 'W7', 'W8'],
-  };
-  const expandWeightedNames = (names, weight) => {
-    const suffixes = weightSuffixes[weight] || [];
-    const expanded = [];
-    names.forEach((base) => {
-      suffixes.forEach((suffix) => {
-        expanded.push(`${base} ${suffix}`);
-        expanded.push(`${base}-${suffix}`);
+    const rawEnglish = localStorage.getItem('fontEnglish') || 'system';
+    const rawChinese = localStorage.getItem('fontChinese') || 'system';
+    const safeEnglish = ALLOWED_ENGLISH_FONTS.includes(rawEnglish) ? rawEnglish : 'system';
+    const safeChinese = ALLOWED_CHINESE_FONTS.includes(rawChinese) ? rawChinese : 'system';
+    if (safeEnglish !== rawEnglish) {
+      localStorage.setItem('fontEnglish', safeEnglish);
+    }
+    if (safeChinese !== rawChinese) {
+      localStorage.setItem('fontChinese', safeChinese);
+    }
+    let fontWeight = localStorage.getItem('fontweight') || 400;
+    if (LIGHT_UNSUPPORTED_CHINESE_FONTS.has(safeChinese) && String(fontWeight) === '300') {
+      fontWeight = 400;
+      localStorage.setItem('fontweight', '400');
+    }
+    const fontStyle = localStorage.getItem('fontItalic') === 'true' ? 'italic' : 'normal';
+    const uniqueFonts = (list) => [...new Set(list.filter(Boolean))];
+    const formatFamily = (name) =>
+      GENERIC_FAMILIES.has(name) ? name : `'${name.replace(/'/g, "\\'")}'`;
+    const buildLocalSource = (list) =>
+      uniqueFonts(list).map((name) => `local('${name.replace(/'/g, "\\'")}')`).join(', ');
+    const expandWeightedNames = (names, weight) => {
+      const suffixes = WEIGHT_SUFFIXES[weight] || [];
+      const expanded = [];
+      names.forEach((base) => {
+        suffixes.forEach((suffix) => {
+          expanded.push(`${base} ${suffix}`);
+          expanded.push(`${base}-${suffix}`);
+        });
+        expanded.push(base);
       });
-      expanded.push(base);
+      return uniqueFonts(expanded);
+    };
+    const buildWeightedSource = (names, weight) =>
+      buildLocalSource(expandWeightedNames(names, weight));
+    const buildWeightedFaces = (family, names, unicodeRange) =>
+      FONT_WEIGHTS
+        .map(
+          (weight) => `@font-face {
+            font-family: '${family}';
+            src: ${buildWeightedSource(names, weight)};
+            font-display: swap;
+            unicode-range: ${unicodeRange};
+            font-weight: ${weight};
+          }`,
+        )
+        .join('\n');
+
+    const englishCandidates =
+      safeEnglish === 'system'
+        ? SYSTEM_ENGLISH_FONTS
+        : [safeEnglish, ...SYSTEM_ENGLISH_FONTS];
+    const chineseCandidates =
+      safeChinese === 'system'
+        ? SYSTEM_CHINESE_FONTS
+        : [safeChinese, ...SYSTEM_CHINESE_FONTS];
+    const useEnglishAlias = !WEB_FONTS.includes(safeEnglish);
+    const englishFamily = useEnglishAlias ? 'YitabEnglish' : safeEnglish;
+    const chineseStack = uniqueFonts(chineseCandidates).map(formatFamily).join(', ');
+    const fallbackStack = [
+      'system-ui',
+      '-apple-system',
+      'BlinkMacSystemFont',
+      'Segoe UI',
+      'Helvetica Neue',
+      'Arial',
+      'PingFang SC',
+      'Hiragino Sans GB',
+      'Microsoft YaHei',
+      'SimSun',
+      'Noto Sans CJK SC',
+      'Noto Sans SC',
+      'Noto Serif SC',
+      'sans-serif',
+    ]
+      .map(formatFamily)
+      .join(', ');
+
+    const signature = JSON.stringify({
+      englishFamily,
+      chineseStack,
+      fontWeight,
+      fontStyle,
+      useEnglishAlias,
     });
-    return uniqueFonts(expanded);
-  };
-  const buildWeightedSource = (names, weight) =>
-    buildLocalSource(expandWeightedNames(names, weight));
-  const buildWeightedFaces = (family, names, unicodeRange) =>
-    fontWeights
-      .map(
-        (weight) => `@font-face {
-          font-family: '${family}';
-          src: ${buildWeightedSource(names, weight)};
-          font-display: swap;
-          unicode-range: ${unicodeRange};
-          font-weight: ${weight};
-        }`,
-      )
-      .join('\n');
 
-  const englishCandidates =
-    safeEnglish === 'system'
-      ? systemEnglishFonts
-      : [safeEnglish, ...systemEnglishFonts];
-  const chineseCandidates =
-    safeChinese === 'system'
-      ? systemChineseFonts
-      : [safeChinese, ...systemChineseFonts];
-  const useEnglishAlias = !webFonts.includes(safeEnglish);
-  const englishFamily = useEnglishAlias ? 'YitabEnglish' : safeEnglish;
-  const chineseStack = uniqueFonts(chineseCandidates).map(formatFamily).join(', ');
-  const fallbackStack = [
-    'system-ui',
-    '-apple-system',
-    'BlinkMacSystemFont',
-    'Segoe UI',
-    'Helvetica Neue',
-    'Arial',
-    'PingFang SC',
-    'Hiragino Sans GB',
-    'Microsoft YaHei',
-    'SimSun',
-    'Noto Sans CJK SC',
-    'Noto Sans SC',
-    'Noto Serif SC',
-    'sans-serif',
-  ]
-    .map(formatFamily)
-    .join(', ');
+    const existingFontTag = document.getElementById('customfont');
+    if (existingFontTag && existingFontTag.textContent && existingFontTag.getAttribute('data-font-sig') === signature) {
+      return;
+    }
 
-  document.head.insertAdjacentHTML(
-    'beforeend',
-    `
-      <style id='customfont'>
+    if (pendingFontHandle) {
+      cancelIdle(pendingFontHandle);
+      pendingFontHandle = null;
+    }
+
+    // Font CSS generation can be expensive; schedule it when the browser is idle so it doesn't
+    // interfere with interaction responsiveness in the settings UI.
+    pendingFontHandle = requestIdle(() => {
+      pendingFontHandle = null;
+      const customFontCss = `
         * {
           font-family: ${formatFamily(englishFamily)}, ${chineseStack}, ${fallbackStack} !important;
           font-weight: ${fontWeight} !important;
           font-style: ${fontStyle} !important;
         }
-        ${useEnglishAlias ? buildWeightedFaces('YitabEnglish', englishCandidates, latinRange) : ''}
-      </style>
-    `,
-  );
+        ${useEnglishAlias ? buildWeightedFaces('YitabEnglish', englishCandidates, LATIN_RANGE) : ''}
+      `;
+      upsertStyleTag('customfont', customFontCss);
+      const tag = document.getElementById('customfont');
+      if (tag) {
+        tag.setAttribute('data-font-sig', signature);
+      }
+    }, { timeout: 2500 });
+  };
+
+  const shouldDefer = defer === true;
+  if (pendingNonCriticalHandle) {
+    cancelIdle(pendingNonCriticalHandle);
+    pendingNonCriticalHandle = null;
+  }
+
+  const runNonCritical = () => {
+    pendingNonCriticalHandle = null;
+    applyNonCriticalSettings();
+  };
+
+  const handle = shouldDefer
+    ? (hotreload === true
+      ? scheduleTimeout(runNonCritical, 0)
+      : requestIdle(runNonCritical, { timeout: 2000 }))
+    : null;
+
+  pendingNonCriticalHandle = handle;
+
+  if (!shouldDefer) {
+    runNonCritical();
+  }
 
   const clampScale = (value, min, max, fallback) => {
     const numeric = Number(value);
@@ -463,11 +625,8 @@ export function loadSettings(hotreload) {
     localStorage.setItem('settingsScale', settingsScale);
   }
 
-  document.documentElement.style.setProperty('--screen-scale', `${screenScale / 100}`);
-  document.documentElement.style.setProperty('--settings-scale', `${settingsScale / 100}`);
+  setVarIfChanged(document.documentElement, '--screen-scale', `${screenScale / 100}`);
+  setVarIfChanged(document.documentElement, '--settings-scale', `${settingsScale / 100}`);
 
-  // everything below this shouldn't run on a hot reload event
-  if (hotreload === true) {
-    return;
-  }
+  return handle;
 }

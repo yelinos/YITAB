@@ -1,0 +1,61 @@
+@use 'sass:color';
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+
+
+.settings-layout {
+
+  .languageSettings,
+  .moreSettings {
+    background: var(--settings-surface);
+    border: 1px solid var(--settings-border);
+    border-radius: 16px;
+  }
+
+  .btn-settings,
+  .btn-secondary,
+  .btn-default {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .btn-icon {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
+
+.settings-empty-state {
+  padding: 32px 24px;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+
+  .settings-empty-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .settings-empty-subtitle {
+    color: var(--settings-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
+.settingsCard {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+// ========================================
+// 鸿蒙风格统一组件样式
+// ========================================
+
+// 按钮统一样式

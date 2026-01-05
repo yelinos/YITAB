@@ -110,6 +110,11 @@
   }
 }
 
+html[data-settings-open='true'] .settingsLauncher {
+  opacity: 0;
+  pointer-events: none;
+}
+
 // 点击波纹动画
 @keyframes settingsRipple {
   0% {

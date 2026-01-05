@@ -1,0 +1,335 @@
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+@use 'sass:color';
+
+
+
+@keyframes neonIconPulse {
+  0%, 100% { filter: drop-shadow(0 0 5px #00FFFF); }
+  50% { filter: drop-shadow(0 0 15px #00FFFF) drop-shadow(0 0 30px #00FFFF); }
+}
+
+// 霓虹预设选项动画
+@keyframes neonTypeFlicker {
+  0%, 100% { opacity: 1; }
+  33% { opacity: 0.9; }
+  66% { opacity: 0.95; }
+}
+
+@keyframes neonTypeSelect {
+  0% {
+    transform: scale(1);
+    text-shadow: 0 0 5px #FF00FF;
+  }
+  30% {
+    transform: scale(1.15) skewX(-2deg);
+    text-shadow: 0 0 20px #FF00FF, 0 0 40px #FF00FF, 0 0 60px #FF00FF;
+  }
+  60% {
+    transform: scale(1.08) skewX(1deg);
+  }
+  100% {
+    transform: scale(1.05) skewX(0);
+    text-shadow: 0 0 5px #FF00FF, 0 0 10px #FF00FF, 0 0 20px #FF00FF, 0 0 40px #FF00FF;
+  }
+}
+
+@keyframes neonTypeBorderPulse {
+  0%, 100% {
+    border-color: rgba(255, 0, 255, 0.8);
+    box-shadow: 0 0 8px rgba(255, 0, 255, 0.6), 0 0 16px rgba(255, 0, 255, 0.4), inset 0 0 8px rgba(255, 0, 255, 0.2);
+  }
+  50% {
+    border-color: rgba(0, 255, 255, 0.8);
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.7), 0 0 24px rgba(0, 255, 255, 0.5), inset 0 0 12px rgba(0, 255, 255, 0.3);
+  }
+}
+
+@keyframes neonIndicatorFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+// 糖果预设 - 甜美可爱风格
+.searchPreset-candy {
+  .searchBar {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 182, 193, calc(var(--opacity-value) + 0.1)) 0%,
+      rgba(255, 218, 233, calc(var(--opacity-value) + 0.05)) 30%,
+      rgba(221, 160, 221, calc(var(--opacity-value) + 0.05)) 70%,
+      rgba(255, 182, 193, calc(var(--opacity-value) + 0.1)) 100%
+    ) !important;
+    border: 3px solid rgba(255, 105, 180, 0.6) !important;
+    box-shadow:
+      0 8px 30px rgba(255, 105, 180, 0.35),
+      0 4px 15px rgba(255, 182, 193, 0.5),
+      inset 0 2px 4px rgba(255, 255, 255, 0.6),
+      inset 0 -2px 4px rgba(255, 105, 180, 0.2) !important;
+    animation:
+      var(--anim-preset-float-name, presetFloatIdle)
+        var(--anim-preset-float-duration, 6s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite,
+      var(--anim-candy-float-name, candyFloat)
+        var(--anim-candy-float-duration, 4s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
+
+    // 糖果装饰
+    &::before {
+      content: '🍭';
+      position: absolute;
+      top: -15px;
+      left: 20px;
+      font-size: 18px;
+      animation: var(--anim-candy-bounce-left-name, candyBounceLeft)
+        var(--anim-candy-bounce-left-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    &::after {
+      content: '🍬';
+      position: absolute;
+      bottom: -15px;
+      right: 25px;
+      font-size: 16px;
+      animation: var(--anim-candy-bounce-right-name, candyBounceRight)
+        var(--anim-candy-bounce-right-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        var(--anim-candy-bounce-right-delay, 0.3s)
+        infinite;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    &:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow:
+        0 15px 40px rgba(255, 105, 180, 0.45),
+        0 8px 20px rgba(255, 182, 193, 0.6),
+        inset 0 2px 6px rgba(255, 255, 255, 0.7) !important;
+    }
+
+    input, textarea {
+      color: #C71585 !important;
+      font-weight: 500;
+      &::placeholder {
+        color: rgba(199, 21, 133, 0.5) !important;
+      }
+    }
+  }
+
+  .searchTypeToggle .searchTypeOption {
+    color: rgba(199, 21, 133, 0.8);
+    font-weight: 600;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+    position: relative;
+    overflow: visible;
+
+    // 爱心装饰
+    &::before {
+      content: '♡';
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      font-size: 10px;
+      color: rgba(255, 105, 180, 0.4);
+      opacity: 0;
+      transform: scale(0.5) rotate(-20deg);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    &:hover::before {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    &.searchTypeActive {
+      color: #FF1493;
+      transform: scale(1.15);
+      animation:
+        var(--anim-default-type-select-name, defaultTypeSelect)
+          var(--anim-default-type-select-duration, 0.5s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1)),
+        var(--anim-candy-type-select-name, candyTypeSelect)
+          var(--anim-candy-type-select-duration, 0.6s)
+          var(--anim-ease-interaction, cubic-bezier(0.34, 1.56, 0.64, 1));
+
+      // 选中时显示爱心并跳动
+      &::before {
+        content: '♥';
+        opacity: 1;
+        transform: scale(1.2) rotate(10deg);
+        color: #FF1493;
+        animation:
+          var(--anim-default-type-glow-name, defaultTypeGlow)
+            var(--anim-default-type-glow-duration, 2s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite,
+          var(--anim-candy-type-heart-name, candyTypeHeart)
+            var(--anim-candy-type-heart-duration, 1s)
+            var(--anim-ease-ambient, ease-in-out)
+            infinite;
+        text-shadow: 0 0 8px rgba(255, 20, 147, 0.6);
+      }
+
+      &::after {
+        background: linear-gradient(90deg, #FF69B4, #FFB6C1, #DDA0DD, #FF69B4);
+        background-size: 300% 100%;
+        animation:
+          var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
+            var(--anim-default-indicator-expand-duration, 0.4s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1))
+            forwards,
+          var(--anim-candy-gradient-name, candyGradient)
+            var(--anim-candy-gradient-duration, 2s)
+            var(--anim-ease-linear, linear)
+            infinite,
+          var(--anim-candy-indicator-bubble-name, candyIndicatorBubble)
+            var(--anim-candy-indicator-bubble-duration, 0.5s)
+            var(--anim-ease-entrance, cubic-bezier(0.34, 1.56, 0.64, 1));
+        border-radius: 10px;
+        height: 4px;
+        box-shadow: 0 2px 10px rgba(255, 105, 180, 0.6);
+      }
+    }
+
+    &:hover:not(.searchTypeActive) {
+      transform: scale(1.08);
+      color: #FF69B4;
+    }
+  }
+
+  .searchIcons .navbarButton {
+    color: #FF1493 !important;
+    background: rgba(255, 255, 255, 0.6) !important;
+    border: 2px solid rgba(255, 105, 180, 0.4) !important;
+    border-radius: 50% !important;
+    box-shadow: 0 3px 10px rgba(255, 105, 180, 0.3);
+
+    &:hover {
+      background: rgba(255, 182, 193, 0.8) !important;
+      transform: scale(1.15) rotate(-10deg);
+      border-color: #FF69B4 !important;
+    }
+  }
+
+  .searchSubmit {
+    svg {
+      color: #FF1493;
+    }
+    &::after {
+      background: linear-gradient(90deg, rgba(255, 182, 193, 0.3), rgba(255, 105, 180, 0.3)) !important;
+      border-radius: 0 var(--search-radius) var(--search-radius) 0 !important;
+    }
+    &:hover svg {
+      animation: var(--anim-candy-icon-spin-name, candyIconSpin)
+        var(--anim-candy-icon-spin-duration, 0.5s)
+        var(--anim-ease-interaction, ease);
+      filter: drop-shadow(0 0 8px rgba(255, 20, 147, 0.6));
+    }
+  }
+
+  // 搜索引擎下拉菜单样式 - 糖果风格
+  .searchDropdown {
+    background: linear-gradient(135deg, rgba(255, 240, 245, 0.98), rgba(255, 228, 236, 0.95)) !important;
+    border: 3px solid rgba(255, 105, 180, 0.5) !important;
+    box-shadow:
+      0 8px 30px rgba(255, 105, 180, 0.3),
+      0 4px 15px rgba(255, 182, 193, 0.4),
+      inset 0 2px 4px rgba(255, 255, 255, 0.6) !important;
+    overflow: visible !important;
+
+    // 糖果装饰 - 覆盖基础样式的伪元素
+    &::before {
+      content: '🍬' !important;
+      position: absolute !important;
+      top: -12px !important;
+      right: 15px !important;
+      left: auto !important;
+      bottom: auto !important;
+      inset: auto !important;
+      width: auto !important;
+      height: auto !important;
+      font-size: 16px !important;
+      background: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)) !important;
+      animation: var(--anim-candy-dropdown-bounce-name, candyDropdownBounce)
+        var(--anim-candy-dropdown-bounce-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        infinite !important;
+      pointer-events: none !important;
+      z-index: 10 !important;
+    }
+
+    &::after {
+      content: '🍭' !important;
+      position: absolute !important;
+      bottom: -12px !important;
+      left: 20px !important;
+      top: auto !important;
+      right: auto !important;
+      inset: auto !important;
+      width: auto !important;
+      height: auto !important;
+      font-size: 14px !important;
+      background: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)) !important;
+      animation: var(--anim-candy-dropdown-bounce-name, candyDropdownBounce)
+        var(--anim-candy-dropdown-bounce-duration, 2s)
+        var(--anim-ease-ambient, ease-in-out)
+        var(--anim-candy-dropdown-bounce-delay, 0.4s)
+        infinite !important;
+      pointer-events: none !important;
+      z-index: 10 !important;
+    }
+
+    button {
+      color: #C71585 !important;
+      font-weight: 600;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      &:hover, &:focus {
+        background: rgba(255, 182, 193, 0.5) !important;
+        transform: scale(1.03);
+        color: #FF1493 !important;
+      }
+
+      &.searchDropdownListActive {
+        background: linear-gradient(135deg, rgba(255, 182, 193, 0.6), rgba(255, 105, 180, 0.4)) !important;
+        color: #FF1493 !important;
+        box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+      }
+    }
+
+    .searchDropdownIcon {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 218, 233, 0.9)) !important;
+      border: 2px solid rgba(255, 105, 180, 0.4) !important;
+      border-radius: 50% !important;
+      padding: 3px;
+      box-shadow:
+        0 4px 12px rgba(255, 105, 180, 0.3),
+        inset 0 1px 2px rgba(255, 255, 255, 0.8);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    button:hover .searchDropdownIcon {
+      transform: scale(1.15) rotate(-10deg);
+      border-color: #FF69B4 !important;
+    }
+
+    &.searchDropdownHorizontal .searchDropdownIcon {
+      box-shadow:
+        0 6px 18px rgba(255, 105, 180, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    }
+  }
+}

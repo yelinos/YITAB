@@ -1,23 +1,16 @@
 import { useEffect } from 'react';
 import EventBus from 'utils/eventbus';
-import { getBackgroundFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
+import { getBackgroundFilterStyle, getBackgroundImageFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
 
 /**
  * Hook for handling EventBus background events
  */
 export function useBackgroundEvents(backgroundData, refreshBackground) {
   useEffect(() => {
-    const handleEvent = (event) => {
-      if (event === 'welcomeLanguage') {
-        localStorage.setItem('welcomeImage', JSON.stringify(backgroundData));
-      } else if (event === 'background') {
-        handleVisibilityToggle();
-      } else if (['backgroundwelcome', 'backgroundrefresh'].includes(event)) {
-        refreshBackground();
-      } else if (event === 'backgroundeffect' || event === 'other') {
-        applyFilters();
-      }
-    };
+    let filterTimer = null;
+    let lastVideoFilter = null;
+    let lastImageFilter = null;
+    let lastOverlayColor = null;
 
     const handleVisibilityToggle = () => {
       const element = document.getElementById(
@@ -46,20 +39,85 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
       if (backgroundData.video) {
         const filter = getBackgroundFilterStyle();
         const element = document.getElementById('backgroundVideo');
-        if (element) element.style.webkitFilter = filter;
+        if (element && lastVideoFilter !== filter) {
+          lastVideoFilter = filter;
+          element.style.filter = filter;
+          element.style.webkitFilter = filter;
+        }
       } else {
-        // For image backgrounds, apply filters to the overlay element
+        // For image backgrounds, apply filters to the background elements (cheaper than backdrop-filter).
+        const filter = getBackgroundImageFilterStyle();
+        const imageElement = document.getElementById('backgroundImage');
+        const transitionOverlayElement = document.getElementById('backgroundOverlay');
+
+        if (lastImageFilter !== filter) {
+          const targets = [imageElement, transitionOverlayElement].filter(Boolean);
+          if (targets.length) {
+            lastImageFilter = filter;
+            targets.forEach((el) => {
+              if (!filter || filter === 'none') {
+                el.style.removeProperty('filter');
+                el.style.removeProperty('-webkit-filter');
+                return;
+              }
+              el.style.filter = filter;
+              el.style.webkitFilter = filter;
+            });
+          }
+        }
+
+        // Brightness is handled by a simple overlay to preserve existing behavior.
         const overlayElement = document.getElementById('backgroundFilterOverlay');
         if (overlayElement) {
           const overlayStyle = getBackgroundOverlayStyle();
-          overlayElement.style.backdropFilter = overlayStyle.backdropFilter;
-          overlayElement.style.webkitBackdropFilter = overlayStyle.WebkitBackdropFilter;
-          overlayElement.style.backgroundColor = overlayStyle.backgroundColor;
+          const nextOverlayColor = overlayStyle.backgroundColor;
+          if (lastOverlayColor !== nextOverlayColor) {
+            lastOverlayColor = nextOverlayColor;
+            overlayElement.style.backgroundColor = nextOverlayColor;
+          }
         }
       }
     };
 
+    const scheduleApplyFilters = () => {
+      if (filterTimer) {
+        clearTimeout(filterTimer);
+        filterTimer = null;
+      }
+
+      const isInteracting = document.documentElement?.getAttribute('data-settings-interacting') === 'true';
+      const delay = isInteracting ? 140 : 0;
+      if (delay === 0) {
+        applyFilters();
+        return;
+      }
+
+      filterTimer = setTimeout(() => {
+        filterTimer = null;
+        applyFilters();
+      }, delay);
+    };
+
+    const handleEvent = (event) => {
+      if (event === 'welcomeLanguage') {
+        localStorage.setItem('welcomeImage', JSON.stringify(backgroundData));
+      } else if (event === 'background') {
+        handleVisibilityToggle();
+      } else if (['backgroundwelcome', 'backgroundrefresh'].includes(event)) {
+        refreshBackground();
+      } else if (event === 'backgroundeffect' || event === 'other') {
+        scheduleApplyFilters();
+      }
+    };
+
     EventBus.on('refresh', handleEvent);
-    return () => EventBus.off('refresh', handleEvent);
+    applyFilters();
+    return () => {
+      EventBus.off('refresh', handleEvent);
+      if (filterTimer) {
+        clearTimeout(filterTimer);
+        filterTimer = null;
+      }
+    };
   }, [backgroundData, refreshBackground]);
 }

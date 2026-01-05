@@ -56,11 +56,16 @@ export default class EventBus {
       });
     };
 
+    // Flush *after* the next paint to avoid blocking INP-sensitive frames.
+    // This keeps slider/toggle UI responsive while applying settings asynchronously.
     if (typeof requestAnimationFrame === 'function') {
-      this.bufferedTimer = requestAnimationFrame(flush);
-    } else {
-      this.bufferedTimer = setTimeout(flush, 0);
+      this.bufferedTimer = requestAnimationFrame(() => {
+        this.bufferedTimer = setTimeout(flush, 0);
+      });
+      return;
     }
+
+    this.bufferedTimer = setTimeout(flush, 0);
   }
 
   /**

@@ -1,10 +1,31 @@
-import { useEffect, useState } from 'react';
-import Background from 'features/background/Background';
+import { Suspense, lazy, startTransition, useEffect, useState } from 'react';
 import Search from 'features/search/Search';
-import Icons from 'features/icons/Icons';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
 import { applyAnimationSettings, loadSettings, setDefaultSettings } from 'utils/settings';
 import EventBus from 'utils/eventbus';
+
+const Background = lazy(() => import('features/background/Background'));
+const Icons = lazy(() => import('features/icons/Icons'));
+
+const requestIdle = (callback, { timeout = 1500 } = {}) => {
+  if (typeof window === 'undefined') return null;
+  if (typeof window.requestIdleCallback === 'function') {
+    return window.requestIdleCallback(callback, { timeout });
+  }
+  const id = window.setTimeout(() => callback({ didTimeout: true, timeRemaining: () => 0 }), 0);
+  return { __fallback: true, id };
+};
+
+const cancelIdle = (handle) => {
+  if (!handle || typeof window === 'undefined') return;
+  if (handle.__fallback) {
+    window.clearTimeout(handle.id);
+    return;
+  }
+  if (typeof window.cancelIdleCallback === 'function') {
+    window.cancelIdleCallback(handle);
+  }
+};
 
 const useAppSetup = () => {
   useEffect(() => {
@@ -14,7 +35,7 @@ const useAppSetup = () => {
       window.location.reload();
       return;
     }
-    loadSettings();
+    const idleHandle = loadSettings(false, { defer: true });
 
     const refreshHandler = (data) => {
       // "other" is used for theme/font/custom css changes; some controls emit without category.
@@ -23,7 +44,7 @@ const useAppSetup = () => {
         return;
       }
       if (data === 'other' || typeof data === 'undefined') {
-        loadSettings(true);
+        loadSettings(true, { defer: true });
       }
     };
 
@@ -34,7 +55,7 @@ const useAppSetup = () => {
     const handleSystemThemeChange = () => {
       const storedTheme = localStorage.getItem('theme');
       if (storedTheme === 'auto') {
-        loadSettings(true);
+        loadSettings(true, { defer: true });
         EventBus.emitBuffered('refresh', 'other');
       }
     };
@@ -50,6 +71,7 @@ const useAppSetup = () => {
     }
 
     return () => {
+      cancelIdle(idleHandle);
       EventBus.off('refresh', refreshHandler);
       if (darkModeMediaQuery) {
         if (darkModeMediaQuery.removeEventListener) {
@@ -66,6 +88,8 @@ const App = () => {
   const [showBackground, setShowBackground] = useState(localStorage.getItem('background') === 'true');
   const [showSearch, setShowSearch] = useState(localStorage.getItem('searchBar') !== 'false');
   const [showIcons, setShowIcons] = useState(localStorage.getItem('iconBookmarks') !== 'false');
+  const [mountBackground, setMountBackground] = useState(false);
+  const [mountIcons, setMountIcons] = useState(false);
 
   useEffect(() => {
     const handleWheel = (event) => {
@@ -165,14 +189,36 @@ const App = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (showBackground && !mountBackground) {
+      const handle = requestIdle(() => startTransition(() => setMountBackground(true)), { timeout: 1200 });
+      return () => cancelIdle(handle);
+    }
+  }, [mountBackground, showBackground]);
+
+  useEffect(() => {
+    if (showIcons && !mountIcons) {
+      const handle = requestIdle(() => startTransition(() => setMountIcons(true)), { timeout: 2000 });
+      return () => cancelIdle(handle);
+    }
+  }, [mountIcons, showIcons]);
+
   useAppSetup();
 
   return (
     <>
-      {showBackground && <Background />}
+      {showBackground && mountBackground ? (
+        <Suspense fallback={null}>
+          <Background />
+        </Suspense>
+      ) : null}
       <div id="center">
         {showSearch && <Search />}
-        {showIcons && <Icons />}
+        {showIcons && mountIcons ? (
+          <Suspense fallback={null}>
+            <Icons />
+          </Suspense>
+        ) : null}
       </div>
       <SettingsLauncher />
     </>
