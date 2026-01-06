@@ -1,0 +1,270 @@
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { MdCheck, MdDragIndicator } from 'react-icons/md';
+
+import EventBus from 'utils/eventbus';
+
+import DesktopWidgetFrame from './components/DesktopWidgetFrame';
+import TimeWidget from './components/TimeWidget';
+import WeatherWidget from './components/WeatherWidget';
+import { clampRectToBounds, clampValue, rectsIntersect } from './layout/geometry';
+import { getCenterMetrics, getViewportBounds, screenRectToUnscaledRect } from './layout/metrics';
+import {
+  WIDGET_TYPES,
+  readWidgetsLayout,
+  resolveWidgetEnabled,
+  resolveWidgetsEditing,
+  writeWidgetsLayout,
+} from './layout/storage';
+
+import './widgets.scss';
+
+const DEFAULT_MARGIN = 18;
+
+const resolveEnabledMap = () => ({
+  time: resolveWidgetEnabled('time'),
+  weather: resolveWidgetEnabled('weather'),
+});
+
+const readSearchRect = (metrics) => {
+  if (!metrics) return null;
+  if (localStorage.getItem('searchBar') === 'false') {
+    return null;
+  }
+  const el = document.querySelector('.searchComponents');
+  if (!el) return null;
+  return screenRectToUnscaledRect(el.getBoundingClientRect(), metrics);
+};
+
+const resolveCandidateOutside = (rect, searchRect, bounds) => {
+  if (!searchRect || !bounds) return rect;
+
+  const margin = 12;
+  const candidates = [
+    { left: searchRect.left - rect.width - margin, top: rect.top },
+    { left: searchRect.left + searchRect.width + margin, top: rect.top },
+    { left: rect.left, top: searchRect.top - rect.height - margin },
+    { left: rect.left, top: searchRect.top + searchRect.height + margin },
+  ];
+
+  const clampedCandidates = candidates
+    .map((pos) => clampRectToBounds({ ...rect, ...pos }, bounds))
+    .filter((candidate) => !rectsIntersect(candidate, searchRect, 8));
+
+  if (!clampedCandidates.length) {
+    return rect;
+  }
+
+  let best = clampedCandidates[0];
+  let bestScore = Math.abs(best.left - rect.left) + Math.abs(best.top - rect.top);
+  for (let i = 1; i < clampedCandidates.length; i++) {
+    const candidate = clampedCandidates[i];
+    const score = Math.abs(candidate.left - rect.left) + Math.abs(candidate.top - rect.top);
+    if (score < bestScore) {
+      best = candidate;
+      bestScore = score;
+    }
+  }
+  return best;
+};
+
+const buildDefaultRect = (type, bounds) => {
+  const viewportWidth = bounds.maxRight - bounds.minLeft;
+  const viewportHeight = bounds.maxBottom - bounds.minTop;
+  const maxWidth = Math.max(1, viewportWidth - DEFAULT_MARGIN * 2);
+  const maxHeight = Math.max(1, viewportHeight - DEFAULT_MARGIN * 2);
+  const minWidth = Math.min(MIN_WIDTH, maxWidth);
+  const minHeight = Math.min(MIN_HEIGHT, maxHeight);
+
+  const width = clampValue(320, minWidth, maxWidth);
+  const height = clampValue(150, minHeight, maxHeight);
+
+  const top = bounds.minTop + DEFAULT_MARGIN;
+  if (type === 'weather') {
+    return {
+      left: bounds.maxRight - width - DEFAULT_MARGIN,
+      top,
+      width,
+      height,
+    };
+  }
+  return {
+    left: bounds.minLeft + DEFAULT_MARGIN,
+    top,
+    width,
+    height,
+  };
+};
+
+const MIN_WIDTH = 180;
+const MIN_HEIGHT = 100;
+
+const DesktopWidgets = memo(function DesktopWidgets() {
+  const [enabled, setEnabled] = useState(resolveEnabledMap);
+  const [editing, setEditing] = useState(() => resolveWidgetsEditing());
+  const [layout, setLayout] = useState(() => readWidgetsLayout());
+
+  const layoutRef = useRef(layout);
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
+
+  const emitLayout = useCallback((next) => {
+    EventBus.emitBuffered('desktop-widgets-layout', next);
+  }, []);
+
+  const ensureLayout = useCallback(() => {
+    const metrics = getCenterMetrics();
+    if (!metrics) return;
+    const bounds = getViewportBounds(metrics);
+    if (!bounds) return;
+    const viewportWidth = bounds.maxRight - bounds.minLeft;
+    const viewportHeight = bounds.maxBottom - bounds.minTop;
+    const maxWidth = Math.max(1, viewportWidth);
+    const maxHeight = Math.max(1, viewportHeight);
+    const minWidth = Math.min(MIN_WIDTH, maxWidth);
+    const minHeight = Math.min(MIN_HEIGHT, maxHeight);
+
+    const searchRect = readSearchRect(bounds.metrics);
+    const stored = readWidgetsLayout();
+    const next = { ...stored };
+
+    const isEnabled = resolveEnabledMap();
+    for (const type of WIDGET_TYPES) {
+      if (!isEnabled[type]) {
+        continue;
+      }
+      if (!next[type]) {
+        next[type] = buildDefaultRect(type, bounds);
+      }
+      next[type] = {
+        ...next[type],
+        width: clampValue(next[type].width, minWidth, maxWidth),
+        height: clampValue(next[type].height, minHeight, maxHeight),
+      };
+      next[type] = clampRectToBounds(next[type], bounds);
+      if (searchRect && rectsIntersect(next[type], searchRect, 8)) {
+        next[type] = resolveCandidateOutside(next[type], searchRect, bounds);
+      }
+    }
+
+    const changed = JSON.stringify(stored) !== JSON.stringify(next);
+    if (changed) {
+      writeWidgetsLayout(next);
+    }
+
+    startTransition(() => {
+      setEnabled(isEnabled);
+      setEditing(resolveWidgetsEditing());
+      setLayout(next);
+    });
+    emitLayout(next);
+  }, [emitLayout]);
+
+  useEffect(() => {
+    ensureLayout();
+  }, [ensureLayout]);
+
+  useEffect(() => {
+    const handleRefresh = (category) => {
+      if (category === 'widgets' || category === 'search') {
+        requestAnimationFrame(() => ensureLayout());
+      }
+    };
+    EventBus.on('refresh', handleRefresh);
+    return () => EventBus.off('refresh', handleRefresh);
+  }, [ensureLayout]);
+
+  useEffect(() => {
+    const handleResize = () => ensureLayout();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [ensureLayout]);
+
+  const getSearchRectForInteraction = useCallback((metrics) => readSearchRect(metrics), []);
+
+  const handleRectChangeFactory = useCallback((type) => (nextRect, { commit } = {}) => {
+    setLayout((prev) => {
+      const next = { ...prev, [type]: nextRect };
+      layoutRef.current = next;
+      emitLayout(next);
+      if (commit) {
+        writeWidgetsLayout(next);
+        EventBus.emitBuffered('refresh', 'widgets');
+      }
+      return next;
+    });
+  }, [emitLayout]);
+
+  const stopEditing = useCallback(() => {
+    localStorage.setItem('desktopWidgetsEditing', 'false');
+    setEditing(false);
+    EventBus.emitBuffered('refresh', 'widgets');
+  }, []);
+
+  useEffect(() => {
+    if (!editing) {
+      return;
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        stopEditing();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [editing, stopEditing]);
+
+  const shouldRender = enabled.time || enabled.weather;
+  if (!shouldRender) {
+    return null;
+  }
+
+  const toolbar = editing
+    ? createPortal(
+      <div className="desktop-widgets-edit-overlay">
+        <div className="desktop-widgets-edit-info">
+          <MdDragIndicator />
+          <span>拖拽移动 · 边缘调整大小</span>
+        </div>
+        <button type="button" className="desktop-widgets-edit-done" onClick={stopEditing}>
+          <MdCheck />
+          <span>完成</span>
+        </button>
+      </div>,
+      document.body,
+    )
+    : null;
+
+  return (
+    <>
+      {toolbar}
+      {enabled.time && layout.time ? (
+        <DesktopWidgetFrame
+          rect={layout.time}
+          editing={editing}
+          zIndex={20}
+          getSearchRect={getSearchRectForInteraction}
+          onRectChange={handleRectChangeFactory('time')}
+        >
+          <TimeWidget />
+        </DesktopWidgetFrame>
+      ) : null}
+      {enabled.weather && layout.weather ? (
+        <DesktopWidgetFrame
+          rect={layout.weather}
+          editing={editing}
+          zIndex={21}
+          getSearchRect={getSearchRectForInteraction}
+          onRectChange={handleRectChangeFactory('weather')}
+        >
+          <WeatherWidget />
+        </DesktopWidgetFrame>
+      ) : null}
+    </>
+  );
+});
+
+DesktopWidgets.displayName = 'DesktopWidgets';
+
+export { DesktopWidgets as default, DesktopWidgets };

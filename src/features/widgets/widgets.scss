@@ -1,0 +1,262 @@
+// HarmonyOS-like desktop widgets
+$accent-color: #0A59F7;
+$harmonyos-transition: cubic-bezier(0.34, 1.56, 0.64, 1);
+$harmonyos-transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+.desktop-widget {
+  position: absolute;
+  border-radius: 22px;
+  overflow: hidden;
+  pointer-events: auto;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(245, 248, 255, 0.58));
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  transition: transform 0.2s $harmonyos-transition, box-shadow 0.2s $harmonyos-transition-smooth,
+    border-color 0.2s $harmonyos-transition-smooth;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.92), transparent 55%);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  &.editing {
+    box-shadow: 0 22px 76px rgba(0, 0, 0, 0.28);
+    border-color: rgba($accent-color, 0.55);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px dashed rgba($accent-color, 0.55);
+      border-radius: 22px;
+      pointer-events: none;
+    }
+
+    .desktop-widget-inner {
+      pointer-events: none;
+    }
+  }
+
+  &.dragging,
+  &.resizing {
+    border-color: rgba($accent-color, 0.75);
+    transform: translateY(-1px) scale(1.01);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: linear-gradient(145deg, rgba(18, 20, 24, 0.72), rgba(10, 12, 16, 0.62));
+    box-shadow: 0 22px 88px rgba(0, 0, 0, 0.7);
+
+    &::before {
+      background: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.12), transparent 62%);
+      opacity: 1;
+    }
+
+    &.editing {
+      border-color: rgba($accent-color, 0.5);
+    }
+  }
+}
+
+.desktop-widget-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  box-sizing: border-box;
+}
+
+.desktop-widget-hitarea {
+  position: absolute;
+  inset: -14px;
+  background: transparent;
+  touch-action: none;
+  cursor: grab;
+  z-index: 3;
+}
+
+.desktop-widgets-edit-overlay {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  z-index: 30000;
+
+  @media (prefers-color-scheme: dark) {
+    background: rgba(26, 28, 34, 0.92);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.desktop-widgets-edit-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(15, 22, 38, 0.72);
+
+  svg {
+    font-size: 18px;
+    color: $accent-color;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    color: rgba(255, 255, 255, 0.78);
+  }
+}
+
+.desktop-widgets-edit-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 10px;
+  background: $accent-color;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s $harmonyos-transition, box-shadow 0.2s $harmonyos-transition-smooth;
+
+  svg {
+    font-size: 16px;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba($accent-color, 0.28);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+.widget {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: rgba(15, 22, 38, 0.88);
+
+  @media (prefers-color-scheme: dark) {
+    color: rgba(255, 255, 255, 0.88);
+  }
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  opacity: 0.9;
+
+  svg {
+    font-size: 16px;
+    color: rgba($accent-color, 0.95);
+  }
+}
+
+.widget-header-spacer {
+  flex: 1;
+}
+
+.widget-header-action {
+  opacity: 0.75;
+}
+
+.widget-time-main {
+  font-size: clamp(28px, calc(var(--widget-min, 140px) * 0.34), 56px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.05;
+}
+
+.widget-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(15, 22, 38, 0.62);
+
+  svg {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    color: rgba(255, 255, 255, 0.62);
+  }
+}
+
+.widget-weather {
+  cursor: pointer;
+  transition: transform 0.18s $harmonyos-transition, box-shadow 0.18s $harmonyos-transition-smooth;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.99);
+  }
+}
+
+.widget-weather-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.widget-weather-temp {
+  font-size: clamp(30px, calc(var(--widget-min, 140px) * 0.32), 54px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.widget-weather-label {
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+.widget-error {
+  color: rgba(229, 57, 53, 0.92);
+}
+
+.widget-weather.error,
+.widget-weather.loading {
+  cursor: default;
+}
+

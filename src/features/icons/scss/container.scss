@@ -1,0 +1,141 @@
+@use './variables' as *;
+
+.icons-desktop {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  transition: opacity 0.3s $harmonyos-transition-smooth;
+  overflow: hidden;
+
+  &.editing {
+    z-index: 20000;
+    overflow: visible;
+
+    .icons-desktop-main {
+      cursor: grab;
+    }
+
+    .icons-desktop-content {
+      pointer-events: none;
+    }
+
+    .folder-menu {
+      display: none;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px dashed rgba($accent-color, 0.5);
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 50;
+    }
+  }
+
+  &.dragging {
+    .icons-desktop-main {
+      cursor: grabbing;
+    }
+
+    &::before {
+      border-color: rgba($accent-color, 0.8);
+    }
+  }
+
+  &.resizing {
+    &::before {
+      border-color: rgba($accent-color, 0.8);
+      border-style: solid;
+    }
+  }
+}
+
+.icons-desktop-main {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.icons-desktop-content {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.icons-edit-hitarea {
+  position: absolute;
+  inset: -14px;
+  z-index: 70;
+  background: transparent;
+  touch-action: none;
+  cursor: grab;
+}
+
+.icons-edit-overlay {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  white-space: nowrap;
+
+  @media (prefers-color-scheme: dark) {
+    background: rgba(40, 40, 40, 0.95);
+  }
+}
+
+.icons-edit-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #666;
+  font-size: 13px;
+
+  svg {
+    font-size: 18px;
+    color: $accent-color;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    color: #bbb;
+  }
+}
+
+.icons-edit-confirm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: $accent-color;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s $harmonyos-transition,
+    box-shadow 0.2s $harmonyos-transition-smooth;
+
+  svg {
+    font-size: 16px;
+  }
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba($accent-color, 0.3);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+

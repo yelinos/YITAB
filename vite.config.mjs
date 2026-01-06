@@ -6,7 +6,7 @@ import progress from 'vite-plugin-progress';
 
 const prepareBuilds = ({ enabled }) => ({
   name: 'prepareBuilds',
-  buildEnd() {
+  closeBundle() {
     if (!enabled) {
       return;
     }

@@ -8,7 +8,8 @@
     "bookmarks"
   ],
   "host_permissions": [
-    "https://yandex.ru/*"
+    "https://yandex.ru/*",
+    "https://query.asilu.com/*"
   ],
   "action": {
     "default_icon": {

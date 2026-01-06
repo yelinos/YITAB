@@ -6,6 +6,7 @@ import EventBus from 'utils/eventbus';
 
 const Background = lazy(() => import('features/background/Background'));
 const Icons = lazy(() => import('features/icons/Icons'));
+const DesktopWidgets = lazy(() => import('features/widgets/DesktopWidgets'));
 
 const requestIdle = (callback, { timeout = 1500 } = {}) => {
   if (typeof window === 'undefined') return null;
@@ -88,8 +89,13 @@ const App = () => {
   const [showBackground, setShowBackground] = useState(localStorage.getItem('background') === 'true');
   const [showSearch, setShowSearch] = useState(localStorage.getItem('searchBar') !== 'false');
   const [showIcons, setShowIcons] = useState(localStorage.getItem('iconBookmarks') !== 'false');
+  const [showDesktopWidgets, setShowDesktopWidgets] = useState(
+    localStorage.getItem('desktopWidgetTime') === 'true' ||
+    localStorage.getItem('desktopWidgetWeather') === 'true',
+  );
   const [mountBackground, setMountBackground] = useState(false);
   const [mountIcons, setMountIcons] = useState(false);
+  const [mountDesktopWidgets, setMountDesktopWidgets] = useState(false);
 
   useEffect(() => {
     const handleWheel = (event) => {
@@ -179,6 +185,10 @@ const App = () => {
       setShowBackground(localStorage.getItem('background') === 'true');
       setShowSearch(localStorage.getItem('searchBar') !== 'false');
       setShowIcons(localStorage.getItem('iconBookmarks') !== 'false');
+      setShowDesktopWidgets(
+        localStorage.getItem('desktopWidgetTime') === 'true' ||
+        localStorage.getItem('desktopWidgetWeather') === 'true',
+      );
     };
 
     EventBus.on('refresh', refreshHandler);
@@ -203,6 +213,16 @@ const App = () => {
     }
   }, [mountIcons, showIcons]);
 
+  useEffect(() => {
+    if (showDesktopWidgets && !mountDesktopWidgets) {
+      const handle = requestIdle(
+        () => startTransition(() => setMountDesktopWidgets(true)),
+        { timeout: 1800 },
+      );
+      return () => cancelIdle(handle);
+    }
+  }, [mountDesktopWidgets, showDesktopWidgets]);
+
   useAppSetup();
 
   return (
@@ -213,6 +233,11 @@ const App = () => {
         </Suspense>
       ) : null}
       <div id="center">
+        {showDesktopWidgets && mountDesktopWidgets ? (
+          <Suspense fallback={null}>
+            <DesktopWidgets />
+          </Suspense>
+        ) : null}
         {showSearch && <Search />}
         {showIcons && mountIcons ? (
           <Suspense fallback={null}>

@@ -80,6 +80,40 @@ const IconsVisibilityOptions = ({ final = true }) => (
     </Row>
 );
 
+const IconsOpenInNewTabOptions = ({ final = false }) => (
+    <Row final={final}>
+        <Content
+            title={variables.getMessage(`${ICONS_SECTION}.open_new_tab`) || '在新标签页打开'}
+            subtitle={
+                variables.getMessage(`${ICONS_SECTION}.open_new_tab_subtitle`) ||
+                '点击书签图标时是否在新标签页打开'
+            }
+        />
+        <Action>
+            <Switch name="iconOpenInNewTab" category="icons" defaultValue={false} />
+        </Action>
+    </Row>
+);
+
+const IconsWidgetsEntry = ({ onOpenIconsWidgets = () => { }, final = false }) => (
+    <Row final={final}>
+        <Content
+            title={variables.getMessage(`${ICONS_SECTION}.widgets_title`) || '小组件'}
+            subtitle={
+                variables.getMessage(`${ICONS_SECTION}.widgets_subtitle`) ||
+                '添加时间与天气小组件，并调整摆放位置'
+            }
+        />
+        <Action>
+            <Button
+                type="settings"
+                label={variables.getMessage(`${ICONS_SECTION}.widgets_action`) || '打开'}
+                onClick={onOpenIconsWidgets}
+            />
+        </Action>
+    </Row>
+);
+
 const IconsStyleEntry = ({ onOpenIconsStyle = () => { }, final = false }) => (
     <Row final={final}>
         <Content
@@ -103,6 +137,7 @@ const IconsOptions = ({
     showHeader = true,
     hideTitle = false,
     onOpenIconsStyle = () => { },
+    onOpenIconsWidgets = () => { },
 }) => {
     return (
         <>
@@ -113,6 +148,8 @@ const IconsOptions = ({
                 />
             ) : null}
             <IconsVisibilityOptions final={false} />
+            <IconsOpenInNewTabOptions final={false} />
+            <IconsWidgetsEntry onOpenIconsWidgets={onOpenIconsWidgets} final={false} />
             <IconsStyleEntry onOpenIconsStyle={onOpenIconsStyle} />
             <IconsPositionOptions />
             <IconsSizeOptions final={true} />
@@ -126,4 +163,5 @@ export {
     IconsPositionOptions,
     IconsSizeOptions,
     IconsVisibilityOptions,
+    IconsOpenInNewTabOptions,
 };

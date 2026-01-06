@@ -100,6 +100,10 @@
     "value": true
   },
   {
+    "name": "iconOpenInNewTab",
+    "value": false
+  },
+  {
     "name": "iconSize",
     "value": 100
   },
@@ -146,6 +150,22 @@
   {
     "name": "iconLabelColor",
     "value": "#444444"
+  },
+  {
+    "name": "desktopWidgetTime",
+    "value": false
+  },
+  {
+    "name": "desktopWidgetWeather",
+    "value": false
+  },
+  {
+    "name": "desktopWidgetsLayout",
+    "value": "{}"
+  },
+  {
+    "name": "desktopWidgetsEditing",
+    "value": false
   },
   {
     "name": "theme",

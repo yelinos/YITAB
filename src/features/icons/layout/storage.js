@@ -57,6 +57,9 @@ export const resolveGridGap = () => {
   return Math.max(8, Math.min(32, stored));
 };
 
+export const resolveIconOpenInNewTab = () =>
+  localStorage.getItem('iconOpenInNewTab') === 'true';
+
 export const resolveIconLabelVisible = () =>
   localStorage.getItem('iconLabelVisible') !== 'false';
 

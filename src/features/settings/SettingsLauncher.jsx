@@ -28,9 +28,11 @@ export default function SettingsLauncher() {
     const handlePositionEdit = () => setOpen(false);
     EventBus.on('search-position-edit', handlePositionEdit);
     EventBus.on('icon-position-edit', handlePositionEdit);
+    EventBus.on('desktop-widgets-edit', handlePositionEdit);
     return () => {
       EventBus.off('search-position-edit', handlePositionEdit);
       EventBus.off('icon-position-edit', handlePositionEdit);
+      EventBus.off('desktop-widgets-edit', handlePositionEdit);
     };
   }, []);
 

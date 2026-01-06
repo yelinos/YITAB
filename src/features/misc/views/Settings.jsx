@@ -12,10 +12,12 @@ import {
   MdSettings,
   MdStyle,
   MdTune,
+  MdWidgets,
 } from 'react-icons/md';
 
 import { SearchEnginesOptions, SearchOptions, SearchStyleOptions } from 'features/search';
 import { IconsOptions, IconsStyleOptions } from 'features/icons';
+import { DesktopWidgetsOptions } from 'features/widgets';
 import { BackgroundOptions } from 'features/background/options';
 import {
   AdvancedOptions,
@@ -82,6 +84,13 @@ const SETTINGS_NAV = [
     component: IconsOptions,
     props: { showHeader: true, hideTitle: false },
     children: [
+      {
+        id: 'icons-widgets',
+        label: 'modals.main.settings.sections.icons.widgets_title',
+        description: 'modals.main.settings.sections.icons.widgets_subtitle',
+        icon: MdWidgets,
+        component: DesktopWidgetsOptions,
+      },
       {
         id: 'icons-style',
         label: 'modals.main.settings.sections.icons.style_title',
@@ -183,6 +192,7 @@ const SettingsContent = memo(
                 }
                 if (cat.id === 'icons') {
                   props.onOpenIconsStyle = () => onOpenItemById('icons-style');
+                  props.onOpenIconsWidgets = () => onOpenItemById('icons-widgets');
                 }
 
                 return (
