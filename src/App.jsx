@@ -1,3 +1,24 @@
+/**
+ * @module AppShell - 新标签页主应用容器
+ *
+ * @description 负责加载核心功能模块,监听设置变化,并管理页面级行为。
+ *
+ * @responsibilities
+ * - 懒加载背景、图标、小组件并按设置显示
+ * - 监听设置刷新事件并同步显示开关
+ * - 处理页面缩放手势与可见性变化
+ *
+ * @input
+ * - localStorage 中的配置项
+ * - EventBus 刷新事件
+ *
+ * @output
+ * - 渲染后的主界面结构
+ *
+ * @dependencies
+ * - features/* 功能模块
+ * - utils/settings 与 utils/eventbus
+ */
 import { Suspense, lazy, startTransition, useEffect, useState } from 'react';
 import Search from 'features/search/Search';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
@@ -8,6 +29,12 @@ const Background = lazy(() => import('features/background/Background'));
 const Icons = lazy(() => import('features/icons/Icons'));
 const DesktopWidgets = lazy(() => import('features/widgets/DesktopWidgets'));
 
+/**
+ * 在浏览器空闲时间执行回调,没有原生接口时用定时器兜底。
+ * @param {Function} callback - 空闲时需要执行的逻辑
+ * @param {{ timeout?: number }} options - 最长等待时间
+ * @returns {{ __fallback: true, id: number } | number | null} 句柄,用于取消
+ */
 const requestIdle = (callback, { timeout = 1500 } = {}) => {
   if (typeof window === 'undefined') return null;
   if (typeof window.requestIdleCallback === 'function') {
@@ -17,6 +44,10 @@ const requestIdle = (callback, { timeout = 1500 } = {}) => {
   return { __fallback: true, id };
 };
 
+/**
+ * 取消 requestIdle 创建的回调,兼容原生与兜底模式。
+ * @param {{ __fallback?: boolean, id?: number } | number | null} handle - 任务句柄
+ */
 const cancelIdle = (handle) => {
   if (!handle || typeof window === 'undefined') return;
   if (handle.__fallback) {
@@ -28,6 +59,9 @@ const cancelIdle = (handle) => {
   }
 };
 
+/**
+ * 初始化设置与主题监听,并注册刷新事件。
+ */
 const useAppSetup = () => {
   useEffect(() => {
     const firstRun = localStorage.getItem('firstRun') === 'true';
@@ -39,7 +73,7 @@ const useAppSetup = () => {
     const idleHandle = loadSettings(false, { defer: true });
 
     const refreshHandler = (data) => {
-      // "other" is used for theme/font/custom css changes; some controls emit without category.
+      // "other" 表示主题/字体/自定义 CSS 等变化,部分控件不会传入分类。
       if (data === 'animation') {
         applyAnimationSettings();
         return;
@@ -51,7 +85,7 @@ const useAppSetup = () => {
 
     EventBus.on('refresh', refreshHandler);
 
-    // Listen for system theme changes (for "auto" mode)
+    // 监听系统主题变化,用于 "auto" 模式。
     const darkModeMediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     const handleSystemThemeChange = () => {
       const storedTheme = localStorage.getItem('theme');
@@ -61,12 +95,12 @@ const useAppSetup = () => {
       }
     };
 
-    // Use addEventListener with fallback for older browsers
+    // 优先使用 addEventListener,老浏览器使用 addListener 兜底。
     if (darkModeMediaQuery) {
       if (darkModeMediaQuery.addEventListener) {
         darkModeMediaQuery.addEventListener('change', handleSystemThemeChange);
       } else if (darkModeMediaQuery.addListener) {
-        // Fallback for older browsers (Safari < 14, older Edge, etc.)
+        // 兼容旧版浏览器(Safari < 14, 旧版 Edge 等)。
         darkModeMediaQuery.addListener(handleSystemThemeChange);
       }
     }
@@ -85,6 +119,9 @@ const useAppSetup = () => {
   }, []);
 };
 
+/**
+ * 新标签页主界面,按设置决定展示哪些模块。
+ */
 const App = () => {
   const [showBackground, setShowBackground] = useState(localStorage.getItem('background') === 'true');
   const [showSearch, setShowSearch] = useState(localStorage.getItem('searchBar') !== 'false');

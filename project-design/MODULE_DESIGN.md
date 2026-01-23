@@ -1,57 +1,120 @@
-# MODULE_DESIGN
+# 模块设计
 
-## Search (`src/features/search/`)
+## 入口与应用壳(`src/index.jsx`, `src/App.jsx`, `src/ErrorBoundary.jsx`)
 
-### Entry Component
+- 模块职责:
+  - 设置页面语言与启动配置,统一渲染入口。
+  - 负责核心功能模块的懒加载与展示顺序。
+  - 捕获渲染错误并提供降级提示。
+- 输入输出:
+  - 输入: localStorage 配置、运行时环境(`window`, `document`)。
+  - 输出: 渲染后的新标签页 UI。
+- 对外接口:
+  - 默认导出 `App` 组件。
+- 依赖关系:
+  - `utils/settings`、`utils/eventbus`、各功能模块组件。
 
-- `src/features/search/Search.jsx`
-  - Renders the search widget UI.
-  - Supports search modes: `web`, `images`, `translate`.
-  - Delegates stateful behavior to hooks (below) to keep the component small and testable.
+## 设置系统(`src/utils/settings/`)
 
-### Hooks
+- 模块职责:
+  - 读取与写入 localStorage 中的用户设置。
+  - 将设置应用到 DOM class 与 CSS 变量。
+  - 支持导入/导出设置与默认设置初始化。
+- 输入输出:
+  - 输入: localStorage 中的配置值、默认配置 JSON。
+  - 输出: DOM 上的样式状态、主题与动画开关。
+- 对外接口:
+  - `applyBootSettings`, `loadSettings`, `applyAnimationSettings`.
+  - `setDefaultSettings`, `importSettings`, `exportSettings`.
+- 依赖关系:
+  - `src/utils/settings/*.js` 与 `src/utils/data/*.json`.
 
-- `src/features/search/hooks/useSearchLayout.js`
-  - Responsibilities:
-    - Reads/persists search sizing settings (`searchSize`, `searchHeight`, `searchLength`, multiline).
-    - Manages search position editing (dragging, bounds, ratio persistence) and the on-screen toolbar sizing sliders.
-    - Listens to `EventBus` refresh events to re-sync from localStorage.
-  - Key outputs: `position`, `isPositionEditing`, `searchScale`, `handlePointerDown`, `handleResizeWheel`, `handleSizeChange`, `resetSizeToDefault`.
+## 事件总线(`src/utils/eventbus.js`)
 
-- `src/features/search/hooks/useSearchEngines.js`
-  - Responsibilities:
-    - Resolves the active engine per search mode (`searchEngine` / `imageEngine` / `translateEngine`).
-    - Manages the engine dropdown open/close, placement, and max-height layout.
-    - Listens to `EventBus` refresh events to re-sync engine selection from localStorage.
+- 模块职责:
+  - 以 CustomEvent 封装跨模块事件通知。
+  - 提供缓冲触发机制,避免高频事件阻塞 UI。
+- 输入输出:
+  - 输入: 事件名与负载数据。
+  - 输出: 事件广播与监听回调调用。
+- 对外接口:
+  - `on`, `off`, `once`, `emit`, `emitBuffered` 等静态方法。
+- 依赖关系:
+  - DOM `document` 事件系统。
 
-- `src/features/search/hooks/useSearchStyle.js`
-  - Responsibilities:
-    - Reads/persists search style settings (opacity, blur, radius, preset, accent).
-    - Listens to `EventBus` refresh events for style changes.
+## 搜索模块(`src/features/search/`)
 
-- `src/features/search/hooks/useSearchTextarea.js`
-  - Responsibilities:
-    - Manages textarea behavior (auto height, Enter/Shift+Enter, clear animations, multiline expansion).
+- 模块职责:
+  - 渲染搜索栏 UI 与模式切换(网页/图片/翻译)。
+  - 管理搜索引擎配置、尺寸、位置与样式设置。
+  - 支持图片上传与搜索引擎下拉。
+- 输入输出:
+  - 输入: localStorage 设置、搜索引擎定义(`search_engines.json`)。
+  - 输出: 搜索跳转或通过后台脚本调用浏览器搜索 API。
+- 关键组件/Hook:
+  - `Search.jsx`、`useSearchLayout`、`useSearchEngines`、`useSearchStyle`。
 
-- `src/features/search/hooks/useImageUpload.js`
-  - Responsibilities:
-    - Handles image upload flow for “search by image” mode (file input, preview placement, uploading state).
+## 背景模块(`src/features/background/`)
 
-### Constants & Utilities
+- 模块职责:
+  - 管理背景来源(本地图片、在线图片、纯色、渐变、视频)。
+  - 统一渲染背景与滤镜效果。
+- 输入输出:
+  - 输入: localStorage 中的背景设置、离线图片列表。
+  - 输出: 背景 DOM 与滤镜样式。
+- 关键组件/Hook:
+  - `Background.jsx`、`useBackgroundState`、`useBackgroundLoader`。
 
-- `src/features/search/constants.js`: shared bounds/keys/defaults for search sizing and position storage.
-- `src/features/search/layout/utils.js`: small pure helpers (clamp, viewport-based max length, screen scale, ratio normalization).
+## 图标模块(`src/features/icons/`)
 
-## Icons (`src/features/icons/`)
+- 模块职责:
+  - 获取浏览器书签并生成桌面图标。
+  - 计算图标网格布局与拖拽编辑。
+  - 避免与搜索/小组件区域重叠。
+- 输入输出:
+  - 输入: localStorage 布局设置、后台脚本书签数据。
+  - 输出: 图标网格与点击跳转行为。
+- 关键组件/Hook:
+  - `Icons.jsx`、`useIconsBookmarks`、`useIconsLayout`。
 
-- `src/features/icons/Icons.jsx`: main icons UI.
-- `src/features/icons/components/`: extracted UI pieces (e.g., `PaginatedGrid.jsx`, `IconsDesktopPortal.jsx`).
-- `src/features/icons/layout/`: layout constants and storage helpers.
+## 小组件模块(`src/features/widgets/`)
 
-## Style Presets (`src/features/misc/sections/stylePresets/`)
+- 模块职责:
+  - 提供时间与天气小组件。
+  - 负责小组件布局、拖拽与尺寸保存。
+- 输入输出:
+  - 输入: localStorage 小组件开关与布局配置。
+  - 输出: 小组件渲染与布局状态。
+- 关键组件/Hook:
+  - `DesktopWidgets.jsx`、`TimeWidget.jsx`、`WeatherWidget.jsx`。
 
-Style preset logic is split into small modules:
-- `constants.js`: default values and preset definitions.
-- `utils.js`: formatting and shared helpers.
-- `components/PresetCard.jsx` and `components/PresetEditor.jsx`: UI pieces used by the settings section.
+## 设置界面(`src/features/settings/`, `src/features/misc/`)
 
+- 模块职责:
+  - 提供设置入口与弹窗主体。
+  - 组织各类设置分区(外观、背景、搜索、图标、小组件等)。
+- 输入输出:
+  - 输入: localStorage 当前配置。
+  - 输出: 新配置写入与刷新事件通知。
+- 关键组件:
+  - `SettingsLauncher.jsx`、`ToastHost.jsx`、`MainModal`。
+
+## 共享组件(`src/components/`)
+
+- 模块职责:
+  - 提供统一的表单控件、弹窗、提示与布局组件。
+  - 供各功能模块复用,避免重复实现。
+- 关键组件:
+  - `components/Layout/Settings` 提供 `Header` 与 `Item(Row/Content/Action)` 作为设置页面的布局骨架。
+
+## 国际化与文案(`src/i18n/`, `src/lib/translations.js`, `manifest/_locales/`)
+
+- 模块职责:
+  - 管理多语言文案与语言切换。
+  - 提供统一的文案读取接口供 UI 使用。
+
+## 配置与数据(`src/config/`, `src/utils/data/`)
+
+- 模块职责:
+  - 存放默认设置、常量与配置数据。
+  - 为设置加载与 UI 渲染提供基础数据。

@@ -1,13 +1,31 @@
+/**
+ * @module EventBus - 轻量事件总线
+ *
+ * @description 基于 DOM CustomEvent 的简单事件中心,用于模块间通信。
+ *
+ * @responsibilities
+ * - 注册/移除事件监听
+ * - 触发事件并传递负载数据
+ * - 提供缓冲触发,避免高频事件阻塞 UI
+ *
+ * @input
+ * - 事件名与负载数据
+ *
+ * @output
+ * - 监听回调触发结果
+ *
+ * @dependencies
+ * - document.addEventListener / CustomEvent
+ */
 export default class EventBus {
   static listeners = {};
   static bufferedEvents = new Map();
   static bufferedTimer = null;
 
   /**
-   * The on function adds an event listener to the document, and then pushes the callback function into
-   * the listeners array.
-   * @param event - The event name
-   * @param callback - The function to be called when the event is triggered.
+   * 注册事件监听,并记录回调以便后续移除。
+   * @param {string} event - 事件名称
+   * @param {(data: any) => void} callback - 事件触发时执行的回调
    */
   static on(event, callback) {
     const listener = (e) => callback(e.detail);
@@ -19,9 +37,9 @@ export default class EventBus {
   }
 
   /**
-   * It creates a new custom event, and dispatches it
-   * @param event - The name of the event you want to emit.
-   * @param data - The data you want to pass to the event.
+   * 触发自定义事件并传递数据。
+   * @param {string} event - 事件名称
+   * @param {any} data - 事件负载数据
    */
   static emit(event, data) {
     document.dispatchEvent(
@@ -32,9 +50,9 @@ export default class EventBus {
   }
 
   /**
-   * Buffer emits to coalesce repeated events (e.g. slider drags) into a single frame.
-   * @param event - The name of the event you want to emit.
-   * @param data - The data you want to pass to the event.
+   * 缓冲触发事件,把同名事件合并到下一帧统一发送。
+   * @param {string} event - 事件名称
+   * @param {any} data - 事件负载数据
    */
   static emitBuffered(event, data) {
     const pendingForEvent = this.bufferedEvents.get(event) || new Set();
@@ -56,8 +74,8 @@ export default class EventBus {
       });
     };
 
-    // Flush *after* the next paint to avoid blocking INP-sensitive frames.
-    // This keeps slider/toggle UI responsive while applying settings asynchronously.
+    // 等下一帧渲染后再触发,避免高频事件卡顿 UI。
+    // 这样拖拽滑块或切换开关时不会阻塞交互。
     if (typeof requestAnimationFrame === 'function') {
       this.bufferedTimer = requestAnimationFrame(() => {
         this.bufferedTimer = setTimeout(flush, 0);
@@ -69,9 +87,9 @@ export default class EventBus {
   }
 
   /**
-   * It removes an event listener from the document and removes the callback from the listeners array
-   * @param event - The event to listen for.
-   * @param callback - The function to be called when the event is triggered.
+   * 移除指定事件的监听回调。
+   * @param {string} event - 事件名称
+   * @param {(data: any) => void} callback - 之前注册的回调
    */
   static off(event, callback) {
     const entries = this.listeners[event];
@@ -90,10 +108,9 @@ export default class EventBus {
   }
 
   /**
-   * The once function takes an event and a callback, and then adds a listener to the event that calls
-   * the callback with the event's detail, and then removes the listener.
-   * @param event - The event name
-   * @param callback - The function to be called when the event is triggered.
+   * 注册一次性监听,触发一次后自动移除。
+   * @param {string} event - 事件名称
+   * @param {(data: any) => void} callback - 事件触发回调
    */
   static once(event, callback) {
     const listener = (e) => {
@@ -106,26 +123,25 @@ export default class EventBus {
   }
 
   /**
-   * It adds a listener to the beginning of the event listener queue.
-   * @param event - The name of the event to listen for.
-   * @param callback - The function to be called when the event is triggered.
+   * 在捕获阶段注册监听,确保尽可能先收到事件。
+   * @param {string} event - 事件名称
+   * @param {(data: any) => void} callback - 事件触发回调
    */
   static prepend(event, callback) {
     const listener = (e) => callback(e.detail);
     document.addEventListener(
       event,
       listener,
-      true, // set `useCapture` to `true` to insert the listener at the beginning
+      true, // 使用捕获阶段,让监听更早执行
     );
     if (!this.listeners[event]) this.listeners[event] = [];
     this.listeners[event].unshift({ callback, listener, options: true });
   }
 
   /**
-   * It adds an event listener to the document that will be called before any other event listeners for
-   * the same event
-   * @param event - The name of the event to listen for.
-   * @param callback - The function to be called when the event is triggered.
+   * 注册一次性捕获监听,触发一次后自动移除。
+   * @param {string} event - 事件名称
+   * @param {(data: any) => void} callback - 事件触发回调
    */
   static prependOnce(event, callback) {
     const listener = (e) => {
@@ -142,24 +158,24 @@ export default class EventBus {
   }
 
   /**
-   * If the event exists, return the listeners for that event, otherwise return an empty array.
-   * @param event - The event name.
-   * @returns An array of listeners for the event.
+   * 获取指定事件的回调列表。
+   * @param {string} event - 事件名称
+   * @returns {Array<Function>} 回调函数数组
    */
   static getListeners(event) {
     return (this.listeners[event] || []).map((entry) => entry.callback);
   }
 
   /**
-   * It returns an array of all the event names that have listeners attached to them.
-   * @returns An array of the keys of the listeners object.
+   * 获取当前已注册监听的事件名列表。
+   * @returns {string[]} 事件名数组
    */
   static eventNames() {
     return Object.keys(this.listeners);
   }
 
   /**
-   * It removes all event listeners from the document.
+   * 清理所有事件监听,用于重置或销毁。
    */
   static removeAllListeners() {
     Object.keys(this.listeners).forEach((event) => {

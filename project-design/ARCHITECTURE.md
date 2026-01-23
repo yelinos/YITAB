@@ -1,27 +1,78 @@
-# ARCHITECTURE
+# 架构设计
 
-## Overview
+## 系统概述
 
-YITAB is a browser new-tab extension built with Vite + React. The extension overrides the browser’s new tab page and provides configurable widgets (search, background, icons, settings, etc.).
+YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页面提供可定制的搜索、背景、书签图标、小组件与设置面板。运行时完全基于前端静态资源,不依赖服务器,用户配置存储在浏览器本地。
 
-## Runtime Architecture
+## 技术栈
 
-- **UI Runtime**: React renders the new-tab UI from `src/` and uses localStorage for user preferences.
-- **Eventing**: `src/utils/eventbus.js` provides a lightweight DOM-based event bus used to broadcast refresh events when settings change.
-- **Styling**: SCSS is used throughout `src/`, with large stylesheets split into smaller `@use`-composed parts to keep each file under the 600-line limit.
+- Vite 7 + React 19: 前端构建与 UI 渲染
+- Bun/Node: 依赖安装与开发构建
+- SCSS: 组件与模块样式管理
+- 浏览器扩展 Manifest v3: Chrome/Edge/Firefox 打包规范
+- localStorage: 持久化用户设置
+- CustomEvent + DOM 监听: 轻量事件总线通知 UI 刷新
+- i18n: `src/i18n/` 与 `manifest/_locales/` 提供文案本地化
 
-## Build & Packaging
+## 项目结构
 
-- **Vite build output**: `vite build` emits static assets to `dist/`.
-- **Extension packaging**: `vite.config.mjs` includes a `prepareBuilds` plugin that copies `dist/` into:
-  - `build/chrome/` with `manifest/chrome.json` + `manifest/background.js` + `manifest/_locales/`
-  - `build/firefox/` with `manifest/firefox.json` + `manifest/background.js`
-- **Static assets**: `public/` is copied into `dist/` by Vite and is then included in both packaged builds.
+- `src/`: 业务代码
+  - `App.jsx`/`index.jsx`: 入口与应用壳
+  - `features/`: 核心功能模块(搜索/背景/图标/小组件/设置)
+  - `components/`: 共享 UI 组件(表单、弹窗、布局)
+  - `utils/`: 工具与设置加载逻辑(事件总线、设置读写)
+  - `config/`: 全局配置与运行参数
+  - `i18n/` 与 `lib/`: 多语言与文案封装
+  - `scss/`: 全局样式与变量
+- `manifest/`: 浏览器扩展清单与后台脚本
+- `public/`: 静态资源(离线图片与图标)
+- `dist/`: Vite 构建产物
+- `build/`: 浏览器扩展打包产物
+- `project-design/`: 架构与模块设计文档
+- `work-requirements/`: 任务清单与工作日志
 
-## Key Directories
+## 运行时架构
 
-- `src/`: application source (React components, features, utilities, SCSS)
-- `public/`: static files served from the root (icons, offline images)
-- `manifest/`: browser extension manifests and background script
-- `work-requirements/`: task tracking and work logs (process enforcement)
+- 入口 `src/index.jsx` 设置页面语言,执行启动设置,并渲染 `App`。
+- `App` 负责懒加载核心功能模块(背景、图标、小组件)并挂载设置入口。
+- 设置系统从 localStorage 读取配置,应用到 CSS 变量与 DOM class。
+- 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置。
+- 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取。
 
+## 核心模块
+
+- **搜索模块**: 搜索栏 UI、搜索引擎与布局管理。
+- **背景模块**: 背景图片/颜色/视频加载与渲染。
+- **图标模块**: 书签图标获取、布局计算与渲染。
+- **小组件模块**: 时间/天气展示与拖拽布局。
+- **设置模块**: 设置面板与配置写入。
+- **共享组件**: 统一的表单控件、弹窗与布局部件。
+- **工具与配置**: 事件总线、设置加载、常量与变量配置。
+
+## 模块关系
+
+- 设置面板写入 localStorage 后,通过 EventBus 触发 `refresh` 事件。
+- 各功能模块监听 `refresh` 后重新读取设置并更新 UI。
+- 搜索与图标模块通过后台脚本访问浏览器原生搜索/书签 API。
+- 背景与动画模块统一使用 CSS 变量与 class 来控制样式。
+
+## 数据流与控制流
+
+1. 页面加载 -> `applyBootSettings` 应用主题/缩放等启动设置。
+2. `App` 渲染并挂载各功能模块。
+3. 用户在设置面板修改选项 -> localStorage 写入。
+4. EventBus 广播刷新事件 -> 模块重新读取设置并更新。
+5. 搜索/书签请求通过后台脚本调用浏览器 API。
+
+## 构建与打包
+
+- `vite build` 生成 `dist/` 静态资源。
+- `vite.config.mjs` 内置 `prepareBuilds` 插件,将产物复制到:
+  - `build/chrome/` (包含 `manifest/chrome.json` 与本地化文案)
+  - `build/firefox/` (包含 `manifest/firefox.json`)
+- `public/` 静态资源会自动合并进 `dist/` 并进入扩展包。
+
+## 约束与规范
+
+- 样式文件按模块拆分,避免单文件过长。
+- `dist/` 与 `build/` 为构建产物,不要手动修改。
