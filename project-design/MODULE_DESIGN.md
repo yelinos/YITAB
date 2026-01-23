@@ -51,6 +51,8 @@
 - 输入输出:
   - 输入: localStorage 设置、搜索引擎定义(`search_engines.json`)。
   - 输出: 搜索跳转或通过后台脚本调用浏览器搜索 API。
+- 对外通信:
+  - 选择“浏览器默认”时,前端发送 `{ type: 'search', query, openInNewTab }` 给后台脚本,由后台调用浏览器默认搜索引擎。
 - 关键组件/Hook:
   - `Search.jsx`、`useSearchLayout`、`useSearchEngines`、`useSearchStyle`。
 

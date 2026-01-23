@@ -15,18 +15,25 @@ browser.runtime.onInstalled.addListener((details) => {
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'search') {
     const query = message.query;
+    const openInNewTab = message.openInNewTab === true;
 
     // 使用浏览器默认搜索引擎
     if (browser.search && browser.search.search) {
       // Firefox API
-      browser.search.search({ query }).then(() => {
+      const searchOptions = { query };
+      const senderTabId = sender?.tab?.id;
+      if (!openInNewTab && Number.isInteger(senderTabId)) {
+        searchOptions.tabId = senderTabId;
+      }
+      browser.search.search(searchOptions).then(() => {
         sendResponse({ success: true });
       }).catch((error) => {
         sendResponse({ success: false, error: error.message });
       });
     } else if (browser.search && browser.search.query) {
       // Chrome/Edge API
-      browser.search.query({ text: query, disposition: 'CURRENT_TAB' }).then(() => {
+      const disposition = openInNewTab ? 'NEW_TAB' : 'CURRENT_TAB';
+      browser.search.query({ text: query, disposition }).then(() => {
         sendResponse({ success: true });
       }).catch((error) => {
         sendResponse({ success: false, error: error.message });

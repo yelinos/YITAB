@@ -117,23 +117,22 @@ function Search() {
         return;
       }
 
-      // 如果选择在新标签页打开，不使用原生API（原生API只能在当前标签页搜索）
-      if (openInNewTab) {
-        navigateTo(buildFallbackUrl());
-        return;
-      }
-
-      // 通过 background script 调用浏览器搜索 API
-      const runtime = globalThis.chrome?.runtime || globalThis.browser?.runtime;
-      if (runtime?.sendMessage) {
-        runtime.sendMessage({ type: 'search', query }, (response) => {
+    // 通过 background script 调用浏览器搜索 API,由后台处理打开方式
+    const runtime = globalThis.chrome?.runtime || globalThis.browser?.runtime;
+    if (runtime?.sendMessage) {
+      try {
+        runtime.sendMessage({ type: 'search', query, openInNewTab }, (response) => {
           // 如果搜索失败，使用 fallback
-          if (!response?.success) {
+          if (runtime.lastError || !response?.success) {
             navigateTo(buildFallbackUrl());
           }
         });
         return;
+      } catch (error) {
+        navigateTo(buildFallbackUrl());
+        return;
       }
+    }
 
       // 如果 runtime 不可用，使用 fallback
       navigateTo(buildFallbackUrl());
