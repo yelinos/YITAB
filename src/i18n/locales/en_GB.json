@@ -336,11 +336,19 @@
               "mode": {
                 "title": "Mode",
                 "custom": "Custom colour",
+                "custom_desc": "Use a single solid colour",
                 "random": "Random colour",
-                "gradient": "Random gradient"
+                "random_desc": "Generate a random colour on refresh",
+                "gradient": "Random gradient",
+                "gradient_desc": "Generate a soft gradient automatically"
               },
               "picker": {
-                "subtitle": "Select a solid colour"
+                "subtitle": "Select a solid colour",
+                "value_label": "Current colour",
+                "swatches_title": "Popular colours",
+                "controls_title": "Fine tuning",
+                "hue_label": "Hue",
+                "opacity_label": "Opacity"
               }
             }
           },
@@ -411,6 +419,36 @@
     "search_position": {
       "hint": "Drag to move · Scroll to resize",
       "done": "Done"
+    },
+    "weather": {
+      "loading": "Updating",
+      "error": "Unavailable",
+      "locationing": "Locating",
+      "source_cma": "Source: CMA",
+      "source_openmeteo": "Source: Open-Meteo",
+      "detail": {
+        "close": "Close",
+        "subtitle": "Live weather",
+        "refresh": "Refresh",
+        "use_location": "Use location",
+        "loading": "Updating",
+        "error": "Weather data unavailable",
+        "high": "High",
+        "low": "Low",
+        "feels_like": "Feels like",
+        "humidity": "Humidity",
+        "wind": "Wind",
+        "precip": "Precip %",
+        "sunrise": "Sunrise",
+        "sunset": "Sunset",
+        "hourly": "Hourly",
+        "daily": "Next 5 days",
+        "switch_city": "Switch city",
+        "search_placeholder": "Search city or district",
+        "searching": "Searching...",
+        "search_empty": "No results",
+        "current": "Current"
+      }
     }
   }
 }

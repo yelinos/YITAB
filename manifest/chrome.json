@@ -7,11 +7,18 @@
   "version": "1.0.0",
   "permissions": [
     "search",
-    "bookmarks"
+    "bookmarks",
+    "geolocation"
   ],
   "host_permissions": [
     "https://yandex.ru/*",
-    "https://query.asilu.com/*"
+    "https://query.asilu.com/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*",
+    "https://ipapi.co/*",
+    "https://ipwho.is/*",
+    "https://ipinfo.io/*",
+    "https://nominatim.openstreetmap.org/*"
   ],
   "action": {
     "default_icon": {

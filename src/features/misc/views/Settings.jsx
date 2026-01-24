@@ -1,5 +1,5 @@
 import variables from 'config/variables';
-import { memo, useCallback, useEffect, useState, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   MdArrowBack,
   MdAnimation,
@@ -230,6 +230,7 @@ function Settings() {
   const scrollRafRef = useRef(null);
   const navSaveTimerRef = useRef(null);
   const lastSavedNavRef = useRef('');
+  const scrollLockTimerRef = useRef(null);
 
   const setActiveCategorySafe = useCallback((nextId) => {
     activeCategoryRef.current = nextId;
@@ -260,6 +261,13 @@ function Settings() {
       }
     };
   }, [activeCategory, navStack]);
+
+  useEffect(() => () => {
+    if (scrollLockTimerRef.current) {
+      clearTimeout(scrollLockTimerRef.current);
+      scrollLockTimerRef.current = null;
+    }
+  }, []);
 
   // 滚动监听，更新侧边栏选中状态
   useEffect(() => {
@@ -312,17 +320,32 @@ function Settings() {
     };
   }, [navStack.length, setActiveCategorySafe]);
 
+  // 点击侧边栏时滚动到对应区域
   const handleCategoryChange = useCallback((catId) => {
+    if (isScrollingRef.current) {
+      return;
+    }
     setNavStack([]);
     setActiveCategorySafe(catId);
 
-    // 滚动到对应区域
-    const el = sectionRefs.current[catId];
-    if (el && scrollRef.current) {
+    const scrollEl = scrollRef.current;
+    const targetEl = sectionRefs.current[catId];
+
+    if (scrollEl && targetEl) {
       isScrollingRef.current = true;
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(() => {
+
+      const maxTop = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+      const nextTop = Math.min(Math.max(0, targetEl.offsetTop), maxTop);
+
+      scrollEl.scrollTo({ top: nextTop, behavior: 'smooth' });
+
+      // 滚动完成后释放锁定
+      if (scrollLockTimerRef.current) {
+        clearTimeout(scrollLockTimerRef.current);
+      }
+      scrollLockTimerRef.current = setTimeout(() => {
         isScrollingRef.current = false;
+        scrollLockTimerRef.current = null;
       }, 500);
     }
   }, [setActiveCategorySafe]);
@@ -345,8 +368,13 @@ function Settings() {
   // 是否在二级菜单中
   const isInSubMenu = navStack.length > 0;
 
+  const layoutClassName = [
+    'settings-layout',
+    isInSubMenu ? 'submenu-active' : '',
+  ].filter(Boolean).join(' ');
+
   return (
-    <div className={`settings-layout ${isInSubMenu ? 'submenu-active' : ''}`}>
+    <div className={layoutClassName}>
       {!isInSubMenu && (
         <SettingsSidebar
           activeCategory={activeCategory}

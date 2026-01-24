@@ -1,148 +1,259 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  MdCloud,
-  MdErrorOutline,
-  MdGrain,
-  MdLocationOn,
-  MdSevereCold,
-  MdThunderstorm,
-  MdWbSunny,
-  MdWaterDrop,
   MdAir,
+  MdErrorOutline,
+  MdLocationOn,
+  MdWaterDrop,
 } from 'react-icons/md';
 
-const getWeatherVisual = (conditionText) => {
-  const raw = typeof conditionText === 'string' ? conditionText.trim() : '';
-  const text = raw.replace(/\s+/g, '');
+import variables from 'config/variables';
+import {
+  buildLocationLabel,
+  clearManualLocation,
+  fetchWeatherBundle,
+  readManualLocation,
+  searchWeatherLocations,
+  storeManualLocation,
+} from '../api/weatherService';
+import { getWeatherVisual } from '../api/weatherVisuals';
+import WeatherDetailPanel from './WeatherDetailPanel';
 
-  if (text.includes('雷')) return { label: raw || '雷雨', Icon: MdThunderstorm };
-  if (text.includes('雪')) return { label: raw || '下雪', Icon: MdSevereCold };
-  if (text.includes('雨')) return { label: raw || '下雨', Icon: MdGrain };
-  if (text.includes('雾') || text.includes('霾')) return { label: raw || '雾霾', Icon: MdCloud };
-  const hasSun = text.includes('晴');
-  const hasCloud = text.includes('多云') || text.includes('云') || text.includes('阴');
-  if (hasSun && hasCloud) return { label: raw || '多云', Icon: MdCloud };
-  if (hasCloud) return { label: raw || '多云', Icon: MdCloud };
-  if (hasSun) return { label: raw || '晴', Icon: MdWbSunny };
-  return { label: raw || '天气', Icon: MdCloud };
+const WEATHER_CACHE_KEY = 'weatherCache';
+const WEATHER_SESSION_KEY = 'weatherSessionId';
+let cachedSessionId = null;
+
+const safeStorageParse = (raw) => {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
 };
 
-const extractTemperature = (tempText) => {
-  if (typeof tempText !== 'string' || !tempText) return null;
-  const matches = tempText.match(/-?\d+(?:\.\d+)?/g);
-  if (!matches || matches.length === 0) return null;
-  const numbers = matches.map((value) => Number(value)).filter(Number.isFinite);
-  if (!numbers.length) return null;
-  if (numbers.length === 1) return Math.round(numbers[0]);
-  return Math.round(numbers.reduce((sum, num) => sum + num, 0) / numbers.length);
+const resolveSessionStorageArea = () => {
+  if (globalThis?.chrome?.storage?.session) return globalThis.chrome.storage.session;
+  if (globalThis?.browser?.storage?.session) return globalThis.browser.storage.session;
+  return null;
 };
 
-const extractWindAndHumidity = (data) => {
-  const today = Array.isArray(data?.weather) ? data.weather[0] : null;
-  const wind = today?.wind || '';
-  return { wind: wind || '微风', humidity: '适宜' };
+const resolveWeatherSessionId = async () => {
+  if (cachedSessionId) return cachedSessionId;
+  const storageArea = resolveSessionStorageArea();
+  if (storageArea) {
+    try {
+      const result = await storageArea.get(WEATHER_SESSION_KEY);
+      const existing = result?.[WEATHER_SESSION_KEY];
+      if (existing) {
+        cachedSessionId = existing;
+        return existing;
+      }
+      const next = `${Date.now()}_${Math.random().toString(16).slice(2)}`;
+      await storageArea.set({ [WEATHER_SESSION_KEY]: next });
+      cachedSessionId = next;
+      return next;
+    } catch {
+      cachedSessionId = null;
+    }
+  }
+  if (typeof sessionStorage === 'undefined') return null;
+  const existing = sessionStorage.getItem(WEATHER_SESSION_KEY);
+  if (existing) {
+    cachedSessionId = existing;
+    return existing;
+  }
+  const next = `${Date.now()}_${Math.random().toString(16).slice(2)}`;
+  sessionStorage.setItem(WEATHER_SESSION_KEY, next);
+  cachedSessionId = next;
+  return next;
 };
 
-const fetchWeather = async ({ signal }) => {
-  const resp = await fetch('https://query.asilu.com/weather/baidu/', { signal });
-  if (!resp.ok) throw new Error(`请求失败 (${resp.status})`);
-  const data = await resp.json();
-  const today = Array.isArray(data?.weather) ? data.weather[0] : null;
-  const temperature = extractTemperature(today?.temp);
-  const condition = typeof today?.weather === 'string' ? today.weather : '';
-  const city = typeof data?.city === 'string' ? data.city : '';
-  const extra = extractWindAndHumidity(data);
-  if (!Number.isFinite(temperature)) throw new Error('数据异常');
-  return { city, temperature, condition, ...extra };
+const readWeatherCache = async () => {
+  if (typeof localStorage === 'undefined') return null;
+  const sessionId = await resolveWeatherSessionId();
+  const cached = safeStorageParse(localStorage.getItem(WEATHER_CACHE_KEY));
+  if (!cached || !sessionId || cached.sessionId !== sessionId) {
+    localStorage.removeItem(WEATHER_CACHE_KEY);
+    return null;
+  }
+  return cached.data || null;
+};
+
+const writeWeatherCache = async (data) => {
+  if (typeof localStorage === 'undefined') return;
+  const sessionId = await resolveWeatherSessionId();
+  if (!sessionId) return;
+  localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ sessionId, data }));
+};
+
+const clearWeatherCache = () => {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.removeItem(WEATHER_CACHE_KEY);
 };
 
 const WeatherWidget = memo(function WeatherWidget() {
   const [state, setState] = useState({
-    status: 'idle', temperature: null, condition: '', city: '',
-    wind: '', humidity: '', error: null
+    status: 'idle',
+    data: null,
+    error: null,
   });
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [manualLocation, setManualLocation] = useState(() => readManualLocation());
   const abortRef = useRef(null);
-  const refreshTimerRef = useRef(null);
+  const dataRef = useRef(null);
 
-  const runFetch = useCallback(async () => {
+  useEffect(() => {
+    dataRef.current = state.data;
+  }, [state.data]);
+
+  const runFetch = useCallback(async (overrideLocation) => {
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setState(prev => ({ ...prev, status: 'loading' }));
+    const hasSnapshot = Boolean(dataRef.current?.current);
+    if (!hasSnapshot) {
+      setState(prev => ({ ...prev, status: 'loading', error: null }));
+    }
     try {
-      const result = await fetchWeather({ signal: controller.signal });
-      setState({
-        status: 'ready',
-        temperature: result.temperature,
-        condition: result.condition,
-        city: result.city,
-        wind: result.wind,
-        humidity: result.humidity,
-        error: null,
+      const resolvedLocation = overrideLocation === undefined ? manualLocation : overrideLocation;
+      const result = await fetchWeatherBundle({
+        signal: controller.signal,
+        manualLocation: resolvedLocation,
       });
+      await writeWeatherCache(result);
+      setState({ status: 'ready', data: result, error: null });
     } catch (err) {
       if (controller.signal.aborted) return;
-      setState(prev => ({
-        ...prev,
-        status: 'error',
-        error: err?.message || '获取失败',
-      }));
+      const hasSnapshot = Boolean(dataRef.current?.current);
+      if (hasSnapshot) {
+        setState(prev => ({ ...prev, status: 'ready', error: err?.message || 'FETCH_FAILED' }));
+      } else {
+        setState(prev => ({
+          ...prev,
+          status: 'error',
+          error: err?.message || 'FETCH_FAILED',
+        }));
+      }
     }
-  }, []);
+  }, [manualLocation]);
 
   useEffect(() => {
-    runFetch();
-    refreshTimerRef.current = window.setInterval(runFetch, 10 * 60 * 1000);
+    let isMounted = true;
+    const loadCache = async () => {
+      const cached = await readWeatherCache();
+      if (cached && isMounted) {
+        setState({ status: 'ready', data: cached, error: null });
+        return;
+      }
+      if (isMounted) {
+        runFetch();
+      }
+    };
+    loadCache();
     return () => {
+      isMounted = false;
       if (abortRef.current) abortRef.current.abort();
-      if (refreshTimerRef.current) window.clearInterval(refreshTimerRef.current);
     };
   }, [runFetch]);
 
-  const visual = useMemo(() => getWeatherVisual(state.condition), [state.condition]);
+  const locationLabel = useMemo(() => buildLocationLabel(state.data?.location), [state.data?.location]);
+  const visual = useMemo(
+    () => getWeatherVisual(state.data?.current?.conditionText),
+    [state.data?.current?.conditionText],
+  );
   const Icon = visual.Icon;
-  const tempText = state.temperature != null ? `${state.temperature}°` : '--';
+  const temperature = state.data?.current?.temperature;
+  const humidity = state.data?.current?.humidity;
+  const windLabel = state.data?.current?.windLabel;
+  const tempText = Number.isFinite(temperature) ? `${Math.round(temperature)}°` : '--';
+  const humidityText = Number.isFinite(humidity)
+    ? `${Math.round(humidity)}%`
+    : '--';
+  const windText = windLabel || '--';
+  const hasData = Boolean(state.data?.current);
+  const showError = state.status === 'error' && !hasData;
+  const errorText = variables.getMessage('widgets.weather.error') || '不可用';
+
+  const handleOpenDetail = useCallback((event) => {
+    event.stopPropagation();
+    setDetailOpen(true);
+  }, []);
+
+  const handleCloseDetail = useCallback(() => {
+    setDetailOpen(false);
+  }, []);
+
+  const handleSelectLocation = useCallback((location) => {
+    const stored = storeManualLocation(location);
+    if (stored) {
+      setManualLocation(stored);
+      clearWeatherCache();
+      runFetch(stored);
+    }
+  }, [runFetch]);
+
+  const handleUseCurrentLocation = useCallback(() => {
+    clearManualLocation();
+    setManualLocation(null);
+    clearWeatherCache();
+    runFetch(null);
+  }, [runFetch]);
 
   return (
-    <button
-      type="button"
-      className={`widget widget-weather ${state.status}`}
-      onClick={(e) => { e.stopPropagation(); runFetch(); }}
-    >
-      <div className="widget-weather-content">
-        {state.status === 'ready' || state.status === 'loading' ? (
+    <>
+      <button
+        type="button"
+        className={`widget widget-weather ${state.status}`}
+        onClick={handleOpenDetail}
+      >
+        <div className="widget-weather-content">
+        {!showError ? (
           <>
             <div className="widget-weather-top">
               <div className="widget-weather-icon-area">
                 <Icon />
+                </div>
+                <div className="widget-weather-temp-area">
+                  <span className="widget-weather-temp">{tempText}</span>
+                </div>
               </div>
-              <div className="widget-weather-temp-area">
-                <span className="widget-weather-temp">{tempText}</span>
+              <div className="widget-weather-bottom">
+                <div className="widget-weather-condition">{visual.label}</div>
+                <div className="widget-weather-extra">
+                  <span className="widget-weather-meta">
+                    <MdLocationOn />
+                    {locationLabel.primary || variables.getMessage('widgets.weather.locationing') || '定位中'}
+                  </span>
+                  <span className="widget-weather-meta">
+                    <MdAir />
+                    {windText}
+                  </span>
+                  <span className="widget-weather-meta">
+                    <MdWaterDrop />
+                    {humidityText}
+                  </span>
+                </div>
               </div>
+            </>
+          ) : (
+            <div className="widget-weather-error">
+              <MdErrorOutline />
+              <span>{errorText}</span>
             </div>
-            <div className="widget-weather-bottom">
-              <div className="widget-weather-condition">{visual.label}</div>
-              <div className="widget-weather-extra">
-                <span className="widget-weather-meta">
-                  <MdLocationOn />
-                  {state.city || '定位中'}
-                </span>
-                <span className="widget-weather-meta">
-                  <MdAir />
-                  {state.wind}
-                </span>
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="widget-weather-error">
-            <MdErrorOutline />
-            <span>{state.error || '不可用'}</span>
-          </div>
-        )}
-      </div>
-    </button>
+          )}
+        </div>
+      </button>
+      <WeatherDetailPanel
+        open={detailOpen}
+        onClose={handleCloseDetail}
+        weatherState={state}
+        onRefresh={() => runFetch()}
+        onSelectLocation={handleSelectLocation}
+        onUseCurrentLocation={handleUseCurrentLocation}
+        searchLocations={searchWeatherLocations}
+      />
+    </>
   );
 });
 

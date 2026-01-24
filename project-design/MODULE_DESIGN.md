@@ -61,6 +61,7 @@
 - 模块职责:
   - 管理背景来源(本地图片、在线图片、纯色、渐变、视频)。
   - 统一渲染背景与滤镜效果。
+  - 纯色背景设置使用卡片式模式选择,并为色相/透明度提供文字标注。
 - 输入输出:
   - 输入: localStorage 中的背景设置、离线图片列表。
   - 输出: 背景 DOM 与滤镜样式。
@@ -83,18 +84,26 @@
 
 - 模块职责:
   - 提供时间与天气小组件。
+  - 天气小组件使用浏览器定位与 IP 定位,并通过 Open-Meteo/OSM 反查区级位置。
+  - 国内优先 CMA 模型,失败回退 Open-Meteo。
+  - 天气数据在当前浏览器会话内缓存,避免重复请求。
+  - 提供天气详情面板,支持手动切换城市与回到当前定位。
   - 负责小组件布局、拖拽与尺寸保存。
 - 输入输出:
-  - 输入: localStorage 小组件开关与布局配置。
-  - 输出: 小组件渲染与布局状态。
+  - 输入: localStorage 小组件开关与布局配置、`weatherManualLocation` 位置记录、天气缓存(含会话标记)、定位与天气 API。
+  - 输出: 小组件渲染与布局状态、天气详情浮层。
 - 关键组件/Hook:
-  - `DesktopWidgets.jsx`、`TimeWidget.jsx`、`WeatherWidget.jsx`。
+  - `DesktopWidgets.jsx`、`TimeWidget.jsx`、`WeatherWidget.jsx`、`WeatherDetailPanel.jsx`。
+  - `api/weatherService.js` 负责定位解析与天气数据获取。
+  - `api/weatherVisuals.js` 负责天气图标与文案映射,`weatherDetail.scss` 负责详情面板样式。
 
 ## 设置界面(`src/features/settings/`, `src/features/misc/`)
 
 - 模块职责:
   - 提供设置入口与弹窗主体。
   - 组织各类设置分区(外观、背景、搜索、图标、小组件等)。
+  - 侧边栏切换通过内容容器滚动定位,避免跳转到底部。
+  - 导航点击会先触发完整渲染并记录分区高度,再计算滚动位置,避免懒渲染导致定位偏移与跳动。
 - 输入输出:
   - 输入: localStorage 当前配置。
   - 输出: 新配置写入与刷新事件通知。

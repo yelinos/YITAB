@@ -336,11 +336,19 @@
               "mode": {
                 "title": "模式",
                 "custom": "自定义颜色",
+                "custom_desc": "使用单一纯色作为背景",
                 "random": "随机纯色",
-                "gradient": "随机渐变"
+                "random_desc": "每次刷新自动生成纯色",
+                "gradient": "随机渐变",
+                "gradient_desc": "自动生成柔和渐变背景"
               },
               "picker": {
-                "subtitle": "选择要使用的纯色"
+                "subtitle": "选择要使用的纯色",
+                "value_label": "当前颜色",
+                "swatches_title": "常用颜色",
+                "controls_title": "细节调节",
+                "hue_label": "色相",
+                "opacity_label": "透明度"
               }
             }
           },
@@ -459,6 +467,36 @@
     "search_position": {
       "hint": "拖动移动 · 滚轮缩放",
       "done": "完成"
+    },
+    "weather": {
+      "loading": "更新中",
+      "error": "天气不可用",
+      "locationing": "定位中",
+      "source_cma": "数据源：气象局",
+      "source_openmeteo": "数据源：Open-Meteo",
+      "detail": {
+        "close": "关闭",
+        "subtitle": "实时天气",
+        "refresh": "刷新",
+        "use_location": "定位",
+        "loading": "更新中",
+        "error": "天气数据不可用",
+        "high": "最高",
+        "low": "最低",
+        "feels_like": "体感",
+        "humidity": "湿度",
+        "wind": "风速",
+        "precip": "降水概率",
+        "sunrise": "日出",
+        "sunset": "日落",
+        "hourly": "逐小时",
+        "daily": "未来 5 天",
+        "switch_city": "切换城市",
+        "search_placeholder": "输入城市或区县",
+        "searching": "搜索中...",
+        "search_empty": "暂无结果",
+        "current": "当前"
+      }
     }
   }
 }

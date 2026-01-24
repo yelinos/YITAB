@@ -11,10 +11,15 @@ import { clampRectToBounds, clampValue, rectsIntersect } from './layout/geometry
 import { getCenterMetrics, getViewportBounds, screenRectToUnscaledRect } from './layout/metrics';
 import {
   WIDGET_TYPES,
+  getDefaultRatio,
+  positionToRatio,
+  ratioToPosition,
   readWidgetsLayout,
+  readWidgetsRatios,
   resolveWidgetEnabled,
   resolveWidgetsEditing,
   writeWidgetsLayout,
+  writeWidgetsRatios,
 } from './layout/storage';
 
 import './widgets.scss';
@@ -126,32 +131,46 @@ const DesktopWidgets = memo(function DesktopWidgets() {
     const minHeight = Math.min(MIN_HEIGHT, maxHeight);
 
     const searchRect = readSearchRect(bounds.metrics);
-    const stored = readWidgetsLayout();
-    const next = { ...stored };
+    const storedLayout = readWidgetsLayout();
+    const storedRatios = readWidgetsRatios();
+    const next = {};
+    const nextRatios = { ...storedRatios };
 
     const isEnabled = resolveEnabledMap();
     for (const type of WIDGET_TYPES) {
       if (!isEnabled[type]) {
         continue;
       }
-      if (!next[type]) {
-        next[type] = buildDefaultRect(type, bounds);
+
+      // Get size from stored layout or use defaults
+      let width, height;
+      if (storedLayout[type]) {
+        width = clampValue(storedLayout[type].width, minWidth, maxWidth);
+        height = clampValue(storedLayout[type].height, minHeight, maxHeight);
+      } else {
+        const defaultRect = buildDefaultRect(type, bounds);
+        width = defaultRect.width;
+        height = defaultRect.height;
       }
-      next[type] = {
-        ...next[type],
-        width: clampValue(next[type].width, minWidth, maxWidth),
-        height: clampValue(next[type].height, minHeight, maxHeight),
-      };
-      next[type] = clampRectToBounds(next[type], bounds);
-      if (searchRect && rectsIntersect(next[type], searchRect, 8)) {
-        next[type] = resolveCandidateOutside(next[type], searchRect, bounds);
+
+      // Get ratio from stored ratios or use defaults
+      const ratio = storedRatios[type] || getDefaultRatio(type);
+      nextRatios[type] = ratio;
+
+      // Calculate position from ratio
+      const { left, top } = ratioToPosition(ratio, width, height, bounds);
+
+      let rect = { left, top, width, height };
+      rect = clampRectToBounds(rect, bounds);
+
+      if (searchRect && rectsIntersect(rect, searchRect, 8)) {
+        rect = resolveCandidateOutside(rect, searchRect, bounds);
       }
+      next[type] = rect;
     }
 
-    const changed = JSON.stringify(stored) !== JSON.stringify(next);
-    if (changed) {
-      writeWidgetsLayout(next);
-    }
+    writeWidgetsLayout(next);
+    writeWidgetsRatios(nextRatios);
 
     startTransition(() => {
       setEnabled(isEnabled);
@@ -189,6 +208,15 @@ const DesktopWidgets = memo(function DesktopWidgets() {
       layoutRef.current = next;
       emitLayout(next);
       if (commit) {
+        // Save both layout and ratio on commit
+        const metrics = getCenterMetrics();
+        const bounds = metrics ? getViewportBounds(metrics) : null;
+        if (bounds) {
+          const ratio = positionToRatio(nextRect.left, nextRect.top, nextRect.width, nextRect.height, bounds);
+          const storedRatios = readWidgetsRatios();
+          storedRatios[type] = ratio;
+          writeWidgetsRatios(storedRatios);
+        }
         writeWidgetsLayout(next);
         EventBus.emitBuffered('refresh', 'widgets');
       }
