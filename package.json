@@ -18,6 +18,7 @@
     "@fontsource/montserrat": "5.0.19",
     "@mui/material": "7.3.6",
     "@rollup/rollup-linux-x64-gnu": "^4.54.0",
+    "@xenova/transformers": "^2.17.2",
     "fast-blurhash": "^1.1.4",
     "image-conversion": "^2.1.1",
     "react": "^19",
@@ -31,12 +32,14 @@
   "devDependencies": {
     "@vitejs/plugin-react-swc": "^4",
     "sass": "^1.93.2",
+    "undici": "^7.19.2",
     "vite": "^7",
     "vite-plugin-progress": "^0.0.7"
   },
   "scripts": {
     "dev": "vite",
     "dev:host": "vite --host",
-    "build": "vite build"
+    "prepare:online-background-model": "node scripts/OnlineBackgroundModelAssetDownloader.mjs",
+    "build": "node scripts/OnlineBackgroundModelAssetDownloader.mjs && vite build"
   }
 }

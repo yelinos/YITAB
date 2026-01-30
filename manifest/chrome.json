@@ -18,8 +18,18 @@
     "https://ipapi.co/*",
     "https://ipwho.is/*",
     "https://ipinfo.io/*",
-    "https://nominatim.openstreetmap.org/*"
+    "https://nominatim.openstreetmap.org/*",
+    "https://peapix.com/*",
+    "https://img.peapix.com/*",
+    "https://www.bing.com/*",
+    "https://cn.bing.com/*",
+    "https://loremflickr.com/*",
+    "https://api.btstu.cn/*",
+    "https://img.btstu.cn/*"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
   "action": {
     "default_icon": {
       "16": "icons/16x16.png",

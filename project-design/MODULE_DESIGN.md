@@ -68,6 +68,50 @@
 - 关键组件/Hook:
   - `Background.jsx`、`useBackgroundState`、`useBackgroundLoader`。
 
+### 在线背景分类与筛选方案（本地模型）
+
+- 目标与约束:
+  - 允许当前所有图源(Bing/Unsplash/360/国内),但分类结果完全由本地模型产出,不依赖图源标签。
+  - 用户可选择“最低分辨率”门槛,低于阈值的图片直接剔除。
+  - 无自建服务器,所有分类与筛选在浏览器本地完成。
+- 配置与设置键:
+  - `backgroundOnlineProvider`: 当前图源。
+  - `backgroundOnlineStyle`: 分类选择(风景/动漫/动物/游戏/人物/汽车)。
+  - `backgroundOnlineMinResolution`: 最低分辨率阈值。
+- 图源候选适配:
+  - `onlineBackgroundSources.js` 将不同图源转换为统一候选结构:
+    - `id`、`provider`、`url`、`thumbUrl`、`width`、`height`、`sourceUrl`。
+  - 图源标签只用于“候选检索”,最终分类以本地模型结果为准。
+- 本地模型分类:
+  - `onlineBackgroundLocalClassifier.js` 采用零样本图像分类模型在浏览器内推理。
+  - 模型输入为候选图片 URL,输出分类置信度,以目标标签最高分作为匹配分数进行过滤。
+  - 模型文件构建前下载至 `public/models/` 并随包发布,运行时仅加载本地资源。
+  - 运行时强制 wasm 单线程(`numThreads=1`)以避免扩展页缺少跨域隔离导致的 backend 初始化失败。
+  - 预下载脚本支持超时与重试,可通过环境变量切换下载源与调整策略,详见 `scripts/OnlineBackgroundModelAssetDownloader.mjs`。若网络需要代理,脚本会通过 `undici` 的 ProxyAgent 读取 `HTTPS_PROXY`/`HTTP_PROXY` 让下载走代理;必要时可设置 `ONLINE_BACKGROUND_MODEL_FORCE_IPV4=true` 强制 IPv4 优先解析。
+  - ONNX wasm 文件从 `public/onnx/` 加载,避免运行时依赖 CDN。
+- 质量筛选与排序:
+  - 最低分辨率: 使用短边阈值过滤。
+  - 横屏比例: 过滤过窄或过高的图片。
+  - 排序优先: 分辨率面积 + 目标标签匹配分数。
+- 预览与设置交互:
+  - `Online.jsx` 使用统一的 Dropdown UI 展示最低分辨率选项。
+  - 预览列表仅展示通过分类与分辨率筛选的结果。
+- 缓存与去重:
+  - `onlineBackgroundBuffer` 保持 3 张缓冲,后台预热下一批。
+  - `onlineBackgroundClassificationCache` 记录分类结果,减少重复推理。
+- 关键风险与回退:
+  - 分类需要读取图片像素,图源必须支持 CORS。
+  - 默认阈值无结果时自动降低分数阈值再次筛选,仍为空则返回空列表,由上层决定回退策略。
+  - 扩展运行时需在 `manifest/*` 的 `host_permissions` 中放行图源域名(包含 `img.peapix.com` 等图片直链域名),否则候选图片请求会被浏览器拦截。
+  - 本地模型推理依赖 ONNX wasm,扩展页 CSP 需要允许 `'wasm-unsafe-eval'`,否则模型会被阻止加载。
+- 相关文件:
+  - `scripts/OnlineBackgroundModelAssetDownloader.mjs`
+  - `src/features/background/api/onlineBackgroundCategoryCatalog.js`
+  - `src/features/background/api/onlineBackgroundSources.js`
+  - `src/features/background/api/onlineBackgroundLocalClassifier.js`
+  - `src/features/background/api/onlineBackground.js`
+  - `src/features/background/options/Online.jsx`
+
 ## 图标模块(`src/features/icons/`)
 
 - 模块职责:

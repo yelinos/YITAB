@@ -6,11 +6,20 @@ import variables from 'config/variables';
 import { showReminder } from 'utils/reminder';
 import { MdRefresh } from 'react-icons/md';
 import { getOnlinePreviews } from '../api/onlineBackground';
+import {
+    ONLINE_BACKGROUND_STYLE_CATALOG,
+    ONLINE_BACKGROUND_MIN_RESOLUTION_OPTIONS,
+    getStoredOnlineBackgroundStyleId,
+    getStoredOnlineBackgroundMinimumResolution,
+} from '../api/onlineBackgroundCategoryCatalog';
 
 const OnlineSettings = () => {
     const [provider, setProvider] = useState(localStorage.getItem('backgroundOnlineProvider') || 'bing');
     const [previews, setPreviews] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [minimumResolution, setMinimumResolution] = useState(
+        String(getStoredOnlineBackgroundMinimumResolution()),
+    );
 
     const providers = [
         {
@@ -38,50 +47,29 @@ const OnlineSettings = () => {
         setPreviews([]);
     };
 
-    const styles = [
-        { id: 'scenery', label: '风景', keyword: 'nature', cid: '36', lx: 'fengjing' },
-        { id: 'anime', label: '动漫', keyword: 'anime', cid: '26', lx: 'dongman' },
-        { id: 'animal', label: '动物', keyword: 'animal', cid: '23', lx: 'dongwu' },
-        { id: 'game', label: '游戏', keyword: 'game', cid: '5', lx: 'youxi' },
-        { id: 'beauty', label: '美女', keyword: 'beauty', cid: '6', lx: 'meinu' },
-        { id: 'car', label: '汽车', keyword: 'car', cid: '12', lx: 'qiche' },
-    ];
+    const styleOptions = ONLINE_BACKGROUND_STYLE_CATALOG.map((style) => ({
+        ...style,
+        label: variables.getMessage(style.labelKey) || style.fallbackLabel,
+    }));
 
-    // Persist selected style ID
-    const [selectedStyle, setSelectedStyle] = useState(localStorage.getItem('backgroundOnlineStyle') || 'scenery');
+    const minResolutionItems = ONLINE_BACKGROUND_MIN_RESOLUTION_OPTIONS.map((option) => ({
+        text: variables.getMessage(option.labelKey) || option.fallbackLabel,
+        value: option.value,
+    }));
+
+    const [selectedStyle, setSelectedStyle] = useState(getStoredOnlineBackgroundStyleId());
 
     const changeStyle = (style) => {
         setSelectedStyle(style.id);
         localStorage.setItem('backgroundOnlineStyle', style.id);
-
-        // Auto-update params based on style and provider
-        if (provider === 'unsplash') {
-            localStorage.setItem('backgroundUnsplashQuery', style.keyword);
-        }
-        // For others, we might need to store the cid/lx or just let the API reader use the style ID mapping
-        // But onlineBackground.js currently reads specific keys. 
-        // Let's update onlineBackground.js later to read 'backgroundOnlineStyle' or map it here.
-        // For now, let's map it here to the existing 'query' mechanics where possible 
-        // or introduce a new 'params' object.
-        // Actually, easiest is to save the specific params too or let onlineBackground read generic style.
-
-        // Let's rely on mapping in onlineBackground.js? 
-        // No, onlineBackground.js is provider specific.
-        // We will make onlineBackground.js read the style ID if we want cleaner code, 
-        // OR we map it to existing storage keys like 'backgroundUnsplashQuery' (done above).
-        // For 360/Domestic, we should save a new key 'backgroundOnlineCategory'
-
-        let categoryParam = '';
-        if (provider === '360') categoryParam = style.cid;
-        if (provider === 'domestic') categoryParam = style.lx;
-
-        localStorage.setItem('backgroundOnlineCategory', categoryParam);
-
         showReminder();
-        setPreviews([]); // Trigger refresh
-        // Fetch previews effectively called by useEffect on previews change? 
-        // No, need to trigger fetch explicitly or via dependency.
-        // Adding selectedStyle to dependency of fetchPreviews
+        setPreviews([]);
+    };
+
+    const changeMinimumResolution = (value) => {
+        setMinimumResolution(value);
+        showReminder();
+        setPreviews([]);
     };
 
     const fetchPreviews = useCallback(async () => {
@@ -90,14 +78,14 @@ const OnlineSettings = () => {
         setPreviews([]);
 
         try {
-            const images = await getOnlinePreviews(provider);
+            const images = await getOnlinePreviews(provider, selectedStyle, Number(minimumResolution));
             setPreviews(images || []);
         } catch (e) {
             console.error(e);
         } finally {
             setLoading(false);
         }
-    }, [provider, selectedStyle]);
+    }, [provider, selectedStyle, minimumResolution]);
 
     useEffect(() => {
         fetchPreviews();
@@ -110,56 +98,53 @@ const OnlineSettings = () => {
     // Modal width is now controlled by parent BackgroundOptions.jsx
     return (
         <div style={{ display: 'flex', minHeight: '300px' }}>
-            {/* Left Sidebar - Hidden for Bing (No categories) */}
-            {provider !== 'bing' && (
-                <div style={{
-                    width: '120px',
-                    borderRight: '1px solid var(--modal-border-color)',
-                    marginRight: '20px',
-                    paddingRight: '10px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '5px'
-                }}>
-                    {styles.map(style => (
-                        <div
-                            key={style.id}
-                            className={`settings-sidebar-item ${selectedStyle === style.id ? 'active' : ''}`}
-                            style={{
-                                padding: '10px',
-                                cursor: 'pointer',
-                                borderRadius: '8px',
-                                background: selectedStyle === style.id
-                                    ? 'var(--settings-accent, #0A59F7)'
-                                    : 'transparent',
-                                color: selectedStyle === style.id ? '#ffffff' : 'inherit',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontWeight: selectedStyle === style.id ? 'bold' : 'normal',
-                                transition: 'all 0.2s',
-                                fontSize: '14px',
-                                opacity: selectedStyle === style.id ? 1 : 0.7
-                            }}
-                            onClick={() => changeStyle(style)}
-                            onMouseEnter={(e) => {
-                                if (selectedStyle !== style.id) e.currentTarget.style.background = 'var(--settings-surface, rgba(0,0,0,0.05))';
-                                e.currentTarget.style.opacity = 1;
-                            }}
-                            onMouseLeave={(e) => {
-                                if (selectedStyle !== style.id) e.currentTarget.style.background = 'transparent';
-                                if (selectedStyle !== style.id) e.currentTarget.style.opacity = 0.7;
-                            }}
-                        >
-                            <span>{style.label}</span>
-                        </div>
-                    ))}
-                </div>
-            )}
+            <div style={{
+                width: '120px',
+                borderRight: '1px solid var(--modal-border-color)',
+                marginRight: '20px',
+                paddingRight: '10px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '5px'
+            }}>
+                {styleOptions.map(style => (
+                    <div
+                        key={style.id}
+                        className={`settings-sidebar-item ${selectedStyle === style.id ? 'active' : ''}`}
+                        style={{
+                            padding: '10px',
+                            cursor: 'pointer',
+                            borderRadius: '8px',
+                            background: selectedStyle === style.id
+                                ? 'var(--settings-accent, #0A59F7)'
+                                : 'transparent',
+                            color: selectedStyle === style.id ? '#ffffff' : 'inherit',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: selectedStyle === style.id ? 'bold' : 'normal',
+                            transition: 'all 0.2s',
+                            fontSize: '14px',
+                            opacity: selectedStyle === style.id ? 1 : 0.7
+                        }}
+                        onClick={() => changeStyle(style)}
+                        onMouseEnter={(e) => {
+                            if (selectedStyle !== style.id) e.currentTarget.style.background = 'var(--settings-surface, rgba(0,0,0,0.05))';
+                            e.currentTarget.style.opacity = 1;
+                        }}
+                        onMouseLeave={(e) => {
+                            if (selectedStyle !== style.id) e.currentTarget.style.background = 'transparent';
+                            if (selectedStyle !== style.id) e.currentTarget.style.opacity = 0.7;
+                        }}
+                    >
+                        <span>{style.label}</span>
+                    </div>
+                ))}
+            </div>
 
             {/* Right Content */}
             <div style={{ flex: 1 }}>
-                <Row final={provider === 'bing'}>
+                <Row>
                     <Content
                         title={variables.getMessage('modals.main.settings.sections.background.online.provider')}
                         subtitle={variables.getMessage('modals.main.settings.sections.background.online.subtitle')}
@@ -167,9 +152,28 @@ const OnlineSettings = () => {
                     <Action>
                         <Dropdown
                             name="backgroundOnlineProvider"
-                            value={provider}
+                            defaultValue={provider}
                             items={providers}
                             onChange={changeProvider}
+                            category="background"
+                        />
+                    </Action>
+                </Row>
+                <Row final={true}>
+                    <Content
+                        title={variables.getMessage(
+                            'modals.main.settings.sections.background.online.min_resolution.title',
+                        )}
+                        subtitle={variables.getMessage(
+                            'modals.main.settings.sections.background.online.min_resolution.subtitle',
+                        )}
+                    />
+                    <Action>
+                        <Dropdown
+                            name="backgroundOnlineMinResolution"
+                            defaultValue={minimumResolution}
+                            items={minResolutionItems}
+                            onChange={changeMinimumResolution}
                             category="background"
                         />
                     </Action>

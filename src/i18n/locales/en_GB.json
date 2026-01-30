@@ -327,6 +327,24 @@
             "online": {
               "provider": "Provider",
               "subtitle": "Select online wallpaper provider",
+              "min_resolution": {
+                "title": "Minimum resolution",
+                "subtitle": "Only show online backgrounds above this resolution",
+                "options": {
+                  "720": "At least 720p",
+                  "1080": "At least 1080p",
+                  "1440": "At least 1440p",
+                  "2160": "At least 4K"
+                }
+              },
+              "styles": {
+                "scenery": "Scenery",
+                "anime": "Anime",
+                "animal": "Animals",
+                "game": "Games",
+                "beauty": "Portrait",
+                "car": "Cars"
+              },
               "unsplash_query": "Unsplash Query",
               "unsplash_subtitle": "Enter keywords to search for specific wallpapers (e.g. nature, city)"
             },
