@@ -22,13 +22,10 @@
     "https://peapix.com/*",
     "https://img.peapix.com/*",
     "https://www.bing.com/*",
-    "https://cn.bing.com/*",
-    "https://loremflickr.com/*",
-    "https://api.btstu.cn/*",
-    "https://img.btstu.cn/*"
+    "https://cn.bing.com/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+    "extension_pages": "script-src 'self'; object-src 'self';"
   },
   "action": {
     "default_icon": {

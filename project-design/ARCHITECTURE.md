@@ -14,7 +14,6 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - chrome.storage.session/sessionStorage: 天气会话标记,用于浏览器关闭后清理缓存
 - CustomEvent + DOM 监听: 轻量事件总线通知 UI 刷新
 - i18n: `src/i18n/` 与 `manifest/_locales/` 提供文案本地化
-- Transformers.js(@xenova/transformers): 在线背景本地模型分类推理(模型与 ONNX wasm 资源随包发布)
 - 浏览器 Geolocation + IP 定位: 天气定位与区级反查
 
 ## 项目结构
@@ -28,8 +27,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
   - `i18n/` 与 `lib/`: 多语言与文案封装
   - `scss/`: 全局样式与变量
 - `manifest/`: 浏览器扩展清单与后台脚本
-- `scripts/`: 构建前资源准备脚本(在线背景模型与 wasm 预下载)
-- `public/`: 静态资源(离线图片、图标与本地模型资源,包含 `models/` 与 `onnx/`)
+- `public/`: 静态资源(离线图片与图标)
 - `dist/`: Vite 构建产物
 - `build/`: 浏览器扩展打包产物
 - `project-design/`: 架构与模块设计文档
@@ -46,7 +44,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 ## 核心模块
 
 - **搜索模块**: 搜索栏 UI、搜索引擎与布局管理。
-- **背景模块**: 背景图片/颜色/视频加载与渲染,在线背景使用本地模型分类与分辨率过滤。
+- **背景模块**: 背景图片/颜色/视频加载与渲染,在线背景仅接入 Bing 图源。
 - **图标模块**: 书签图标获取、布局计算与渲染。
 - **小组件模块**: 时间/天气展示与拖拽布局,包含天气详情面板、区级定位与数据源切换逻辑。
 - **设置模块**: 设置面板与配置写入。
@@ -70,7 +68,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 6. 天气小组件使用会话缓存避免重复请求,仅在浏览器关闭后清理。
 7. 天气小组件优先使用浏览器定位,失败则使用 IP 定位,并通过 Open-Meteo/OSM 反查区级位置。
 8. 国内优先 CMA 模型数据,失败后回退 Open-Meteo,详情页支持城市切换。
-9. 在线背景候选图片在前端完成本地分类与最低分辨率筛选后展示。
+9. 在线背景从 Bing 拉取候选图片并在前端随机展示与预览。
 
 ## 构建与打包
 
@@ -78,8 +76,6 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - `vite.config.mjs` 内置 `prepareBuilds` 插件,将产物复制到:
   - `build/chrome/` (包含 `manifest/chrome.json` 与本地化文案)
   - `build/firefox/` (包含 `manifest/firefox.json`)
-- 构建前通过脚本预下载在线背景模型与 wasm 文件,再由 `vite build` 打包进 `dist/`。
-- 预下载脚本支持超时与重试,并允许通过 `ONLINE_BACKGROUND_MODEL_ASSET_BASE_URL` 或 `HF_ENDPOINT`/`HUGGING_FACE_ENDPOINT` 切换下载源,也可通过 `ONLINE_BACKGROUND_MODEL_DOWNLOAD_*` 环境变量调整超时与重试策略。若网络需要代理,脚本会通过 `undici` 的 ProxyAgent 读取 `HTTPS_PROXY`/`HTTP_PROXY` 让下载走代理;必要时可设置 `ONLINE_BACKGROUND_MODEL_FORCE_IPV4=true` 强制 IPv4 优先解析。
 - `public/` 静态资源会自动合并进 `dist/` 并进入扩展包。
 
 ## 约束与规范

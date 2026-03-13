@@ -8,18 +8,6 @@
     "value": "custom"
   },
   {
-    "name": "backgroundOnlineProvider",
-    "value": "bing"
-  },
-  {
-    "name": "backgroundOnlineStyle",
-    "value": "scenery"
-  },
-  {
-    "name": "backgroundOnlineMinResolution",
-    "value": 1080
-  },
-  {
     "name": "blur",
     "value": 0
   },

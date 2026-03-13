@@ -326,27 +326,7 @@
             },
             "online": {
               "provider": "图片源",
-              "subtitle": "选择在线壁纸提供商",
-              "min_resolution": {
-                "title": "最低分辨率",
-                "subtitle": "仅展示高于此分辨率的在线背景",
-                "options": {
-                  "720": "至少 720p",
-                  "1080": "至少 1080p",
-                  "1440": "至少 1440p",
-                  "2160": "至少 4K"
-                }
-              },
-              "styles": {
-                "scenery": "风景",
-                "anime": "动漫",
-                "animal": "动物",
-                "game": "游戏",
-                "beauty": "人物",
-                "car": "汽车"
-              },
-              "unsplash_query": "Unsplash 关键词",
-              "unsplash_subtitle": "输入关键词以搜索特定类型的壁纸 (例如: nature, city)"
+              "subtitle": "当前仅保留 Bing 在线壁纸"
             },
             "colour": {
               "title": "纯色背景",

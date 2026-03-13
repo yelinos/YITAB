@@ -63,8 +63,7 @@ export async function getBackgroundData() {
       return getCustomBackground(isOffline);
 
     case 'online':
-      const provider = localStorage.getItem('backgroundOnlineProvider') || 'bing';
-      return await getOnlineBackground(provider);
+      return await getOnlineBackground();
 
     default:
       return null;
