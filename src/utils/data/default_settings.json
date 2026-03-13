@@ -160,6 +160,18 @@
     "value": false
   },
   {
+    "name": "desktopWidgetTimeOpacity",
+    "value": 100
+  },
+  {
+    "name": "desktopWidgetWeatherOpacity",
+    "value": 100
+  },
+  {
+    "name": "desktopWidgetsPreset",
+    "value": "{\"time\":{\"shape\":\"rectangle\",\"size\":\"m\",\"variant\":\"card\"},\"weather\":{\"shape\":\"rectangle\",\"size\":\"m\"}}"
+  },
+  {
     "name": "desktopWidgetsLayout",
     "value": "{}"
   },

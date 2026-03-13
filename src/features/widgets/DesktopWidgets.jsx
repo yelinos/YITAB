@@ -10,7 +10,10 @@ import WeatherWidget from './components/WeatherWidget';
 import { clampRectToBounds, clampValue, rectsIntersect } from './layout/geometry';
 import { getCenterMetrics, getViewportBounds, screenRectToUnscaledRect } from './layout/metrics';
 import {
+  getWidgetPresetSize,
   WIDGET_TYPES,
+  readWidgetPreset,
+  readWidgetOpacity,
   getDefaultRatio,
   positionToRatio,
   ratioToPosition,
@@ -80,9 +83,10 @@ const buildDefaultRect = (type, bounds) => {
   const maxHeight = Math.max(1, viewportHeight - DEFAULT_MARGIN * 2);
   const minWidth = Math.min(MIN_WIDTH, maxWidth);
   const minHeight = Math.min(MIN_HEIGHT, maxHeight);
+  const presetSize = getWidgetPresetSize(type, readWidgetPreset(type));
 
-  const width = clampValue(320, minWidth, maxWidth);
-  const height = clampValue(150, minHeight, maxHeight);
+  const width = clampValue(presetSize.width, minWidth, maxWidth);
+  const height = clampValue(presetSize.height, minHeight, maxHeight);
 
   const top = bounds.minTop + DEFAULT_MARGIN;
   if (type === 'weather') {
@@ -101,8 +105,8 @@ const buildDefaultRect = (type, bounds) => {
   };
 };
 
-const MIN_WIDTH = 180;
-const MIN_HEIGHT = 100;
+const MIN_WIDTH = 104;
+const MIN_HEIGHT = 76;
 
 const DesktopWidgets = memo(function DesktopWidgets() {
   const [enabled, setEnabled] = useState(resolveEnabledMap);
@@ -253,7 +257,7 @@ const DesktopWidgets = memo(function DesktopWidgets() {
       <div className="desktop-widgets-edit-overlay">
         <div className="desktop-widgets-edit-info">
           <MdDragIndicator />
-          <span>拖拽移动 · 边缘调整大小</span>
+          <span>拖拽移动</span>
         </div>
         <button type="button" className="desktop-widgets-edit-done" onClick={stopEditing}>
           <MdCheck />
@@ -264,23 +268,38 @@ const DesktopWidgets = memo(function DesktopWidgets() {
     )
     : null;
 
+  const timePreset = readWidgetPreset('time');
+  const weatherPreset = readWidgetPreset('weather');
+  const timeOpacity = readWidgetOpacity('time') / 100;
+  const weatherOpacity = readWidgetOpacity('weather') / 100;
+
   return (
     <>
       {toolbar}
       {enabled.time && layout.time ? (
         <DesktopWidgetFrame
           rect={layout.time}
+          widgetType="time"
+          widgetShape={timePreset.shape}
+          widgetSize={timePreset.size}
+          widgetVariant={timePreset.variant || 'card'}
+          widgetOpacity={timeOpacity}
           editing={editing}
           zIndex={20}
           getSearchRect={getSearchRectForInteraction}
           onRectChange={handleRectChangeFactory('time')}
         >
-          <TimeWidget />
+          <TimeWidget preset={timePreset} />
         </DesktopWidgetFrame>
       ) : null}
       {enabled.weather && layout.weather ? (
         <DesktopWidgetFrame
           rect={layout.weather}
+          widgetType="weather"
+          widgetShape={weatherPreset.shape}
+          widgetSize={weatherPreset.size}
+          widgetVariant="card"
+          widgetOpacity={weatherOpacity}
           editing={editing}
           zIndex={21}
           getSearchRect={getSearchRectForInteraction}

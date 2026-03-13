@@ -453,6 +453,26 @@
     "reset": "重置成功"
   },
   "widgets": {
+    "settings": {
+      "time_title": "时间小组件",
+      "time_subtitle": "在桌面显示时间与日期",
+      "weather_title": "天气小组件",
+      "weather_subtitle": "显示当前位置天气与概览信息",
+      "variant_card": "信息卡片",
+      "variant_clock": "时钟",
+      "shape_square": "方形布局",
+      "shape_rectangle": "长形布局",
+      "opacity": "透明度",
+      "size_xs": "XS",
+      "size_s": "S",
+      "size_m": "M",
+      "size_l": "L",
+      "size_xl": "XL",
+      "layout_title": "摆放小组件",
+      "layout_subtitle": "拖拽移动小组件；尺寸通过预设切换，小组件不会与搜索栏重叠，放入图标区域时图标会自动避让",
+      "layout_edit": "编辑",
+      "layout_reset": "重置"
+    },
     "search": "搜索",
     "search_type": {
       "label": "搜索类型",

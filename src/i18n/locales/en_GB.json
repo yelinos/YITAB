@@ -405,6 +405,26 @@
     "reset": "Reset successfully"
   },
   "widgets": {
+    "settings": {
+      "time_title": "Time widget",
+      "time_subtitle": "Show time and date on the desktop",
+      "weather_title": "Weather widget",
+      "weather_subtitle": "Show local weather and a quick overview",
+      "variant_card": "Info card",
+      "variant_clock": "Clock",
+      "shape_square": "Square layout",
+      "shape_rectangle": "Rectangle layout",
+      "opacity": "Opacity",
+      "size_xs": "XS",
+      "size_s": "S",
+      "size_m": "M",
+      "size_l": "L",
+      "size_xl": "XL",
+      "layout_title": "Arrange widgets",
+      "layout_subtitle": "Drag to move widgets; size is switched by presets, and widgets avoid the search bar while icons move away automatically",
+      "layout_edit": "Edit",
+      "layout_reset": "Reset"
+    },
     "search": "Search",
     "search_type": {
       "label": "Search type",
