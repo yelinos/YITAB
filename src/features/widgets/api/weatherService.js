@@ -65,7 +65,7 @@ const safeJsonParse = (raw) => {
   }
 };
 
-const normalizeText = (value) => (typeof value === 'string' ? value.trim() : '');
+export const normalizeText = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const buildLocationDisplay = (location) => {
   const district = normalizeText(location.admin3) || normalizeText(location.admin2);
@@ -101,7 +101,7 @@ const isChinaLocation = (location) => {
   );
 };
 
-const normalizeLocation = (raw) => {
+export const normalizeLocation = (raw) => {
   const latitude = toNumber(raw?.latitude);
   const longitude = toNumber(raw?.longitude);
   if (!isValidCoordinate(latitude, -90, 90) || !isValidCoordinate(longitude, -180, 180)) {
@@ -125,7 +125,7 @@ const normalizeLocation = (raw) => {
   return location;
 };
 
-const fetchJson = async (url, { signal, headers } = {}) => {
+export const fetchJson = async (url, { signal, headers } = {}) => {
   const resp = await fetch(url, { signal, headers });
   if (!resp.ok) {
     throw new Error(`REQUEST_FAILED_${resp.status}`);
@@ -576,21 +576,6 @@ export const fetchWeatherBundle = async ({ signal, manualLocation }) => {
   }
 
   return fetchOpenMeteoWeather({ location, signal });
-};
-
-export const searchWeatherLocations = async ({ query, signal }) => {
-  const keyword = normalizeText(query);
-  if (!keyword) return [];
-  const url = new URL(`${OPEN_METEO_GEOCODING_ENDPOINT}/search`);
-  url.searchParams.set('name', keyword);
-  url.searchParams.set('count', '8');
-  url.searchParams.set('language', 'zh');
-  url.searchParams.set('format', 'json');
-  const payload = await fetchJson(url, { signal });
-  if (!Array.isArray(payload?.results)) return [];
-  return payload.results
-    .map((result) => normalizeLocation(result))
-    .filter(Boolean);
 };
 
 export const buildLocationLabel = (location) => {

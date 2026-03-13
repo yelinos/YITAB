@@ -12,9 +12,15 @@ import {
   clearManualLocation,
   fetchWeatherBundle,
   readManualLocation,
-  searchWeatherLocations,
   storeManualLocation,
 } from '../api/weatherService';
+import {
+  readWeatherLocationMode,
+  storeWeatherLocationMode,
+  WEATHER_LOCATION_MODE_AUTO,
+  WEATHER_LOCATION_MODE_MANUAL,
+} from '../api/weatherLocationPreference';
+import { searchWeatherLocations } from '../api/weatherLocationSearch';
 import { getWeatherVisual } from '../api/weatherVisuals';
 import WeatherDetailPanel from './WeatherDetailPanel';
 
@@ -99,6 +105,7 @@ const WeatherWidget = memo(function WeatherWidget() {
   });
   const [detailOpen, setDetailOpen] = useState(false);
   const [manualLocation, setManualLocation] = useState(() => readManualLocation());
+  const [locationMode, setLocationMode] = useState(() => readWeatherLocationMode());
   const abortRef = useRef(null);
   const dataRef = useRef(null);
 
@@ -116,7 +123,9 @@ const WeatherWidget = memo(function WeatherWidget() {
       setState(prev => ({ ...prev, status: 'loading', error: null }));
     }
     try {
-      const resolvedLocation = overrideLocation === undefined ? manualLocation : overrideLocation;
+      const resolvedLocation = overrideLocation === undefined
+        ? (locationMode === WEATHER_LOCATION_MODE_MANUAL ? manualLocation : null)
+        : overrideLocation;
       const result = await fetchWeatherBundle({
         signal: controller.signal,
         manualLocation: resolvedLocation,
@@ -136,7 +145,7 @@ const WeatherWidget = memo(function WeatherWidget() {
         }));
       }
     }
-  }, [manualLocation]);
+  }, [locationMode, manualLocation]);
 
   useEffect(() => {
     let isMounted = true;
@@ -187,17 +196,32 @@ const WeatherWidget = memo(function WeatherWidget() {
   const handleSelectLocation = useCallback((location) => {
     const stored = storeManualLocation(location);
     if (stored) {
+      const nextMode = storeWeatherLocationMode(WEATHER_LOCATION_MODE_MANUAL);
       setManualLocation(stored);
+      setLocationMode(nextMode);
       clearWeatherCache();
       runFetch(stored);
     }
   }, [runFetch]);
 
   const handleUseCurrentLocation = useCallback(() => {
+    const nextMode = storeWeatherLocationMode(WEATHER_LOCATION_MODE_AUTO);
     clearManualLocation();
     setManualLocation(null);
+    setLocationMode(nextMode);
     clearWeatherCache();
     runFetch(null);
+  }, [runFetch]);
+
+  const handlePinCurrentLocation = useCallback(() => {
+    const currentLocation = dataRef.current?.location;
+    const stored = storeManualLocation(currentLocation);
+    if (!stored) return;
+    const nextMode = storeWeatherLocationMode(WEATHER_LOCATION_MODE_MANUAL);
+    setManualLocation(stored);
+    setLocationMode(nextMode);
+    clearWeatherCache();
+    runFetch(stored);
   }, [runFetch]);
 
   return (
@@ -248,9 +272,11 @@ const WeatherWidget = memo(function WeatherWidget() {
         open={detailOpen}
         onClose={handleCloseDetail}
         weatherState={state}
+        locationMode={locationMode}
         onRefresh={() => runFetch()}
         onSelectLocation={handleSelectLocation}
         onUseCurrentLocation={handleUseCurrentLocation}
+        onPinCurrentLocation={handlePinCurrentLocation}
         searchLocations={searchWeatherLocations}
       />
     </>

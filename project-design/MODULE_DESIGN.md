@@ -106,15 +106,16 @@
   - 提供时间与天气小组件。
   - 天气小组件使用浏览器定位与 IP 定位,并通过 Open-Meteo/OSM 反查区级位置。
   - 国内优先 CMA 模型,失败回退 Open-Meteo。
+  - 城市搜索使用 Open-Meteo + Nominatim 双源检索,并对中文地名做补搜与排序去重。
   - 天气数据在当前浏览器会话内缓存,避免重复请求。
-  - 提供天气详情面板,支持手动切换城市与回到当前定位。
+  - 提供天气详情面板,支持自动定位与固定城市两种模式,并可手动切换城市或回到自动定位。
   - 负责小组件布局、拖拽与尺寸保存。
 - 输入输出:
-  - 输入: localStorage 小组件开关与布局配置、`weatherManualLocation` 位置记录、天气缓存(含会话标记)、定位与天气 API。
+  - 输入: localStorage 小组件开关与布局配置、`weatherManualLocation`/`weatherLocationMode` 位置记录、天气缓存(含会话标记)、定位与天气 API。
   - 输出: 小组件渲染与布局状态、天气详情浮层。
 - 关键组件/Hook:
   - `DesktopWidgets.jsx`、`TimeWidget.jsx`、`WeatherWidget.jsx`、`WeatherDetailPanel.jsx`。
-  - `api/weatherService.js` 负责定位解析与天气数据获取。
+  - `api/weatherService.js` 负责定位解析与天气数据获取,`api/weatherLocationSearch.js` 负责双源城市搜索与结果归一化。
   - `api/weatherVisuals.js` 负责天气图标与文案映射,`weatherDetail.scss` 负责详情面板样式。
 
 ## 设置界面(`src/features/settings/`, `src/features/misc/`)
