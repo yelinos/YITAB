@@ -3,7 +3,6 @@ import {
   MdAir,
   MdErrorOutline,
   MdLocationOn,
-  MdSouth,
   MdWaterDrop,
 } from 'react-icons/md';
 
@@ -260,90 +259,97 @@ const WeatherWidget = memo(function WeatherWidget() {
       <div
         ref={widgetRef}
         className={`widget widget-weather ${state.status} widget-weather-${display.mode}${isTight ? ' widget-weather-tight' : ''}${isMicro ? ' widget-weather-micro' : ''}`}
+        style={{
+          '--w-accent': visual.accent,
+          '--w-glow': visual.glow,
+          '--w-grad-start': visual.gradStart,
+          '--w-grad-end': visual.gradEnd,
+        }}
         role="button"
         tabIndex={0}
         aria-label={variables.getMessage('widgets.weather.detail.subtitle') || '打开天气详情'}
         onClick={handleOpenDetail}
         onKeyDown={handleWidgetKeyDown}
       >
-        <div className="widget-orb widget-weather-orb" aria-hidden="true" />
-        <div className="widget-weather-content">
-        {!showError ? (
-          <>
-            <div className="widget-weather-top">
-              <div className="widget-weather-location-block">
-                <span className="widget-chip widget-chip-soft widget-weather-location-chip">
-                  <MdLocationOn />
-                  <span>{locationPrimary}</span>
-                </span>
+        {/* Decorative large background icon */}
+        <div className="widget-weather-bg-icon" aria-hidden="true">
+          <Icon />
+        </div>
+
+        {/* Ambient glow */}
+        <div className="widget-weather-glow" aria-hidden="true" />
+
+        <div className="widget-weather-body">
+          {!showError ? (
+            <>
+              {/* Location */}
+              <div className="widget-weather-loc">
+                <MdLocationOn className="widget-weather-loc-pin" />
+                <span className="widget-weather-loc-name">{locationPrimary}</span>
                 {!isCompact && locationSecondary ? (
-                  <span className="widget-weather-location-secondary">{locationSecondary}</span>
+                  <span className="widget-weather-loc-sub">{locationSecondary}</span>
                 ) : null}
               </div>
-              {!isCompact && !isMicro ? (
-                <span className="widget-weather-status">
-                  {isLarge ? visual.label : variables.getMessage('widgets.weather.detail.subtitle') || '实时天气'}
-                </span>
-              ) : null}
-            </div>
-            <div className="widget-weather-hero">
-              <div className="widget-weather-icon-shell">
-                <div className="widget-weather-icon-area">
+
+              {/* Hero: Temperature + Icon */}
+              <div className="widget-weather-hero">
+                <div className="widget-weather-temp-block">
+                  <span className="widget-weather-temp">{tempText}</span>
+                  {!isMicro ? (
+                    <span className="widget-weather-cond">{visual.label}</span>
+                  ) : null}
+                  {!isCompact && !isMicro && !isTight ? (
+                    <span className="widget-weather-range">
+                      {highText} / {lowText}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="widget-weather-icon">
                   <Icon />
                 </div>
               </div>
-              <div className="widget-weather-main">
-                <div className="widget-weather-temp-area">
-                  <span className="widget-weather-temp">{tempText}</span>
-                  {!isCompact && !isMicro ? (
-                    <span className="widget-weather-condition">{visual.label}</span>
-                  ) : null}
-                </div>
-                {isMicro ? null : isCompact ? (
-                  <div className="widget-weather-condition compact">{visual.label}</div>
-                ) : !isTight ? (
-                  <div className="widget-weather-range">
-                    <span>{variables.getMessage('widgets.weather.detail.high') || '最高'} {highText}</span>
-                    <span>{variables.getMessage('widgets.weather.detail.low') || '最低'} {lowText}</span>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-            {!isMicro ? (
-              <div className="widget-weather-bottom">
-                <div className="widget-weather-extra">
-                  <span className="widget-chip widget-chip-metric">
+
+              {/* Detail bar */}
+              {!isMicro ? (
+                <div className="widget-weather-bar">
+                  <div className="widget-weather-bar-item">
                     <MdWaterDrop />
                     <span>{humidityText}</span>
-                  </span>
+                  </div>
                   {!isTight ? (
-                    <span className="widget-chip widget-chip-metric">
-                      <MdSouth />
-                      <span>{windText}</span>
-                    </span>
+                    <>
+                      <div className="widget-weather-bar-dot" />
+                      <div className="widget-weather-bar-item">
+                        <MdAir />
+                        <span>{windText}</span>
+                      </div>
+                    </>
                   ) : null}
-                  {isLarge ? (
-                    <span className="widget-chip widget-chip-quiet">
-                      <MdAir />
-                      <span>{windLabel || '--'}</span>
-                    </span>
+                  {isLarge && windLabel ? (
+                    <>
+                      <div className="widget-weather-bar-dot" />
+                      <div className="widget-weather-bar-item widget-weather-bar-muted">
+                        <span>{windLabel}</span>
+                      </div>
+                    </>
                   ) : null}
                 </div>
-                {!isCompact && state.status === 'loading' ? (
-                  <span className="widget-weather-loading-hint">{variables.getMessage('widgets.weather.loading') || '更新中'}</span>
-                ) : null}
-              </div>
-            ) : null}
-            {!hasData && state.status === 'loading' ? (
-              <div className="widget-weather-skeleton" aria-hidden="true" />
-            ) : null}
-          </>
-        ) : (
-          <div className="widget-weather-error">
-            <MdErrorOutline />
-            <span>{errorText}</span>
-          </div>
-        )}
+              ) : null}
+
+              {/* Loading states */}
+              {!hasData && state.status === 'loading' ? (
+                <div className="widget-weather-skeleton" aria-hidden="true" />
+              ) : null}
+              {!isCompact && state.status === 'loading' && hasData ? (
+                <span className="widget-weather-updating">{variables.getMessage('widgets.weather.loading') || '更新中'}</span>
+              ) : null}
+            </>
+          ) : (
+            <div className="widget-weather-error">
+              <MdErrorOutline />
+              <span>{errorText}</span>
+            </div>
+          )}
         </div>
       </div>
       <WeatherDetailPanel
