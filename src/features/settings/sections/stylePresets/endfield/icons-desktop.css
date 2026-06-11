@@ -1,0 +1,172 @@
+/* ==============================================================
+ * 图标桌面 · 图标卡片 / 文件夹 / 收藏 / 样式
+ * ============================================================ */
+.icons-desktop-main,
+.icons-desktop-content,
+.pages-wrapper,
+.paginated-container {
+  background: transparent !important;
+  color: var(--endfield-ink) !important;
+}
+.desktop-page {
+  background: transparent !important;
+}
+
+.desktop-icon,
+.desktop-icon-box {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+  color: var(--endfield-ink) !important;
+  transition: all 0.15s ease;
+}
+.desktop-icon:hover,
+.desktop-icon-box:hover {
+  border-color: var(--endfield-accent) !important;
+  transform: translateY(-2px);
+}
+.desktop-icon-fallback {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  font-family: var(--endfield-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px !important;
+}
+.desktop-icon-name {
+  color: var(--endfield-ink) !important;
+  letter-spacing: 0.3px !important;
+}
+
+.folder-box,
+.folder-button {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  color: var(--endfield-ink) !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+}
+.folder-menu-button {
+  background: transparent !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+}
+.folder-menu-panel {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px) !important;
+}
+.folder-menu-header {
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+}
+.folder-menu-title {
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+  color: var(--endfield-ink) !important;
+}
+.folder-menu-path {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+}
+.folder-menu-list {
+  background: transparent !important;
+}
+.folder-tree-row {
+  border-radius: 0 !important;
+  color: var(--endfield-ink) !important;
+}
+.folder-tree-row:hover {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-accent) !important;
+}
+.folder-tree-label {
+  color: inherit !important;
+}
+.folder-tree-icon {
+  color: var(--endfield-accent) !important;
+}
+.folder-tree-children {
+  border-left: 1px dotted var(--endfield-line-mid) !important;
+}
+
+.favorites-box,
+.favorites-button {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+  color: var(--endfield-ink) !important;
+}
+.favorites-glyph {
+  color: var(--endfield-accent) !important;
+}
+.favorites-preview {
+  background: var(--endfield-surface-dim) !important;
+  border: 1px solid var(--endfield-line) !important;
+}
+.favorites-preview-tile {
+  background: var(--endfield-surface-hi) !important;
+  border-radius: 0 !important;
+}
+
+.menu-item-icon {
+  color: var(--endfield-accent) !important;
+}
+
+.add-box,
+.add-button,
+.back-box,
+.back-button {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px dashed var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  color: var(--endfield-ink-faint) !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+  transition: all 0.15s ease;
+}
+.add-box:hover,
+.add-button:hover,
+.back-box:hover,
+.back-button:hover {
+  border-color: var(--endfield-accent) !important;
+  color: var(--endfield-accent) !important;
+}
+
+/* 图标样式设置页 */
+.icons-style-options-wrapper,
+.icons-style-section {
+  color: var(--endfield-ink) !important;
+}
+.icons-style-section-title,
+.icons-style-color-row-title {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+}
+.icons-style-color-input {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+}
+.icons-style-sliders-container {
+  gap: 12px !important;
+}
+.scale-sliders,
+.scale-sliders-title {
+  color: var(--endfield-ink) !important;
+}
+.scale-sliders-title {
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase;
+}
+

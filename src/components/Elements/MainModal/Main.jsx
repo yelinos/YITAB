@@ -1,7 +1,7 @@
 import { memo, useState, useRef, useEffect, useCallback } from 'react';
 import './scss/index.scss';
 import ModalTopBar from './components/ModalTopBar';
-import Settings from '../../../features/misc/views/Settings';
+import Settings from 'features/settings/views/Settings';
 
 const MIN_WIDTH = 500;
 const MAX_WIDTH = 900;

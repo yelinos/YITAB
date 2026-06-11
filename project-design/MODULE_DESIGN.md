@@ -1,6 +1,6 @@
 # 模块设计
 
-## 入口与应用壳(`src/index.jsx`, `src/App.jsx`, `src/ErrorBoundary.jsx`)
+## 入口与应用壳(`src/index.jsx`, `src/app/App.jsx`, `src/app/ErrorBoundary.jsx`)
 
 - 模块职责:
   - 设置页面语言与启动配置,统一渲染入口。
@@ -55,6 +55,11 @@
   - 选择“浏览器默认”时,前端发送 `{ type: 'search', query, openInNewTab }` 给后台脚本,由后台调用浏览器默认搜索引擎。
 - 关键组件/Hook:
   - `Search.jsx`、`useSearchLayout`、`useSearchEngines`、`useSearchStyle`。
+- 搜索栏样式预设:
+  - `useSearchStyle` 根据 `localStorage.searchStylePreset` 在根 div 上拼接 `searchPreset-<id>` 类名。
+  - `SearchStyleOptions.jsx:SEARCH_PRESETS` 登记可选样式(含 `default`/`aurora`/`neon`/`candy`/`minimal`/`endfield`)。
+  - 每个预设的视觉细节由 `src/features/search/scss/*.scss` 分文件承载;`endfield.scss` 即"终末地"搜索栏预设(米白切角纸面 + 深色引擎贴片 + 亮黄提交块 + 底部 YITAB 铭牌),通过 `.searchPreset-endfield` 前缀限定作用域,避免波及其他预设。
+  - 注:该搜索栏预设独立于 `stylePresets/endfieldPreset.css` 所定义的整页主题;二者同名但作用面不同,可单独启用或叠加。
 
 ## 背景模块(`src/features/background/`)
 
@@ -122,7 +127,7 @@
   - `api/weatherService.js` 负责定位解析与天气数据获取,`api/weatherLocationSearch.js` 负责双源城市搜索与结果归一化。
   - `api/weatherVisuals.js` 负责天气图标与文案映射,`weatherDetail.scss` 负责详情面板样式。
 
-## 设置界面(`src/features/settings/`, `src/features/misc/`)
+## 设置界面(`src/features/settings/`)
 
 - 模块职责:
   - 提供设置入口与弹窗主体。
@@ -133,7 +138,42 @@
   - 输入: localStorage 当前配置。
   - 输出: 新配置写入与刷新事件通知。
 - 关键组件:
-  - `SettingsLauncher.jsx`、`ToastHost.jsx`、`MainModal`。
+  - `SettingsLauncher.jsx`、`ToastHost.jsx`、`views/Settings.jsx`、`MainModal`。
+
+## 样式预设(`src/features/settings/sections/StylePresets.jsx`, `src/features/settings/sections/stylePresets/`)
+
+- 模块职责:
+  - 提供主题切换入口,支持内建预设、自定义预设(CRUD)与预设的导入/导出。
+  - 将选中预设生成的 CSS 字符串写入 `localStorage.customcss`,由 `utils/settings/load.js` 注入 `<style id="customcss">` 到 `<head>`,并通过 EventBus 广播 `refresh`。
+- 预设形态:
+  - **tokens 形态**:预设提供一组令牌(颜色/圆角/阴影/搜索框风格),由 `utils.js:buildPresetCSS` 生成 CSS。用户自定义预设使用这种形态,作用面限于设置面板与搜索栏。
+  - **rawCss 形态**:预设直接提供一段完整的 CSS 字符串,覆盖全局外观(含字体、切角、动效)。适合设计差异巨大、token 模型表达不了的整体主题。
+- 内建预设(`constants.js:BUILTIN_PRESETS`):
+  - `default`:tokens=null,应用后清空 `customcss`,回到项目原样。
+  - `endfield`:终末地风格,rawCss 形态,CSS 源文件按功能拆分到 `stylePresets/endfield/` 子目录下 13 个 `.css` 文件(每份 ≤600 行),由 `constants.js` 通过 Vite `?raw` 修饰符分别 import 后按 cascade 顺序 `.join('')` 拼接为完整字符串,顺序不可调换(后段依赖前段的层叠覆盖,例如搜索栏 v2 必须在 `search-preset-lock` 之后,`settings-refine` 必须在最末)。覆盖主页、搜索栏、图标、桌面小组件、设置弹窗、按钮/输入/Toggle/Slider、MUI 组件、Toast、滚动条、链接,以及样式预设卡片自身;用 `!important` 强制覆盖字体(会覆盖用户在"外观 → 字体"中的选择,切换回其他预设后恢复)。主色调为明亮黄 (`#f5c400`),搭配白面板 + 细网格底纹 + 切角几何感;设置弹窗侧栏依赖 `SettingsSidebar` 在按钮上导出的 `data-section-id` 钩子,通过 CSS 伪元素注入"外观 APPEARANCE / 通用 GENERAL / 搜索栏 SEARCH / 图标 ICONS / 高级 ADVANCED"等中英文双行标签,底部追加"ARKNIGHTS ENDFIELD"品牌水印。
+- 存储键:
+  - `stylePresets`:用户自定义预设数组。
+  - `stylePresetActive`:当前激活预设 id,默认 `default`。
+  - `customcss`:当前预设生成的 CSS 字符串(也承载旧版用户从 `customcss` 直接迁移而来的"旧版自定义样式"卡片)。
+- 关键文件:
+  - `StylePresets.jsx`:主入口,列表/编辑器/导入导出。
+  - `stylePresets/constants.js`:BUILTIN_PRESETS、DEFAULT_TOKENS、SEARCH_STYLE_OPTIONS;并负责按 cascade 顺序导入 `endfield/*.css?raw` 并拼接为完整 rawCss 字符串。
+  - `stylePresets/utils.js`:token 归一化与 `buildPresetCSS`。
+  - `stylePresets/endfield/`:终末地预设按功能拆分的 CSS 源目录(每份 ≤600 行;不走 Vite 的 CSS 处理管道,仅作为字符串常量;文件间的导入顺序由 `constants.js` 决定,不可调换)。含:
+    - `base.css` — 设计令牌/关键帧/全局字体 + 图标桌面基础 + 桌面小组件基础
+    - `modal-shell.css` — 设置入口按钮 + 设置弹窗外壳/侧栏/内容骨架
+    - `controls.css` — 通用按钮/输入/MUI/滑块/开关 + 样式预设卡 + Toast/滚动条/链接
+    - `search-toolbar.css` — 搜索栏工具栏(位置编辑/尺寸/上传预览/引擎下拉)
+    - `background-options.css` — 背景选项(Colour/Custom/Online/Video)
+    - `icons-desktop.css` — 图标桌面(卡片/文件夹/收藏/图标样式页)
+    - `widgets-detail.css` — 桌面小组件 shape/size 变体 + 天气详情面板
+    - `settings-topbar.css` — 设置页顶栏/面包屑/Capsule/Segmented/动画 + 错误边界 + 预设补充 + 圆角兜底
+    - `search-preset-lock.css` — 搜索栏·锁死 searchPreset-* 预设装饰
+    - `searchbar-core.css` — 终末地搜索栏·核心(容器/输入/引擎按钮/类型切换)
+    - `searchbar-aux.css` — 终末地搜索栏·辅助(外层容器/引擎下拉/上传预览/位置工具栏/动画禁用)
+    - `preview-align.css` — 设置面板变量对齐 + 搜索样式预设卡 + 预览层终末地化
+    - `settings-refine.css` — 设置页精修(对齐 `project-design/references/设置页面风格.png` 参考图)
+  - `stylePresets/components/PresetCard.jsx`、`PresetEditor.jsx`。
 
 ## 共享组件(`src/components/`)
 

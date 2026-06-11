@@ -34,7 +34,7 @@ const IconsStyleOptions = memo(() => {
         <div className="icons-style-options-wrapper">
             {/* 显示区域尺寸 */}
             <div className="icons-style-section">
-                <div className="icons-style-section-title">显示区域</div>
+                <div className="icons-style-section-title">{variables.getMessage(`${ICONS_SECTION}.style.section_display`)}</div>
                 <div className="icons-style-sliders-container">
                     <Slider
                         title={variables.getMessage(`${ICONS_SECTION}.style.width`) || '宽度'}
@@ -69,7 +69,7 @@ const IconsStyleOptions = memo(() => {
 
             {/* 图标样式 */}
             <div className="icons-style-section">
-                <div className="icons-style-section-title">图标样式</div>
+                <div className="icons-style-section-title">{variables.getMessage(`${ICONS_SECTION}.style.section_icon`)}</div>
                 <div className="icons-style-sliders-container">
                     <Slider
                         title={variables.getMessage(`${ICONS_SECTION}.style.icon_size`) || '图标大小'}
@@ -104,7 +104,7 @@ const IconsStyleOptions = memo(() => {
 
             {/* 名称文字 */}
             <div className="icons-style-section">
-                <div className="icons-style-section-title">名称文字</div>
+                <div className="icons-style-section-title">{variables.getMessage(`${ICONS_SECTION}.style.section_label`)}</div>
                 <div className="icons-style-sliders-container">
                     <Switch
                         name="iconLabelVisible"
@@ -150,14 +150,14 @@ const IconsStyleOptions = memo(() => {
                         disabled={!labelsVisible}
                     />
                     <div className={`icons-style-color-row ${(!labelsVisible || !customLabelColor) ? 'is-disabled' : ''}`}>
-                        <div className="icons-style-color-row-title">文字颜色</div>
+                        <div className="icons-style-color-row-title">{variables.getMessage(`${ICONS_SECTION}.style.label_color_title`)}</div>
                         <input
                             type="color"
                             className="icons-style-color-input"
                             value={labelColor}
                             onChange={updateLabelColor}
                             disabled={!labelsVisible || !customLabelColor}
-                            aria-label="文字颜色"
+                            aria-label={variables.getMessage(`${ICONS_SECTION}.style.label_color_title`)}
                         />
                     </div>
                 </div>

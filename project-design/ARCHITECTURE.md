@@ -19,8 +19,10 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 ## 项目结构
 
 - `src/`: 业务代码
-  - `App.jsx`/`index.jsx`: 入口与应用壳
+  - `index.jsx`: 浏览器新标签页入口,负责启动配置和 React 挂载
+  - `app/`: 应用壳与错误边界(`App.jsx`, `ErrorBoundary.jsx`)
   - `features/`: 核心功能模块(搜索/背景/图标/小组件/设置), 其中 `features/widgets/api/` 负责天气数据与定位解析, `features/widgets/weatherDetail.scss` 提供详情面板样式
+    - `features/settings/`: 设置入口、弹窗页面、设置分区、样式预设与设置页样式
   - `components/`: 共享 UI 组件(表单、弹窗、布局)
   - `utils/`: 工具与设置加载逻辑(事件总线、设置读写)
   - `config/`: 全局配置与运行参数
@@ -30,13 +32,13 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - `public/`: 静态资源(离线图片与图标)
 - `dist/`: Vite 构建产物
 - `build/`: 浏览器扩展打包产物
-- `project-design/`: 架构与模块设计文档
+- `project-design/`: 架构、模块设计文档与 `references/` 设计参考图
 - `work-requirements/`: 任务清单与工作日志
 
 ## 运行时架构
 
-- 入口 `src/index.jsx` 设置页面语言,执行启动设置,并渲染 `App`。
-- `App` 负责懒加载核心功能模块(背景、图标、小组件)并挂载设置入口。
+- 入口 `src/index.jsx` 设置页面语言,执行启动设置,并渲染 `src/app/App.jsx`。
+- `src/app/App.jsx` 负责懒加载核心功能模块(背景、图标、小组件)并挂载设置入口。
 - 设置系统从 localStorage 读取配置,应用到 CSS 变量与 DOM class。
 - 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置。
 - 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取。
@@ -82,4 +84,4 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 
 - 样式文件按模块拆分,避免单文件过长。
 - `dist/` 与 `build/` 为构建产物,不要手动修改。
-- `build/` 已加入 `.gitignore`,默认不纳入版本控制。
+- `dist/` 与 `build/` 已加入 `.gitignore`,默认不纳入版本控制。

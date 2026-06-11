@@ -1,0 +1,490 @@
+
+/* ==============================================================
+ * 通用:按钮、输入、表单
+ * ============================================================ */
+button,
+a[role='button'],
+.btn,
+[class*='btn-'],
+.Button {
+  border-radius: 0 !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 0.8px !important;
+  transition: all 0.15s ease;
+}
+
+.btn-settings,
+.btn-secondary,
+.btn-primary {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  box-shadow: none !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+}
+.btn-settings:hover,
+.btn-secondary:hover,
+.btn-primary:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+.btn-primary {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='color']),
+textarea,
+select {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  font-family: var(--endfield-sans) !important;
+  box-shadow: none !important;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--endfield-accent) !important;
+  outline: none !important;
+}
+
+input[type='range'] {
+  height: 2px !important;
+  background: var(--endfield-line-mid) !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  width: 14px !important;
+  height: 14px !important;
+  background: var(--endfield-accent) !important;
+  cursor: pointer !important;
+  border-radius: 0 !important;
+  border: 2px solid var(--endfield-surface-raw) !important;
+  box-shadow: 0 0 0 1px var(--endfield-accent) !important;
+  transition: transform 0.1s;
+}
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.2) !important;
+}
+input[type='range']::-moz-range-thumb {
+  width: 14px !important;
+  height: 14px !important;
+  background: var(--endfield-accent) !important;
+  cursor: pointer !important;
+  border-radius: 0 !important;
+  border: 2px solid var(--endfield-surface-raw) !important;
+  box-shadow: 0 0 0 1px var(--endfield-accent) !important;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  background: var(--endfield-line-mid) !important;
+  border: none !important;
+  height: 2px !important;
+}
+input[type='range']::-moz-range-track {
+  background: var(--endfield-line-mid) !important;
+  border: none !important;
+  height: 2px !important;
+}
+
+input[type='color'] {
+  width: 44px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  background: var(--endfield-surface-hi) !important;
+}
+
+input[type='checkbox'],
+.checkbox {
+  accent-color: var(--endfield-accent) !important;
+  border-radius: 0 !important;
+}
+
+/* MUI Switch:覆盖圆形 → 方形 */
+[class*='MuiSwitch-root'] {
+  padding: 4px !important;
+}
+[class*='MuiSwitch-track'] {
+  background-color: var(--endfield-ink-ghost) !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+}
+[class*='MuiSwitch-root'] [class*='Mui-checked'] + [class*='MuiSwitch-track'] {
+  background-color: var(--endfield-accent) !important;
+  opacity: 1 !important;
+  border-color: var(--endfield-accent) !important;
+}
+[class*='MuiSwitch-thumb'] {
+  background: var(--endfield-surface-hi) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+[class*='Mui-checked'] [class*='MuiSwitch-thumb'] {
+  background: #fff !important;
+}
+
+/* MUI 通用输入:Select/TextField */
+[class*='MuiOutlinedInput-root'] {
+  border-radius: 0 !important;
+  background: var(--endfield-surface-hi) !important;
+}
+[class*='MuiOutlinedInput-notchedOutline'] {
+  border-color: var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+}
+[class*='MuiOutlinedInput-root']:hover [class*='MuiOutlinedInput-notchedOutline'],
+[class*='MuiOutlinedInput-root'][class*='Mui-focused'] [class*='MuiOutlinedInput-notchedOutline'] {
+  border-color: var(--endfield-accent) !important;
+}
+[class*='MuiInputBase-input'],
+[class*='MuiSelect-select'] {
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-sans) !important;
+}
+[class*='MuiPaper-root'] {
+  background: var(--endfield-surface-hi) !important;
+  color: var(--endfield-ink) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+[class*='MuiMenuItem-root'] {
+  font-family: var(--endfield-sans) !important;
+  color: var(--endfield-ink) !important;
+}
+[class*='MuiMenuItem-root']:hover,
+[class*='MuiMenuItem-root'][class*='Mui-selected'] {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-accent) !important;
+}
+
+/* 项目自定义 Slider 组件 */
+.settings-slider-head,
+.settings-slider-title {
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 1px !important;
+  font-weight: 600 !important;
+}
+.settings-slider-value {
+  color: var(--endfield-accent) !important;
+  font-family: var(--endfield-mono) !important;
+  font-weight: 700 !important;
+}
+.settings-slider-select {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px) !important;
+}
+.settings-slider-select.is-active,
+.settings-slider-select:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+.settings-slider-reset {
+  color: var(--endfield-ink-faint) !important;
+  background: transparent !important;
+  border: 1px solid var(--endfield-line) !important;
+  border-radius: 0 !important;
+}
+.settings-slider-reset:hover {
+  color: var(--endfield-accent) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+/* 行/卡片/开关容器 */
+.switch-container {
+  color: var(--endfield-ink) !important;
+}
+.switch-label {
+  color: var(--endfield-ink-dim) !important;
+  letter-spacing: 0.5px !important;
+}
+.radio-title,
+.radio-title-small {
+  color: var(--endfield-ink-dim) !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Tooltip */
+/* Tooltip - 米白底 + 橙色左边条 (不再使用 ink 色块) */
+.tooltip {
+  background: var(--endfield-surface-hi) !important;
+  color: var(--endfield-ink) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-left: 3px solid var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px) !important;
+}
+.tooltipTitle {
+  font-weight: 600 !important;
+}
+
+/* Reset Modal 按钮 */
+.resetFooter button {
+  border-radius: 0 !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 1px !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+}
+
+/* ==============================================================
+ * 样式预设卡片自身
+ * ============================================================ */
+.presetGrid {
+  gap: 12px !important;
+}
+.presetCard {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px) !important;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.presetCard:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--endfield-accent) !important;
+}
+.presetCard--active {
+  border-color: var(--endfield-accent) !important;
+  background: var(--endfield-accent-bg) !important;
+}
+.presetPreview {
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--endfield-line-mid) !important;
+}
+.presetPreview--large {
+  border: 1px solid var(--endfield-line-mid) !important;
+}
+.presetAccent {
+  border-radius: 50% !important;
+  box-shadow: 0 0 8px currentColor !important;
+}
+.presetAccent::after {
+  display: none !important;
+}
+.presetName {
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+  font-size: 0.9rem !important;
+}
+.presetDescription {
+  color: var(--endfield-ink-faint) !important;
+  letter-spacing: 0.5px !important;
+  font-size: 0.75rem !important;
+}
+.presetNote {
+  color: var(--endfield-ink-faint) !important;
+  letter-spacing: 0.5px !important;
+  margin-bottom: 14px !important;
+}
+.presetActionButton {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  letter-spacing: 1px !important;
+  font-family: var(--endfield-sans) !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+  transition: all 0.15s ease;
+}
+.presetActionButton:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+.presetActionButton--active {
+  background: var(--endfield-surface-raw) !important;
+  color: var(--endfield-accent) !important;
+  border-color: var(--endfield-accent) !important;
+  box-shadow: inset 0 -2px 0 var(--endfield-accent) !important;
+}
+.presetActionButton--ghost {
+  background: transparent !important;
+}
+.presetActionButton--danger {
+  color: var(--endfield-accent) !important;
+  border-color: rgba(245, 196, 0, 0.35) !important;
+}
+.presetActionButton--danger:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+/* 编辑器 */
+.presetEditor {
+  background: var(--endfield-surface) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px) !important;
+  padding: 16px !important;
+  margin-top: 14px !important;
+}
+.presetEditorHeader {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 14px !important;
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+}
+.presetEditorTitle {
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 2px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  color: var(--endfield-ink) !important;
+}
+.presetEditorActions {
+  display: flex !important;
+  gap: 6px !important;
+}
+.presetEditorBody {
+  display: grid !important;
+  grid-template-columns: 1fr 200px !important;
+  gap: 18px !important;
+}
+@media (max-width: 760px) {
+  .presetEditorBody {
+    grid-template-columns: 1fr !important;
+  }
+}
+.presetForm {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px 14px !important;
+}
+.presetField {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+.presetField > span {
+  font: 600 9.5px/1 var(--endfield-mono) !important;
+  color: var(--endfield-ink-faint) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+}
+.presetField input[type='text'],
+.presetField select {
+  height: 30px !important;
+  padding: 0 8px !important;
+}
+.presetField input[type='color'] {
+  width: 100% !important;
+  height: 30px !important;
+}
+.presetRange {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.presetRange input[type='range'] {
+  flex: 1 !important;
+}
+.presetValue {
+  font: 700 11px/1 var(--endfield-mono) !important;
+  color: var(--endfield-accent) !important;
+  letter-spacing: 0.5px !important;
+  min-width: 28px !important;
+  text-align: right !important;
+}
+.presetEditorPreview {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.presetPreviewLabel {
+  font: 600 9px/1 var(--endfield-mono) !important;
+  color: var(--endfield-ink-faint) !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase;
+}
+
+/* ==============================================================
+ * Toast
+ * ============================================================ */
+.Toastify__toast {
+  background: var(--endfield-surface-hi) !important;
+  color: var(--endfield-ink) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-left: 3px solid var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 0.5px !important;
+}
+.Toastify__toast-body {
+  color: var(--endfield-ink) !important;
+}
+.Toastify__progress-bar {
+  background: var(--endfield-accent) !important;
+}
+.Toastify__close-button {
+  color: var(--endfield-ink-faint) !important;
+  opacity: 0.8 !important;
+}
+
+/* ==============================================================
+ * 滚动条
+ * ============================================================ */
+#modal ::-webkit-scrollbar,
+.content-scroll::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+#modal ::-webkit-scrollbar-track,
+.content-scroll::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+#modal ::-webkit-scrollbar-thumb,
+.content-scroll::-webkit-scrollbar-thumb {
+  background: var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+}
+#modal ::-webkit-scrollbar-thumb:hover,
+.content-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--endfield-accent) !important;
+}
+
+/* ==============================================================
+ * 装饰性链接
+ * ============================================================ */
+a {
+  color: var(--endfield-accent) !important;
+  text-decoration: none !important;
+}
+a:hover {
+  color: var(--endfield-accent-hi) !important;
+  text-decoration: underline !important;
+}

@@ -22,10 +22,14 @@
 
 ## 目录结构
 
-- `src/` 业务代码(功能模块、组件、工具与样式)
+- `src/app/` 应用壳与错误边界
+- `src/features/` 核心功能模块(搜索、背景、图标、小组件、设置)
+- `src/components/` 共享 UI 组件
+- `src/utils/` 设置、事件与通用工具
+- `src/scss/` 全局样式与变量
 - `manifest/` 扩展清单与后台脚本
 - `public/` 静态资源(图标、离线图片)
-- `project-design/` 架构与模块设计文档
+- `project-design/` 架构、模块设计文档与设计参考图
 - `work-requirements/` 任务清单与工作日志
 - `dist/` 与 `build/` 为构建产物,不要手动修改
 

@@ -1,6 +1,8 @@
 import { memo, useCallback, useState } from 'react';
 import { MdAdd, MdArrowBack, MdBookmarks, MdFolder, MdLink } from 'react-icons/md';
 
+import variables from 'config/variables';
+
 const getFaviconUrl = (url) => {
   try {
     const urlObj = new URL(url);
@@ -45,10 +47,10 @@ const AppIcon = memo(({ item, size, onNavigate }) => {
           try {
             return new URL(item.url).hostname.replace(/^www\./, '').split('.')[0];
           } catch {
-            return '链接';
+            return variables.getMessage('widgets.desktop.link');
           }
         })()
-      : '未命名');
+      : variables.getMessage('widgets.desktop.unnamed'));
 
   return (
     <button
@@ -101,13 +103,13 @@ const AddButton = memo(({ size }) => {
       type="button"
       className="desktop-icon add-button"
       onClick={handleClick}
-      title="添加书签"
+      title={variables.getMessage('widgets.desktop.add_bookmark_title')}
       style={{ '--font-size': `${fontSize}px` }}
     >
       <div className="desktop-icon-box add-box" style={{ width: size, height: size }}>
         <MdAdd />
       </div>
-      <span className="desktop-icon-name">添加图标</span>
+      <span className="desktop-icon-name">{variables.getMessage('widgets.desktop.add_icon')}</span>
     </button>
   );
 });
@@ -124,7 +126,7 @@ const FolderIcon = memo(({ item, size, onOpenFolder }) => {
   );
 
   const fontSize = Math.max(10, size * 0.18);
-  const displayName = item.title || '文件夹';
+  const displayName = item.title || variables.getMessage('widgets.desktop.folder');
 
   return (
     <button
@@ -161,7 +163,7 @@ const FavoritesIcon = memo(({ size, onOpenFavorites, disabled = false }) => {
       type="button"
       className="desktop-icon favorites-button"
       onClick={handleClick}
-      title={disabled ? '正在加载收藏夹…' : '收藏夹'}
+      title={disabled ? variables.getMessage('widgets.desktop.favorites_loading') : variables.getMessage('widgets.desktop.favorites')}
       style={{ '--font-size': `${fontSize}px` }}
       disabled={disabled}
     >
@@ -176,14 +178,14 @@ const FavoritesIcon = memo(({ size, onOpenFavorites, disabled = false }) => {
           <MdBookmarks />
         </div>
       </div>
-      <span className="desktop-icon-name">收藏夹</span>
+      <span className="desktop-icon-name">{variables.getMessage('widgets.desktop.favorites')}</span>
     </button>
   );
 });
 
 FavoritesIcon.displayName = 'FavoritesIcon';
 
-const BackButton = memo(({ size, onBack, label = '返回' }) => {
+const BackButton = memo(({ size, onBack, label = variables.getMessage('widgets.desktop.back') }) => {
   const handleClick = useCallback(
     (e) => {
       e.stopPropagation();

@@ -16,6 +16,7 @@ function SettingsSidebar({ activeCategory, onSelectCategory, categories }) {
               className={`sidebar-item ${isActive ? 'active' : ''}`}
               onClick={() => onSelectCategory(cat.id)}
               aria-current={isActive ? 'page' : undefined}
+              data-section-id={cat.id}
             >
               <Icon size={24} />
               <span>{variables.getMessage(cat.label)}</span>

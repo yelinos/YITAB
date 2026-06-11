@@ -1,0 +1,163 @@
+
+/* ==============================================================
+ * 设置面板变量对齐
+ * layoutPart01.scss 把 --settings-surface 等定义在 .settings-layout,
+ * #modal 的变量块够不到;在 dark 模式下这些变量会退回 #11151b 近黑,
+ * 导致 .search-preset-card、iconsStyleOptions 等所有读取 --settings-*
+ * 的卡片都变成深色方块(叶林观察到的"大量小黑块")。
+ * 这里把 settings-layout 作用域内的所有相关变量强制指向终末地色板。
+ * ============================================================ */
+.settings-layout,
+.dark .settings-layout {
+  --settings-bg: linear-gradient(135deg, var(--endfield-surface) 0%, var(--endfield-surface-dim) 100%) !important;
+  --settings-panel: var(--endfield-surface-hi) !important;
+  --settings-surface: var(--endfield-surface-hi) !important;
+  --settings-hover: var(--endfield-accent-bg) !important;
+  --settings-border: var(--endfield-line-mid) !important;
+  --settings-muted: var(--endfield-ink-faint) !important;
+  --settings-accent: var(--endfield-accent) !important;
+  --settings-text: var(--endfield-ink) !important;
+  --settings-shadow-sm: none !important;
+  --settings-shadow-md: none !important;
+  color: var(--endfield-ink) !important;
+}
+
+/* ==============================================================
+ * 搜索样式预设卡 · 容器(7 张卡)形态对齐
+ * 底色/文字/勾选色由上方变量覆盖传导;此处只处理硬编码的激活蓝
+ * (part01.scss:65 写死 rgba(10,89,247,.08)) 和几何形态(切角/边框)。
+ * ============================================================ */
+.search-preset-card {
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px) !important;
+}
+.search-preset-card:hover {
+  border-color: var(--endfield-accent) !important;
+  box-shadow: none !important;
+}
+.search-preset-card.active {
+  background: var(--endfield-accent-bg) !important;
+  border: 1px solid var(--endfield-accent) !important;
+  box-shadow: inset 0 -2px 0 var(--endfield-accent) !important;
+}
+
+/* ==============================================================
+ * 搜索样式预设卡 · 预览层终末地化
+ * 覆盖 part01.scss 中 default/geometric/aurora/neon/candy/minimal
+ * 六个预览块在纸感主题下的"深底黑块"观感,统一成
+ *   纸感网格底 + 左 3px 风格 accent 条 + 右上 accent 状态灯
+ * 内层 mock 也对齐到 endfield 语汇(切角 + accent 左边条)。
+ * endfield 自身的预览卡由 part01.scss 第 385 行定义,不在此处覆盖。
+ * ============================================================ */
+.search-preset-preview.preset-default     { --preview-accent: #667eea; }
+.search-preset-preview.preset-geometric   { --preview-accent: #00d4aa; }
+.search-preset-preview.preset-aurora      { --preview-accent: #a855f7; }
+.search-preset-preview.preset-neon        { --preview-accent: #ff00ff; }
+.search-preset-preview.preset-candy       { --preview-accent: #ff6b9d; }
+.search-preset-preview.preset-minimal     { --preview-accent: #4a5262; }
+
+.search-preset-preview.preset-default,
+.search-preset-preview.preset-geometric,
+.search-preset-preview.preset-aurora,
+.search-preset-preview.preset-neon,
+.search-preset-preview.preset-candy,
+.search-preset-preview.preset-minimal {
+  background:
+    linear-gradient(var(--endfield-grid) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, var(--endfield-grid) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(135deg, #f5efe2 0%, #ede4cf 100%) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px) !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+/* 左 3px 风格 accent 条(取代原 extents 装饰层:geometric 网格 / aurora 光晕 / neon 发光框 / candy emoji) */
+.search-preset-preview.preset-default::before,
+.search-preset-preview.preset-geometric::before,
+.search-preset-preview.preset-aurora::before,
+.search-preset-preview.preset-neon::before,
+.search-preset-preview.preset-candy::before,
+.search-preset-preview.preset-minimal::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 auto 0 0 !important;
+  width: 3px !important;
+  height: auto !important;
+  background: var(--preview-accent, var(--endfield-accent)) !important;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--preview-accent, var(--endfield-accent)) 55%, transparent) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  animation: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+/* 右上 5px accent 状态灯(取代原 ✦/◈/🍬 等装饰 + neon 外发光脉冲等) */
+.search-preset-preview.preset-default::after,
+.search-preset-preview.preset-geometric::after,
+.search-preset-preview.preset-aurora::after,
+.search-preset-preview.preset-neon::after,
+.search-preset-preview.preset-candy::after,
+.search-preset-preview.preset-minimal::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 7px 7px auto auto !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: var(--preview-accent, var(--endfield-accent)) !important;
+  box-shadow: 0 0 6px var(--preview-accent, var(--endfield-accent)) !important;
+  border: none !important;
+  animation: endfield-blink 2.4s infinite !important;
+  filter: none !important;
+  opacity: 1 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+/* 内层 mock 统一到终末地切角 + 风格 accent 左边条 */
+.search-preset-preview:not(.preset-endfield) .preset-search-mock {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-left: 2px solid var(--preview-accent, var(--endfield-accent)) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%) !important;
+  color: var(--endfield-ink) !important;
+  animation: none !important;
+  transform: none !important;
+  z-index: 2 !important;
+}
+.search-preset-preview:not(.preset-endfield) .preset-search-mock::before {
+  background: var(--preview-accent, var(--endfield-accent)) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 4px var(--preview-accent, var(--endfield-accent)) !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin: 0 !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+.search-preset-preview:not(.preset-endfield) .preset-search-mock::after {
+  background: var(--preview-accent, var(--endfield-accent)) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  opacity: 0.35 !important;
+  height: 4px !important;
+  margin-left: 6px !important;
+  position: static !important;
+  flex: 1 !important;
+  animation: none !important;
+  filter: none !important;
+}
+

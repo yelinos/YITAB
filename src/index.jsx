@@ -16,14 +16,14 @@
  * - 渲染后的 React 根组件树
  *
  * @dependencies
- * - ./App
- * - ./ErrorBoundary
+ * - ./app/App
+ * - ./app/ErrorBoundary
  * - ./utils/settings
  */
 import { createRoot } from 'react-dom/client';
 
-import App from './App';
-import ErrorBoundary from './ErrorBoundary';
+import App from './app/App';
+import ErrorBoundary from './app/ErrorBoundary';
 import variables from './config/variables';
 import { applyBootSettings } from './utils/settings';
 

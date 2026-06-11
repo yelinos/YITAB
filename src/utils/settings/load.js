@@ -68,9 +68,42 @@ const scheduleTimeout = (callback, delay = 0) => {
   return { __fallback: true, id };
 };
 
+// 动画设置相关的 localStorage key，批量读取减少逐次 getItem 调用。
+const ANIM_KEYS = [
+  'animations', 'animationSpeed', 'animationStyle',
+  'animSearchHover', 'animSearchHoverStyle', 'animSearchHoverSpeed',
+  'animSearchRipple', 'animSearchRippleStyle', 'animSearchRippleSpeed',
+  'animSearchBounce', 'animSearchBounceStyle', 'animSearchBounceSpeed',
+  'animSearchClear', 'animSearchClearStyle', 'animSearchClearSpeed',
+  'animSearchUploadFade', 'animSearchUploadFadeStyle', 'animSearchUploadFadeSpeed',
+  'animSearchUploadPulse', 'animSearchUploadPulseSpeed',
+  'animSearchUploadSpin', 'animSearchUploadSpinSpeed',
+  'animSearchUploadPreviewEnter', 'animSearchUploadPreviewEnterSpeed',
+  'animSearchUploadPreviewImage', 'animSearchUploadPreviewImageSpeed',
+  'animSearchUploadPreviewOverlay', 'animSearchUploadPreviewOverlaySpeed',
+  'animSearchUploadPreviewShine', 'animSearchUploadPreviewShineSpeed',
+  'animSearchDropdownStyle', 'animSearchEngineDropdown', 'animSearchEngineDropdownSpeed',
+  'animSearchToolbarDropdown', 'animSearchToolbarDropdownSpeed',
+  'animPresetFloatIdle', 'animPresetFloatIdleSpeed',
+  'animPresetDefaultTypeSelect', 'animPresetDefaultTypeSelectSpeed',
+  'animPresetDefaultTypeGlow', 'animPresetDefaultTypeGlowSpeed',
+  'animPresetDefaultIndicator', 'animPresetDefaultIndicatorSpeed',
+  'animTooltip', 'animTooltipStyle', 'animTooltipSpeed',
+  'animBackgroundFilterTransition', 'animBackgroundFilterTransitionSpeed',
+];
+
+const readAnimCache = () => {
+  const cache = Object.create(null);
+  for (let i = 0; i < ANIM_KEYS.length; i++) {
+    cache[ANIM_KEYS[i]] = localStorage.getItem(ANIM_KEYS[i]);
+  }
+  return cache;
+};
+
 let pendingNonCriticalHandle = null;
 let pendingFontHandle = null;
 let lastAnimationVars = Object.create(null);
+let lastQuickFontSig = null;
 
 export function applyBootSettings() {
   if (typeof document === 'undefined') {
@@ -130,7 +163,10 @@ export function applyAnimationSettings() {
     return;
   }
 
-  if (localStorage.getItem('animations') === 'false') {
+  // 批量读取所有动画相关 key，避免后续逐次 localStorage.getItem 调用。
+  const anim = readAnimCache();
+
+  if (anim.animations === 'false') {
     document.body.classList.add('no-animations');
   } else {
     document.body.classList.remove('no-animations');
@@ -153,27 +189,27 @@ export function applyAnimationSettings() {
     root.style.removeProperty(name);
   };
   const getBool = (key, fallback = true) => {
-    const raw = localStorage.getItem(key);
+    const raw = anim[key];
     if (raw === null) return fallback;
     return raw === 'true';
   };
   const getString = (key, fallback) => {
-    const raw = localStorage.getItem(key);
+    const raw = anim[key];
     return raw === null ? fallback : raw;
   };
   const getNumber = (key, fallback, min = 0.1, max = 5) => {
-    const raw = Number(localStorage.getItem(key));
+    const raw = Number(anim[key]);
     if (!Number.isFinite(raw)) {
       return fallback;
     }
     return Math.min(max, Math.max(min, raw));
   };
 
-  const globalEnabled = localStorage.getItem('animations') !== 'false';
+  const globalEnabled = anim.animations !== 'false';
   const globalSpeed = getNumber('animationSpeed', 1, 0.5, 2);
 
   // Ensure global speed is saved correctly if malformed
-  if (localStorage.getItem('animationSpeed') !== String(globalSpeed)) {
+  if (anim.animationSpeed !== String(globalSpeed)) {
     localStorage.setItem('animationSpeed', String(globalSpeed));
   }
   setVar('--anim-speed-scale', String(globalSpeed));
@@ -379,6 +415,18 @@ export function loadSettings(hotreload, options = {}) {
     const css = localStorage.getItem('customcss');
     upsertStyleTag('customcss', css || '');
 
+    // 字体处理快速预检：热重载时若字体设置未变，跳过整个字体迁移和 CSS 生成块。
+    const quickFontSig = [
+      localStorage.getItem('fontEnglish') || 'system',
+      localStorage.getItem('fontChinese') || 'system',
+      localStorage.getItem('fontweight') || '400',
+      localStorage.getItem('fontItalic') || 'false',
+    ].join('|');
+    if (hotreload === true && lastQuickFontSig !== null && quickFontSig === lastQuickFontSig) {
+      // 字体设置未变，跳过
+    } else {
+    lastQuickFontSig = quickFontSig;
+
     const legacyFont = localStorage.getItem('font');
     if (!localStorage.getItem('fontEnglish') && legacyFont) {
       localStorage.setItem('fontEnglish', legacyFont);
@@ -498,11 +546,16 @@ export function loadSettings(hotreload, options = {}) {
     // interfere with interaction responsiveness in the settings UI.
     pendingFontHandle = requestIdle(() => {
       pendingFontHandle = null;
+      // font-weight 和 font-style 是可继承属性，只需在 :root 上设置即可。
+      // font-family 需要用 * 覆盖（MUI 等组件库会在元素上显式设置 font-family）。
+      // 将 font-weight/font-style 从 * 移到 :root 可减少浏览器对每个元素的样式计算量。
       const customFontCss = `
-        * {
-          font-family: ${formatFamily(englishFamily)}, ${chineseStack}, ${fallbackStack} !important;
+        :root {
           font-weight: ${fontWeight} !important;
           font-style: ${fontStyle} !important;
+        }
+        * {
+          font-family: ${formatFamily(englishFamily)}, ${chineseStack}, ${fallbackStack} !important;
         }
         ${useEnglishAlias ? buildWeightedFaces('YitabEnglish', englishCandidates, LATIN_RANGE) : ''}
       `;
@@ -512,6 +565,7 @@ export function loadSettings(hotreload, options = {}) {
         tag.setAttribute('data-font-sig', signature);
       }
     }, { timeout: 2500 });
+    } // end else (font changed)
   };
 
   const shouldDefer = defer === true;

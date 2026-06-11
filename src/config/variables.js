@@ -23,7 +23,20 @@ const variables = {
   languagecode,
 };
 
-variables.getMessage = (text, optional) =>
-  variables.language.getMessage(variables.languagecode, text, optional || {});
+// i18n 消息缓存：项目中有 327 处 getMessage 调用，每次调用都要做 key.split('.').reduce(...)
+// 对象遍历。对于无参数的调用（绝大多数），结果是固定的，缓存后可完全跳过查找。
+const _msgCache = new Map();
+const _MISSING = Symbol('missing');
+
+variables.getMessage = (text, optional) => {
+  if (!optional) {
+    const cached = _msgCache.get(text);
+    if (cached !== undefined) return cached === _MISSING ? undefined : cached;
+    const result = variables.language.getMessage(variables.languagecode, text, {});
+    _msgCache.set(text, result === undefined ? _MISSING : result);
+    return result;
+  }
+  return variables.language.getMessage(variables.languagecode, text, optional);
+};
 
 export default variables;

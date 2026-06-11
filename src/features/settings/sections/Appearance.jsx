@@ -8,8 +8,10 @@ import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
 import values from 'utils/data/slider_values.json';
 
+const FONT_SECTION = 'modals.main.settings.sections.appearance.font';
+
 const ENGLISH_FONTS = [
-  { value: 'system', text: 'System Default' },
+  { value: 'system', text: variables.getMessage(`${FONT_SECTION}.system_default`) },
   { value: 'Lexend Deca', text: 'Lexend Deca' },
   { value: 'Montserrat', text: 'Montserrat' },
   { value: 'Arial', text: 'Arial' },
@@ -19,13 +21,13 @@ const ENGLISH_FONTS = [
 ];
 
 const CHINESE_FONTS = [
-  { value: 'system', text: '系统默认' },
-  { value: 'KaiTi', text: '楷体' },
-  { value: 'STKaiti', text: '华文楷体' },
-  { value: 'SimSun', text: '宋体' },
-  { value: 'Microsoft YaHei', text: '微软雅黑' },
-  { value: 'PingFang SC', text: '苹方' },
-  { value: 'Noto Serif SC', text: '思源宋体' },
+  { value: 'system', text: variables.getMessage(`${FONT_SECTION}.system_default`) },
+  { value: 'KaiTi', text: variables.getMessage(`${FONT_SECTION}.chinese_fonts.KaiTi`) },
+  { value: 'STKaiti', text: variables.getMessage(`${FONT_SECTION}.chinese_fonts.STKaiti`) },
+  { value: 'SimSun', text: variables.getMessage(`${FONT_SECTION}.chinese_fonts.SimSun`) },
+  { value: 'Microsoft YaHei', text: variables.getMessage(`${FONT_SECTION}.chinese_fonts.Microsoft_YaHei`) },
+  { value: 'PingFang SC', text: variables.getMessage(`${FONT_SECTION}.chinese_fonts.PingFang_SC`) },
+  { value: 'Noto Serif SC', text: variables.getMessage(`${FONT_SECTION}.chinese_fonts.Noto_Serif_SC`) },
 ];
 const SCREEN_SCALE_MIN = 50;
 const SCREEN_SCALE_MAX = 200;

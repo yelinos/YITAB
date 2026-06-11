@@ -1,0 +1,205 @@
+/* ==============================================================
+ * 背景选项 · Colour / Custom / Online / Video
+ * ============================================================ */
+.background-options-wrapper {
+  color: var(--endfield-ink) !important;
+}
+
+/* 纯色 / 渐变模式切换 */
+.colourModeRow,
+.colourPickerRow {
+  background: transparent !important;
+}
+.colourModeControls,
+.colourModeGrid {
+  color: var(--endfield-ink) !important;
+}
+.colourModeCard {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px) !important;
+  transition: all 0.15s ease;
+}
+.colourModeCard:hover {
+  border-color: var(--endfield-accent) !important;
+  transform: translateY(-2px);
+}
+.colourModeCard.active {
+  background: var(--endfield-surface-raw) !important;
+  border: 2px solid var(--endfield-accent) !important;
+  color: var(--endfield-accent) !important;
+  box-shadow: 0 0 0 1px var(--endfield-accent-bg) !important;
+}
+.colourModeCard.active .colourModeLabel {
+  color: var(--endfield-accent) !important;
+}
+.colourModeCard.active .colourModeDescription {
+  color: var(--endfield-ink-dim) !important;
+}
+.colourModePreview {
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+}
+.colourModeText {
+  color: inherit !important;
+}
+.colourModeLabel {
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+}
+.colourModeDescription {
+  color: var(--endfield-ink-faint) !important;
+  letter-spacing: 0.3px !important;
+}
+
+/* 颜色选择器面板 */
+.colourPickerPanel {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px) !important;
+}
+.colourPickerControls {
+  color: var(--endfield-ink) !important;
+}
+.colourHeader {
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+}
+.colourPreview {
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.colourMeta {
+  color: var(--endfield-ink) !important;
+}
+.colourValueLabel {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+}
+.colourValue {
+  color: var(--endfield-accent) !important;
+  font-family: var(--endfield-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px !important;
+}
+.colourResetButton {
+  background: transparent !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+}
+.colourResetButton:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+.colourSectionTitle {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  border-bottom: 1px dotted var(--endfield-line) !important;
+  padding-bottom: 4px !important;
+}
+.colourSwatches {
+  gap: 6px !important;
+}
+.colourSwatch {
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: all 0.15s ease;
+}
+.colourSwatch:hover {
+  transform: scale(1.1);
+  border-color: var(--endfield-accent) !important;
+}
+.colourSwatch.active {
+  border: 2px solid var(--endfield-accent) !important;
+  box-shadow: 0 0 0 1px var(--endfield-surface-raw), 0 0 8px var(--endfield-accent) !important;
+}
+.colourPickerCompact,
+.colourPickerWrap {
+  color: var(--endfield-ink) !important;
+}
+.colourPickerCompact [class*='picker'],
+.colourPickerWrap [class*='picker'] {
+  background: var(--endfield-surface-hi) !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  box-shadow: none !important;
+  font-family: var(--endfield-sans) !important;
+}
+
+/* 自定义背景 / 视频 / 图片上传 */
+.customPreview {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px) !important;
+}
+.customPreviewImage {
+  border-radius: 0 !important;
+  filter: grayscale(0.2) contrast(0.95);
+}
+.customPreviewAction {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 239, 226, 0) 0%,
+    rgba(245, 239, 226, 0.92) 100%
+  ) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  border-top: 1px solid var(--endfield-line-mid) !important;
+  letter-spacing: 1px !important;
+  font-family: var(--endfield-sans) !important;
+}
+.customvideoicon {
+  color: var(--endfield-accent) !important;
+}
+
+.dropzone,
+.upload-zone {
+  background: var(--endfield-surface-dim) !important;
+  border: 1px dashed var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  color: var(--endfield-ink-dim) !important;
+  transition: all 0.15s ease;
+}
+.dropzone:hover,
+.upload-zone:hover {
+  border-color: var(--endfield-accent) !important;
+  border-style: dashed !important;
+  background: var(--endfield-accent-bg) !important;
+}
+.dropzone-content {
+  color: var(--endfield-ink-dim) !important;
+  letter-spacing: 1px !important;
+}
+.upload-icon {
+  color: var(--endfield-accent) !important;
+}
+.upload-text {
+  color: var(--endfield-ink-dim) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase;
+}
+.images-row {
+  gap: 8px !important;
+}
+

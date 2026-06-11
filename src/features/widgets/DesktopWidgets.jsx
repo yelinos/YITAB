@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { MdCheck, MdDragIndicator } from 'react-icons/md';
 
 import EventBus from 'utils/eventbus';
+import variables from 'config/variables';
 
 import DesktopWidgetFrame from './components/DesktopWidgetFrame';
 import TimeWidget from './components/TimeWidget';
@@ -257,11 +258,11 @@ const DesktopWidgets = memo(function DesktopWidgets() {
       <div className="desktop-widgets-edit-overlay">
         <div className="desktop-widgets-edit-info">
           <MdDragIndicator />
-          <span>拖拽移动</span>
+          <span>{variables.getMessage('widgets.desktop.widget_edit_move')}</span>
         </div>
         <button type="button" className="desktop-widgets-edit-done" onClick={stopEditing}>
           <MdCheck />
-          <span>完成</span>
+          <span>{variables.getMessage('widgets.desktop.widget_edit_done')}</span>
         </button>
       </div>,
       document.body,

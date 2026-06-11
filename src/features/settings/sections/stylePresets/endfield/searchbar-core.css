@@ -1,0 +1,501 @@
+/* ==============================================================
+ * 终末地搜索栏 · v2 · 从零重设计(覆盖本文件前置所有搜索栏规则)
+ *
+ * 设计语汇:
+ * - 锐利矩形米白面板(只切右上一角,带 backdrop-blur)
+ * - 左边 3px 橙色 status bar(贯穿上下,像仪表盘的电源指示条)
+ * - 顶部 40px 橙色短线(panel head 标记)
+ * - 右上 6px 橙色状态灯 + 光晕闪烁
+ * - 底部 2px 橙色焦点底线(focus-within 时点亮)
+ * - 内部用 1px 虚线竖线分隔:搜索图标 | 输入区 | 引擎按钮组
+ * - mono 占位符 + 橙色 caret
+ * - 类型切换:mono tab + 前缀方块 + 橙色下划线
+ * - 引擎按钮:32x32 切角 chip + hover 实橙
+ * - 引擎下拉:顶部 2px 橙色强调条 + 虚线条目 + hover 缩进
+ * ============================================================ */
+
+/* -------- 搜索栏容器(压过所有 searchPreset-*) -------- */
+.searchBar,
+.searchPreset-default .searchBar,
+.searchPreset-aurora .searchBar,
+.searchPreset-geometric .searchBar,
+.searchPreset-minimal .searchBar,
+.searchPreset-candy .searchBar,
+.searchPreset-neon .searchBar,
+.searchPreset-custom .searchBar {
+  display: flex !important;
+  align-items: stretch !important;
+  position: relative !important;
+  width: var(--search-length, 400px) !important;
+  min-width: var(--search-length, 400px) !important;
+  height: var(--textarea-height, var(--search-height, 52px)) !important;
+  min-height: var(--search-height, 52px) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  background: var(--endfield-surface-hi) !important;
+  color: var(--endfield-ink) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-left: 3px solid var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(14px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15) !important;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%) !important;
+  background-image:
+    linear-gradient(var(--endfield-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--endfield-grid) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  background-position: 0 0 !important;
+  background-repeat: repeat !important;
+  animation: none !important;
+  transform: none !important;
+  transition: border-color 0.2s ease, background 0.2s ease !important;
+  overflow: visible !important;
+}
+.searchBar:hover,
+.searchBar:focus-within,
+.searchPreset-default .searchBar:hover,
+.searchPreset-default .searchBar:focus-within,
+.searchPreset-aurora .searchBar:hover,
+.searchPreset-aurora .searchBar:focus-within,
+.searchPreset-geometric .searchBar:hover,
+.searchPreset-geometric .searchBar:focus-within,
+.searchPreset-minimal .searchBar:hover,
+.searchPreset-minimal .searchBar:focus-within,
+.searchPreset-candy .searchBar:hover,
+.searchPreset-candy .searchBar:focus-within,
+.searchPreset-neon .searchBar:hover,
+.searchPreset-neon .searchBar:focus-within,
+.searchPreset-custom .searchBar:hover,
+.searchPreset-custom .searchBar:focus-within {
+  background: var(--endfield-surface-hi) !important;
+  border-color: var(--endfield-accent) !important;
+  border-left-color: var(--endfield-accent-hi) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* -------- 顶部 40px 橙色短线 (::before) -------- */
+.searchBar::before,
+.searchPreset-default .searchBar::before,
+.searchPreset-aurora .searchBar::before,
+.searchPreset-geometric .searchBar::before,
+.searchPreset-minimal .searchBar::before,
+.searchPreset-candy .searchBar::before,
+.searchPreset-neon .searchBar::before,
+.searchPreset-custom .searchBar::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 40px !important;
+  height: 2px !important;
+  background: var(--endfield-accent) !important;
+  pointer-events: none !important;
+  z-index: 5 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 6px rgba(245, 196, 0, 0.5) !important;
+  opacity: 1 !important;
+  display: block !important;
+  transform: none !important;
+  inset: 0 auto auto 0 !important;
+  animation: none !important;
+}
+
+/* -------- 右上状态灯 (::after) + 闪烁 -------- */
+.searchBar::after,
+.searchPreset-default .searchBar::after,
+.searchPreset-aurora .searchBar::after,
+.searchPreset-geometric .searchBar::after,
+.searchPreset-minimal .searchBar::after,
+.searchPreset-candy .searchBar::after,
+.searchPreset-neon .searchBar::after,
+.searchPreset-custom .searchBar::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 7px !important;
+  right: 7px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: var(--endfield-accent) !important;
+  box-shadow: 0 0 6px var(--endfield-accent), 0 0 2px var(--endfield-accent-hi) !important;
+  pointer-events: none !important;
+  z-index: 5 !important;
+  border: none !important;
+  opacity: 1 !important;
+  display: block !important;
+  transform: none !important;
+  inset: 7px 7px auto auto !important;
+  animation: endfield-blink 2s infinite !important;
+}
+
+/* -------- 输入区包装 + 分隔 -------- */
+.searchInputWrap,
+.searchInputWrap.searchInputWrapWithCamera,
+.searchInputWrap.searchInputWrapMultiline {
+  background: transparent !important;
+  border-radius: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  position: relative !important;
+  padding: 0 14px !important;
+}
+
+/* 输入框/文本域 */
+.searchBar .searchInput,
+.searchBar .searchTextarea,
+.searchBar input[type='text'].searchInput,
+.searchBar textarea.searchTextarea {
+  background: transparent !important;
+  border: none !important;
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-sans) !important;
+  font-size: 14px !important;
+  letter-spacing: 0.5px !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  caret-color: var(--endfield-accent) !important;
+}
+.searchBar .searchInput::placeholder,
+.searchBar .searchTextarea::placeholder {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 2.5px !important;
+  text-transform: uppercase !important;
+  opacity: 1 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+.searchBar .searchInput:focus,
+.searchBar .searchTextarea:focus {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* -------- 搜索图标按钮(submit) -------- */
+.searchSubmit {
+  background: transparent !important;
+  border: none !important;
+  border-right: 1px dotted var(--endfield-line-mid) !important;
+  color: var(--endfield-ink-faint) !important;
+  padding: 0 14px !important;
+  min-width: 44px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: color 0.15s ease !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.searchSubmit svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 2 !important;
+}
+.searchSubmit:hover {
+  color: var(--endfield-accent) !important;
+}
+
+/* -------- 清除 / 上传图片按钮 -------- */
+.searchClear {
+  position: absolute !important;
+  right: -18px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: transparent !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink-faint) !important;
+  border-radius: 0 !important;
+  width: 18px !important;
+  height: 18px !important;
+  display: grid !important;
+  place-items: center !important;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease !important;
+  box-shadow: none !important;
+  animation: none !important;
+  z-index: 5 !important;
+}
+.searchClear:hover {
+  color: var(--endfield-accent) !important;
+  border-color: var(--endfield-accent) !important;
+  background: var(--endfield-accent-bg) !important;
+  transform: translateY(-50%) !important;
+}
+.searchClear svg {
+  width: 10px !important;
+  height: 10px !important;
+  stroke-width: 2 !important;
+  transform: none !important;
+}
+.searchClear::before,
+.searchClear::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+.searchImageUpload {
+  background: transparent !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink-faint) !important;
+  border-radius: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  transform: translateY(-50%) !important;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease !important;
+  box-shadow: none !important;
+  animation: none !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.searchImageUpload::before,
+.searchImageUpload::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+}
+.searchImageUpload svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke-width: 2 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.searchImageUpload:hover {
+  color: var(--endfield-accent) !important;
+  background: var(--endfield-accent-bg) !important;
+  border-color: var(--endfield-accent) !important;
+  transform: translateY(-50%) !important;
+}
+.searchImageUpload:hover svg {
+  transform: none !important;
+}
+.searchImageUpload:active {
+  transform: translateY(-50%) !important;
+  color: var(--endfield-accent) !important;
+}
+.searchImageUpload.searchImageUploading {
+  color: var(--endfield-accent) !important;
+  border-color: var(--endfield-accent) !important;
+  animation: endfield-blink 1.5s infinite !important;
+}
+
+/* -------- 引擎按钮组 -------- */
+.searchIcons {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 0 8px !important;
+  border-left: 1px dotted var(--endfield-line-mid) !important;
+  flex-shrink: 0 !important;
+  height: 100% !important;
+}
+.searchIcons .navbarButton,
+.searchIcons .navbarButton.searchEngineButton,
+.searchPreset-default .searchIcons .navbarButton,
+.searchPreset-aurora .searchIcons .navbarButton,
+.searchPreset-geometric .searchIcons .navbarButton,
+.searchPreset-minimal .searchIcons .navbarButton,
+.searchPreset-candy .searchIcons .navbarButton,
+.searchPreset-neon .searchIcons .navbarButton,
+.searchPreset-custom .searchIcons .navbarButton {
+  background: transparent !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px) !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  transition: all 0.15s ease !important;
+  animation: none !important;
+  transform: none !important;
+}
+.searchIcons .navbarButton svg,
+.searchIcons .navbarButton.searchEngineButton svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 2 !important;
+  color: inherit !important;
+  transition: none !important;
+  transform: none !important;
+}
+.searchIcons .navbarButton::before,
+.searchIcons .navbarButton::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+.searchIcons .navbarButton:hover,
+.searchIcons .navbarButton.searchEngineButton:hover,
+.searchIcons .navbarButton:focus,
+.searchIcons .navbarButton.searchEngineButton:focus,
+.searchIcons .navbarButton:active,
+.searchPreset-default .searchIcons .navbarButton:hover,
+.searchPreset-aurora .searchIcons .navbarButton:hover,
+.searchPreset-geometric .searchIcons .navbarButton:hover,
+.searchPreset-minimal .searchIcons .navbarButton:hover,
+.searchPreset-candy .searchIcons .navbarButton:hover,
+.searchPreset-neon .searchIcons .navbarButton:hover,
+.searchPreset-custom .searchIcons .navbarButton:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+  transform: none !important;
+  box-shadow: 0 0 0 1px var(--endfield-accent-hi) !important;
+}
+
+/* -------- 搜索类型切换 tab -------- */
+.searchTypeToggle {
+  display: flex !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 10px 0 !important;
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  position: relative !important;
+}
+.searchTypeOption,
+.searchPreset-default .searchTypeOption,
+.searchPreset-aurora .searchTypeOption,
+.searchPreset-geometric .searchTypeOption,
+.searchPreset-minimal .searchTypeOption,
+.searchPreset-candy .searchTypeOption,
+.searchPreset-neon .searchTypeOption,
+.searchPreset-custom .searchTypeOption {
+  background: transparent !important;
+  border: none !important;
+  color: var(--endfield-ink-faint) !important;
+  border-radius: 0 !important;
+  padding: 6px 14px !important;
+  margin: 0 !important;
+  font-family: var(--endfield-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 2.5px !important;
+  text-transform: uppercase !important;
+  font-weight: 600 !important;
+  transform: none !important;
+  animation: none !important;
+  transition: color 0.15s ease !important;
+  clip-path: none !important;
+  position: relative !important;
+  border-right: 1px dotted var(--endfield-line-mid) !important;
+  cursor: pointer !important;
+}
+.searchTypeOption:last-child {
+  border-right: none !important;
+}
+.searchTypeOption::before,
+.searchTypeOption::after,
+.searchPreset-default .searchTypeOption::before,
+.searchPreset-default .searchTypeOption::after,
+.searchPreset-aurora .searchTypeOption::before,
+.searchPreset-aurora .searchTypeOption::after,
+.searchPreset-geometric .searchTypeOption::before,
+.searchPreset-geometric .searchTypeOption::after,
+.searchPreset-minimal .searchTypeOption::before,
+.searchPreset-minimal .searchTypeOption::after,
+.searchPreset-candy .searchTypeOption::before,
+.searchPreset-candy .searchTypeOption::after,
+.searchPreset-neon .searchTypeOption::before,
+.searchPreset-neon .searchTypeOption::after,
+.searchPreset-custom .searchTypeOption::before,
+.searchPreset-custom .searchTypeOption::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+}
+.searchTypeOption:hover,
+.searchPreset-default .searchTypeOption:hover,
+.searchPreset-aurora .searchTypeOption:hover,
+.searchPreset-geometric .searchTypeOption:hover,
+.searchPreset-minimal .searchTypeOption:hover,
+.searchPreset-candy .searchTypeOption:hover,
+.searchPreset-neon .searchTypeOption:hover,
+.searchPreset-custom .searchTypeOption:hover {
+  color: var(--endfield-accent) !important;
+  background: transparent !important;
+  transform: none !important;
+}
+.searchTypeOption.searchTypeActive,
+.searchPreset-default .searchTypeOption.searchTypeActive,
+.searchPreset-aurora .searchTypeOption.searchTypeActive,
+.searchPreset-geometric .searchTypeOption.searchTypeActive,
+.searchPreset-minimal .searchTypeOption.searchTypeActive,
+.searchPreset-candy .searchTypeOption.searchTypeActive,
+.searchPreset-neon .searchTypeOption.searchTypeActive,
+.searchPreset-custom .searchTypeOption.searchTypeActive {
+  color: var(--endfield-accent) !important;
+  background: transparent !important;
+  font-weight: 700 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* Active 伪元素:前缀小方块 + 底部下划线(用更高 specificity 覆盖上面的 display:none) */
+.searchTypeToggle .searchTypeOption.searchTypeActive::before,
+.searchPreset-default .searchTypeToggle .searchTypeOption.searchTypeActive::before,
+.searchPreset-aurora .searchTypeToggle .searchTypeOption.searchTypeActive::before,
+.searchPreset-geometric .searchTypeToggle .searchTypeOption.searchTypeActive::before,
+.searchPreset-minimal .searchTypeToggle .searchTypeOption.searchTypeActive::before,
+.searchPreset-candy .searchTypeToggle .searchTypeOption.searchTypeActive::before,
+.searchPreset-neon .searchTypeToggle .searchTypeOption.searchTypeActive::before,
+.searchPreset-custom .searchTypeToggle .searchTypeOption.searchTypeActive::before {
+  content: '' !important;
+  display: inline-block !important;
+  position: relative !important;
+  width: 4px !important;
+  height: 4px !important;
+  background: var(--endfield-accent) !important;
+  margin-right: 6px !important;
+  vertical-align: middle !important;
+  opacity: 1 !important;
+  box-shadow: 0 0 4px var(--endfield-accent) !important;
+  animation: none !important;
+}
+.searchTypeToggle .searchTypeOption.searchTypeActive::after,
+.searchPreset-default .searchTypeToggle .searchTypeOption.searchTypeActive::after,
+.searchPreset-aurora .searchTypeToggle .searchTypeOption.searchTypeActive::after,
+.searchPreset-geometric .searchTypeToggle .searchTypeOption.searchTypeActive::after,
+.searchPreset-minimal .searchTypeToggle .searchTypeOption.searchTypeActive::after,
+.searchPreset-candy .searchTypeToggle .searchTypeOption.searchTypeActive::after,
+.searchPreset-neon .searchTypeToggle .searchTypeOption.searchTypeActive::after,
+.searchPreset-custom .searchTypeToggle .searchTypeOption.searchTypeActive::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  bottom: -1px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2px !important;
+  background: var(--endfield-accent) !important;
+  box-shadow: 0 0 6px var(--endfield-accent) !important;
+  opacity: 1 !important;
+  animation: none !important;
+}
+

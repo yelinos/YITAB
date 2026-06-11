@@ -1,6 +1,8 @@
 import { createPortal } from 'react-dom';
 import { MdCheck, MdDragIndicator } from 'react-icons/md';
 
+import variables from 'config/variables';
+
 export default function IconsDesktopPortal({
   containerRef,
   isPositionEditing,
@@ -48,7 +50,7 @@ export default function IconsDesktopPortal({
             <div className="icons-edit-overlay">
               <div className="icons-edit-info">
                 <MdDragIndicator />
-                <span>拖拽移动 · 边缘调整大小</span>
+                <span>{variables.getMessage('widgets.desktop.edit_hint')}</span>
               </div>
               <button
                 type="button"
@@ -56,7 +58,7 @@ export default function IconsDesktopPortal({
                 onClick={onConfirmPosition}
               >
                 <MdCheck />
-                <span>确认</span>
+                <span>{variables.getMessage('widgets.desktop.edit_confirm')}</span>
               </button>
             </div>
 

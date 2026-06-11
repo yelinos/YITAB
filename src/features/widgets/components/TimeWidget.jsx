@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { MdAutoAwesome, MdCalendarMonth, MdSchedule } from 'react-icons/md';
 
+import variables from 'config/variables';
 import { readWidgetPreset } from '../layout/storage';
 import useWidgetDisplayMode from './useWidgetDisplayMode';
 
@@ -195,7 +196,7 @@ const TimeWidget = memo(function TimeWidget({ preset: presetProp }) {
             <span>{periodText}</span>
           </span>
           {!isCompact && !isMicro ? (
-            <span className="widget-time-header-note">{isLarge ? '灵动时钟' : '当前时间'}</span>
+            <span className="widget-time-header-note">{isLarge ? variables.getMessage('widgets.time.clock_label') : variables.getMessage('widgets.time.card_label')}</span>
           ) : null}
         </div>
       ) : null}

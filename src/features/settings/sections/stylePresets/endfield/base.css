@@ -1,0 +1,274 @@
+/* ==============================================================
+ * 终末地风格预设 · Endfield Preset · v1.0
+ * 完整主题覆盖:纸感底 × 科技顶、锐利切角、单点暖橙。
+ * 通过 ?raw 以字符串形式导入,由 applyPreset 写入 customcss 并注入 head。
+ * ============================================================ */
+
+/* -------- 设计令牌 Design Tokens -------- */
+:root {
+  --endfield-surface:     rgba(246, 243, 233, 0.96);
+  --endfield-surface-hi:  rgba(252, 250, 243, 0.98);
+  --endfield-surface-dim: rgba(236, 231, 218, 0.9);
+  --endfield-surface-raw: #f6f3e9;
+  --endfield-ink:         #1a1f2a;
+  --endfield-ink-dim:     #4a5262;
+  --endfield-ink-faint:   #8a92a2;
+  --endfield-ink-ghost:   #b8bec8;
+  --endfield-line:        rgba(26, 31, 42, 0.14);
+  --endfield-line-mid:    rgba(26, 31, 42, 0.28);
+  --endfield-line-strong: rgba(26, 31, 42, 0.45);
+  --endfield-accent:      #f5c400;
+  --endfield-accent-hi:   #ffd84a;
+  --endfield-accent-dim:  #fff4bf;
+  --endfield-accent-bg:   rgba(245, 196, 0, 0.14);
+  --endfield-accent-ink:  #0e1116;
+  --endfield-cobalt:      #1a5fb4;
+  --endfield-cobalt-dim:  #c8dcf4;
+  --endfield-data:        #1a7494;
+  --endfield-warn:        #d49700;
+  --endfield-grid:        rgba(26, 31, 42, 0.06);
+  --endfield-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
+  --endfield-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --endfield-ease: cubic-bezier(0.3, 0.85, 0.4, 1);
+  --preset-accent: var(--endfield-accent);
+}
+
+/* -------- 关键帧 -------- */
+@keyframes endfield-blink {
+  0%, 70%, 100% { opacity: 1; }
+  85% { opacity: 0.3; }
+}
+@keyframes endfield-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(245, 196, 0, 0.55); }
+  50%      { box-shadow: 0 0 18px rgba(255, 216, 74, 0.85); }
+}
+
+/* -------- 全局:字体 + 基础色 -------- */
+html, body, #root, #root * {
+  font-family: var(--endfield-sans) !important;
+}
+body {
+  color: var(--endfield-ink) !important;
+}
+#center {
+  color: var(--endfield-ink) !important;
+}
+
+/* 等宽字体:数字、代号、快捷键 */
+.widget-time-clock,
+.widget-time-seconds,
+.widget-time-main,
+.widget-weather-temp,
+.widget-weather-range,
+.widget-weather-loc-sub,
+.widget-weather-bar-item,
+.widget-weather-bar-muted,
+.widget-chip .k,
+.widget-chip .v,
+.settings-slider-value,
+.settings-slider-select,
+.presetName,
+.presetDescription,
+kbd {
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+}
+
+/* 搜索栏相关规则全部移到文件末尾的 v2 段(见"终末地搜索栏 · v2"),
+ * 此处曾有的初版样式已被 v2 以更高 specificity + !important 完全覆盖。
+ */
+
+/* ==============================================================
+ * 图标桌面
+ * ============================================================ */
+.icons-desktop {
+  color: var(--endfield-ink) !important;
+}
+.icons-desktop .desktop-slot-spacer,
+.icons-desktop .desktop-slot-spacer > * {
+  border-radius: 0 !important;
+}
+.icons-desktop a,
+.icons-desktop a > * {
+  border-radius: 0 !important;
+  color: var(--endfield-ink) !important;
+}
+.icons-desktop a span,
+.icons-desktop a [class*='label'] {
+  letter-spacing: 0.5px !important;
+}
+.icons-desktop .desktop-slot-spacer:not(.is-blocked):hover > *,
+.icons-desktop a:hover {
+  background: var(--endfield-accent-bg) !important;
+  outline: 1px solid var(--endfield-accent) !important;
+}
+
+.page-indicators .page-dot {
+  background: var(--endfield-line-mid) !important;
+  border-radius: 50% !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.page-indicators .page-dot.active {
+  background: var(--endfield-accent) !important;
+  box-shadow: 0 0 6px var(--endfield-accent) !important;
+}
+
+/* 图标编辑覆盖层 */
+.icons-edit-overlay,
+.desktop-widgets-edit-overlay {
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(80, 90, 110, 0.35),
+    rgba(40, 48, 62, 0.55) 80%
+  ) !important;
+  backdrop-filter: blur(6px) !important;
+  color: var(--endfield-surface-hi) !important;
+}
+.icons-edit-info,
+.icons-edit-confirm,
+.desktop-widgets-edit-info,
+.desktop-widgets-edit-done {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+  letter-spacing: 1px !important;
+}
+.icons-edit-confirm:hover,
+.desktop-widgets-edit-done:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+/* ==============================================================
+ * 桌面小组件
+ * ============================================================ */
+.desktop-widget {
+  background: var(--endfield-surface) !important;
+  backdrop-filter: blur(18px) saturate(1.2);
+  color: var(--endfield-ink) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px) !important;
+  background-image:
+    linear-gradient(var(--endfield-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--endfield-grid) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  background-position: 0 0 !important;
+  position: relative !important;
+}
+/* L 形对角角标 */
+.desktop-widget::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 15px !important;
+  width: 12px !important;
+  height: 12px !important;
+  border-top: 2px solid var(--endfield-accent) !important;
+  border-left: 2px solid var(--endfield-accent) !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+.desktop-widget::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: 3px !important;
+  right: 15px !important;
+  width: 12px !important;
+  height: 12px !important;
+  border-bottom: 2px solid var(--endfield-accent) !important;
+  border-right: 2px solid var(--endfield-accent) !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+
+.desktop-widget-inner,
+.widget {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--endfield-ink) !important;
+}
+
+.widget-time-header,
+.widget-time-footer,
+.widget-time-header-note,
+.widget-weather-loc-name,
+.widget-weather-loc-sub,
+.widget-weather-cond {
+  color: var(--endfield-ink-dim) !important;
+  letter-spacing: 1px !important;
+}
+.widget-time-header {
+  font-family: var(--endfield-mono) !important;
+  text-transform: uppercase;
+  font-size: 10px !important;
+  letter-spacing: 2px !important;
+}
+.widget-time-clock,
+.widget-time-main {
+  color: var(--endfield-ink) !important;
+  font-weight: 700 !important;
+}
+.widget-time-seconds {
+  color: var(--endfield-accent) !important;
+}
+
+.widget-weather-temp {
+  color: var(--endfield-ink) !important;
+  font-weight: 700 !important;
+}
+.widget-weather-bg-icon,
+.widget-weather-glow,
+.widget-weather-icon {
+  filter: grayscale(0.7) contrast(0.85) !important;
+  opacity: 0.35 !important;
+}
+.widget-weather-loc-pin {
+  color: var(--endfield-accent) !important;
+}
+.widget-weather-bar {
+  border-top: 1px dashed var(--endfield-line-mid) !important;
+}
+.widget-weather-bar-dot {
+  background: var(--endfield-accent) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 6px var(--endfield-accent) !important;
+}
+
+/* 模拟时钟 */
+.widget-time-analog-face {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  box-shadow: none !important;
+}
+.widget-time-analog-tick {
+  background: var(--endfield-ink-faint) !important;
+}
+.widget-time-analog-hand {
+  background: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+}
+.widget-time-analog-hand:last-of-type {
+  background: var(--endfield-accent) !important;
+}
+.widget-time-analog-core {
+  background: var(--endfield-accent) !important;
+  box-shadow: 0 0 6px var(--endfield-accent) !important;
+}
+
+.widget-weather-updating {
+  color: var(--endfield-accent) !important;
+  animation: endfield-blink 1.5s infinite !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+}
+.widget-weather-skeleton {
+  background: var(--endfield-line) !important;
+  border-radius: 0 !important;
+}
+

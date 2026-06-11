@@ -1,7 +1,6 @@
 import { getOfflineImage } from './offlineImage';
 import { randomColourStyleBuilder } from './randomColour';
 import videoCheck from './videoCheck';
-import { getOnlineBackground } from './onlineBackground';
 
 const parseJSON = (key, fallback = null) => {
   try {
@@ -62,8 +61,10 @@ export async function getBackgroundData() {
     case 'custom':
       return getCustomBackground(isOffline);
 
-    case 'online':
+    case 'online': {
+      const { getOnlineBackground } = await import('./onlineBackground');
       return await getOnlineBackground();
+    }
 
     default:
       return null;

@@ -1,0 +1,224 @@
+/* ==============================================================
+ * 终末地设置页 · v3 · 对齐 project-design/references/设置页面风格.png
+ * 主色明亮黄 (#f5c400) × 白面板 × 黑字 × 切角仪表盘观感
+ * - 弹窗背景更亮 + 细网格底纹
+ * - 侧栏升级为「icon + 中文 + 英文副标签」双行结构
+ * - 选中项加左上黄色切角 + 黄左条 + 黑主文字
+ * - 底部加「ARKNIGHTS ENDFIELD」品牌水印
+ * - 顶栏标题加英文副标「0—SETTINGS」
+ * 本段通过更高特异性覆盖文件前置规则
+ * ============================================================ */
+
+/* -------- 弹窗基础:更亮的白面板 + 细网格底纹 -------- */
+#modal.Modal.mainModal,
+#modal.Modal.settingsModal,
+.Modal.mainModal,
+.Modal.settingsModal {
+  background: var(--endfield-surface-hi) !important;
+  background-image:
+    linear-gradient(var(--endfield-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--endfield-grid) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+  background-position: 14px 14px !important;
+}
+
+/* -------- 侧栏容器:留底部水印位,淡金黄竖条预留 -------- */
+.settings-layout .settings-sidebar {
+  background: var(--endfield-surface-dim) !important;
+  border-right: 1px solid var(--endfield-line) !important;
+  position: relative !important;
+  padding-bottom: 56px !important;
+}
+
+/* -------- 侧栏顶部大标题「设置 / 0—SETTINGS」 -------- */
+.settings-layout .settings-sidebar h3 {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 16px 16px 10px !important;
+  font-family: var(--endfield-sans) !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: 4px !important;
+  color: var(--endfield-ink) !important;
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  text-transform: none !important;
+}
+.settings-layout .settings-sidebar h3::after {
+  content: '0—SETTINGS' !important;
+  font-family: var(--endfield-mono) !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 3px !important;
+  color: var(--endfield-ink-faint) !important;
+  text-transform: uppercase !important;
+}
+
+/* -------- 侧栏导航项:双行(中文主 + 英文副标) -------- */
+.settings-layout .settings-sidebar .sidebar-item {
+  display: grid !important;
+  grid-template-columns: 24px 1fr !important;
+  grid-template-rows: auto auto !important;
+  column-gap: 12px !important;
+  row-gap: 0 !important;
+  align-items: center !important;
+  padding: 10px 14px 10px 16px !important;
+  width: 100% !important;
+  border: none !important;
+  border-left: 3px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--endfield-ink-dim) !important;
+  font-family: var(--endfield-sans) !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  position: relative !important;
+  transition: background 0.15s ease, color 0.15s ease, border-left-color 0.15s ease !important;
+}
+.settings-layout .settings-sidebar .sidebar-item > svg {
+  grid-column: 1 !important;
+  grid-row: 1 / 3 !important;
+  align-self: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  color: inherit !important;
+}
+.settings-layout .settings-sidebar .sidebar-item > span {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  color: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 1px !important;
+  line-height: 1.2 !important;
+  text-transform: none !important;
+}
+.settings-layout .settings-sidebar .sidebar-item::after {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  font-family: var(--endfield-mono) !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 2.5px !important;
+  color: var(--endfield-ink-faint) !important;
+  text-transform: uppercase !important;
+  line-height: 1 !important;
+  margin-top: 2px !important;
+  content: '' !important;
+}
+
+/* 各 section 英文副标签 */
+.settings-layout .settings-sidebar .sidebar-item[data-section-id='appearance']::after { content: 'APPEARANCE' !important; }
+.settings-layout .settings-sidebar .sidebar-item[data-section-id='general']::after    { content: 'GENERAL' !important; }
+.settings-layout .settings-sidebar .sidebar-item[data-section-id='search']::after     { content: 'SEARCH' !important; }
+.settings-layout .settings-sidebar .sidebar-item[data-section-id='icons']::after      { content: 'ICONS' !important; }
+.settings-layout .settings-sidebar .sidebar-item[data-section-id='advanced']::after   { content: 'ADVANCED' !important; }
+
+/* hover:淡黄 halo + 主文字转黑 */
+.settings-layout .settings-sidebar .sidebar-item:hover:not(.active):not([aria-current='page']) {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-ink) !important;
+  border-left-color: transparent !important;
+}
+
+/* 选中:白底 + 黄左条 + 黑主文字 + 左上黄三角切角 */
+.settings-layout .settings-sidebar .sidebar-item.active,
+.settings-layout .settings-sidebar .sidebar-item[aria-current='page'] {
+  background: var(--endfield-surface-hi) !important;
+  color: var(--endfield-ink) !important;
+  border-left: 3px solid var(--endfield-accent) !important;
+  box-shadow: inset 0 -1px 0 var(--endfield-line), 0 0 0 1px var(--endfield-line) !important;
+  font-weight: 700 !important;
+}
+.settings-layout .settings-sidebar .sidebar-item.active > span,
+.settings-layout .settings-sidebar .sidebar-item[aria-current='page'] > span {
+  color: var(--endfield-ink) !important;
+  font-weight: 800 !important;
+}
+.settings-layout .settings-sidebar .sidebar-item.active::after,
+.settings-layout .settings-sidebar .sidebar-item[aria-current='page']::after {
+  color: var(--endfield-ink-dim) !important;
+}
+.settings-layout .settings-sidebar .sidebar-item.active::before,
+.settings-layout .settings-sidebar .sidebar-item[aria-current='page']::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 12px !important;
+  height: 12px !important;
+  background: var(--endfield-accent) !important;
+  clip-path: polygon(0 0, 100% 0, 0 100%) !important;
+  box-shadow: 0 0 4px rgba(245, 196, 0, 0.55) !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+/* 侧栏底部品牌水印 */
+.settings-layout .settings-sidebar::after {
+  content: 'ARKNIGHTS ENDFIELD' !important;
+  position: absolute !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: 12px !important;
+  padding-top: 10px !important;
+  font-family: var(--endfield-mono) !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 3px !important;
+  color: var(--endfield-ink-faint) !important;
+  text-transform: uppercase !important;
+  border-top: 1px dashed var(--endfield-line-mid) !important;
+  pointer-events: none !important;
+  opacity: 0.9 !important;
+  text-align: left !important;
+}
+
+/* -------- 右侧分节标题:细线分隔 + 弱化字重 -------- */
+.settings-layout .settings-section .modalHeader,
+.settings-layout .settings-group-card .modalHeader {
+  padding: 6px 4px 10px !important;
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  margin-bottom: 10px !important;
+  background: transparent !important;
+}
+.settings-layout .settings-section .modalHeader .mainTitle,
+.settings-layout .settings-group-card .modalHeader .mainTitle {
+  font-family: var(--endfield-sans) !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  letter-spacing: 2px !important;
+  color: var(--endfield-ink) !important;
+  text-transform: none !important;
+}
+
+/* -------- 子菜单返回按钮:细线感按钮 -------- */
+.settings-layout .submenu-header {
+  padding: 8px 14px !important;
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+}
+.settings-layout .submenu-back-btn {
+  padding: 6px 14px !important;
+  font-family: var(--endfield-sans) !important;
+  font-size: 12px !important;
+  letter-spacing: 1.5px !important;
+}
+
+/* -------- MUI Switch 校正:黄 track + 白 thumb 保留,对比清晰 -------- */
+[class*='MuiSwitch-root'] [class*='Mui-checked'] [class*='MuiSwitch-thumb'] {
+  background: #ffffff !important;
+  box-shadow: 0 0 2px rgba(26, 31, 42, 0.4) !important;
+}
+
+/* -------- 滑块手柄:黄色填充 + 黑色描边(黄面板上可辨识) -------- */
+input[type='range']::-webkit-slider-thumb {
+  border-color: var(--endfield-ink) !important;
+  box-shadow: 0 0 0 1px var(--endfield-ink) !important;
+}
+input[type='range']::-moz-range-thumb {
+  border-color: var(--endfield-ink) !important;
+  box-shadow: 0 0 0 1px var(--endfield-ink) !important;
+}

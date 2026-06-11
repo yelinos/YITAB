@@ -1,0 +1,277 @@
+/* ==============================================================
+ * 小组件 · 所有 shape/size 变体 + 详情面板
+ * ============================================================ */
+.widget-orb,
+.widget-time-orb {
+  background: var(--endfield-accent) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 10px var(--endfield-accent) !important;
+  animation: endfield-blink 1.8s infinite !important;
+}
+.widget-chip-soft,
+.widget-chip-quiet {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+}
+.widget-chip-quiet {
+  background: transparent !important;
+  color: var(--endfield-ink-faint) !important;
+  border-color: var(--endfield-line) !important;
+}
+
+.widget-shape-chip,
+.widget-shape-pill {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.widget-shape-main,
+.widget-shape-footer,
+.widget-shape-time-digits,
+.widget-shape-time-side,
+.widget-shape-weather-icon,
+.widget-shape-weather-info,
+.widget-shape-weather-line,
+.widget-shape-weather-temp {
+  color: inherit !important;
+  font-family: inherit !important;
+}
+.widget-shape-time-digits,
+.widget-shape-weather-temp {
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 0.5px !important;
+}
+
+.widget-size-picker,
+.widget-settings-stack {
+  color: var(--endfield-ink) !important;
+}
+
+.widget-time-variant-clock {
+  background: transparent !important;
+}
+.widget-weather-hero,
+.widget-weather-body {
+  background: transparent !important;
+  color: var(--endfield-ink) !important;
+}
+.widget-weather-temp-block {
+  color: var(--endfield-ink) !important;
+}
+.widget-weather-error {
+  color: var(--endfield-accent) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+}
+
+/* 天气详情面板 - 叠加弹层 */
+.weather-detail-overlay {
+  background: radial-gradient(
+    circle at 20% 20%,
+    rgba(60, 70, 90, 0.55),
+    rgba(26, 31, 42, 0.78) 80%
+  ) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.weather-detail-panel {
+  background: var(--endfield-surface) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(20px) saturate(1.2) !important;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px) !important;
+  background-image:
+    linear-gradient(var(--endfield-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--endfield-grid) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  position: relative !important;
+}
+.weather-detail-panel::before,
+.weather-detail-panel::after {
+  content: '' !important;
+  position: absolute !important;
+  width: 14px !important;
+  height: 14px !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+.weather-detail-panel::before {
+  top: 4px !important;
+  left: 18px !important;
+  border-top: 2px solid var(--endfield-accent) !important;
+  border-left: 2px solid var(--endfield-accent) !important;
+}
+.weather-detail-panel::after {
+  bottom: 4px !important;
+  right: 18px !important;
+  border-bottom: 2px solid var(--endfield-accent) !important;
+  border-right: 2px solid var(--endfield-accent) !important;
+}
+
+.weather-detail-header {
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  background: transparent !important;
+}
+.weather-detail-header-info,
+.weather-detail-header-topline,
+.weather-detail-header-actions {
+  color: var(--endfield-ink) !important;
+}
+.weather-detail-location-primary {
+  color: var(--endfield-ink) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px !important;
+}
+.weather-detail-location-secondary {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+}
+.weather-detail-close,
+.weather-detail-close-top {
+  background: transparent !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  transition: all 0.15s ease;
+}
+.weather-detail-close:hover,
+.weather-detail-close-top:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+.weather-detail-action {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  letter-spacing: 1px !important;
+  font-family: var(--endfield-sans) !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+}
+.weather-detail-action:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+.weather-detail-body {
+  color: var(--endfield-ink) !important;
+  background: transparent !important;
+}
+.weather-detail-hero,
+.weather-detail-now {
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  padding-bottom: 14px !important;
+}
+.weather-detail-now-icon {
+  filter: grayscale(0.5) contrast(0.9);
+}
+.weather-detail-now-info,
+.weather-detail-now-condition {
+  color: var(--endfield-ink-dim) !important;
+}
+.weather-detail-now-temp {
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+}
+.weather-detail-now-range {
+  color: var(--endfield-accent) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 0.5px !important;
+}
+
+.weather-detail-section {
+  border-top: 1px dotted var(--endfield-line) !important;
+  padding-top: 10px !important;
+}
+.weather-detail-hourly,
+.weather-detail-daily,
+.weather-detail-meta-grid {
+  color: var(--endfield-ink) !important;
+}
+.weather-detail-hour,
+.weather-detail-day {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 0.5px !important;
+}
+.weather-detail-day-date {
+  color: var(--endfield-ink) !important;
+  font-weight: 700 !important;
+}
+.weather-detail-day-label {
+  color: var(--endfield-ink-faint) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+}
+.weather-detail-day-range {
+  color: var(--endfield-accent) !important;
+}
+.weather-detail-meta-card {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 0.5px !important;
+}
+.weather-detail-empty {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase;
+}
+.weather-detail-search {
+  background: transparent !important;
+}
+.weather-detail-search-bar {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+}
+.weather-detail-search-results {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+}
+.weather-detail-search-results > * {
+  border-bottom: 1px dotted var(--endfield-line) !important;
+  color: var(--endfield-ink) !important;
+}
+.weather-detail-search-results > *:hover {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-accent) !important;
+}
+.weather-detail-search-tip {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+}
+.weather-detail-source,
+.weather-detail-source-inline {
+  color: var(--endfield-ink-faint) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+  font-size: 9px !important;
+}
+

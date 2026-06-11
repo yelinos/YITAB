@@ -1,0 +1,189 @@
+/* -------- 搜索栏外层容器 -------- */
+.searchComponents,
+.searchMain,
+.searchRow,
+.searchStack {
+  background: transparent !important;
+}
+.searchComponentsInitializing,
+.searchComponentsEditable {
+  background: transparent !important;
+}
+
+/* -------- 引擎下拉列表 -------- */
+.searchDropdown,
+.searchDropdownTop,
+.searchDropdown.searchDropdownHorizontal,
+.searchPreset-default .searchDropdown,
+.searchPreset-aurora .searchDropdown,
+.searchPreset-geometric .searchDropdown,
+.searchPreset-minimal .searchDropdown,
+.searchPreset-candy .searchDropdown,
+.searchPreset-neon .searchDropdown,
+.searchPreset-custom .searchDropdown {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-top: 2px solid var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 6px 12px rgba(26, 31, 42, 0.08) !important;
+  backdrop-filter: blur(14px) saturate(1.15) !important;
+  clip-path: none !important;
+  padding: 2px !important;
+  animation: none !important;
+}
+.searchDropdown button,
+.searchDropdown li,
+.searchDropdown a,
+.searchPreset-default .searchDropdown button,
+.searchPreset-aurora .searchDropdown button,
+.searchPreset-geometric .searchDropdown button,
+.searchPreset-minimal .searchDropdown button,
+.searchPreset-candy .searchDropdown button,
+.searchPreset-neon .searchDropdown button,
+.searchPreset-custom .searchDropdown button {
+  background: transparent !important;
+  color: var(--endfield-ink) !important;
+  border: none !important;
+  border-bottom: 1px dotted var(--endfield-line) !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  animation: none !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 0.5px !important;
+  padding: 8px 12px !important;
+  transition: background 0.12s ease, padding 0.12s ease, color 0.12s ease !important;
+}
+.searchDropdown button:last-child,
+.searchDropdown li:last-child {
+  border-bottom: none !important;
+}
+.searchDropdown button:hover,
+.searchDropdown li:hover,
+.searchDropdown .searchDropdownListActive,
+.searchDropdown button.searchDropdownListActive,
+.searchDropdown li.searchDropdownListActive,
+.searchPreset-default .searchDropdown button:hover,
+.searchPreset-default .searchDropdown .searchDropdownListActive,
+.searchPreset-aurora .searchDropdown button:hover,
+.searchPreset-aurora .searchDropdown .searchDropdownListActive,
+.searchPreset-geometric .searchDropdown button:hover,
+.searchPreset-geometric .searchDropdown .searchDropdownListActive,
+.searchPreset-minimal .searchDropdown button:hover,
+.searchPreset-minimal .searchDropdown .searchDropdownListActive,
+.searchPreset-candy .searchDropdown button:hover,
+.searchPreset-candy .searchDropdown .searchDropdownListActive,
+.searchPreset-neon .searchDropdown button:hover,
+.searchPreset-neon .searchDropdown .searchDropdownListActive,
+.searchPreset-custom .searchDropdown button:hover,
+.searchPreset-custom .searchDropdown .searchDropdownListActive {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-accent) !important;
+  padding-left: 18px !important;
+  transform: none !important;
+}
+
+/* 水平排布 (引擎快切) */
+.searchDropdown.searchDropdownHorizontal {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 3px !important;
+  padding: 4px !important;
+}
+.searchDropdown.searchDropdownHorizontal button {
+  border-bottom: none !important;
+  border: 1px solid var(--endfield-line) !important;
+  padding: 6px 8px !important;
+  flex: 1 1 auto !important;
+  min-width: 40px !important;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px) !important;
+}
+.searchDropdown.searchDropdownHorizontal button:hover {
+  border-color: var(--endfield-accent) !important;
+  padding-left: 8px !important;
+}
+.searchDropdown.searchDropdownHorizontal .searchDropdownIcon {
+  filter: grayscale(0.2) contrast(0.95) !important;
+}
+
+/* -------- 上传图片预览面板 -------- */
+.searchUploadPreview,
+.searchUploadPreview.searchUploadPreviewBottom {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+.searchUploadPreviewInner {
+  background: var(--endfield-surface) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-left: 2px solid var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
+.searchUploadPreviewOverlay {
+  background: rgba(26, 31, 42, 0.22) !important;
+}
+.searchUploadPreviewShine {
+  background: linear-gradient(90deg, transparent, rgba(245, 196, 0, 0.35), transparent) !important;
+}
+
+/* -------- 搜索栏工具栏(位置编辑) -------- */
+.searchPositionToolbar {
+  background: var(--endfield-surface) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-left: 2px solid var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  animation: none !important;
+  backdrop-filter: blur(12px) saturate(1.15) !important;
+}
+
+/* -------- 禁用所有预设的装饰动画(保留关键帧例外) -------- */
+.searchPreset-default *,
+.searchPreset-aurora *,
+.searchPreset-geometric *,
+.searchPreset-minimal *,
+.searchPreset-candy *,
+.searchPreset-neon *,
+.searchPreset-custom * {
+  animation-name: none !important;
+}
+.searchBar::after,
+.searchPreset-default .searchBar::after,
+.searchPreset-aurora .searchBar::after,
+.searchPreset-geometric .searchBar::after,
+.searchPreset-minimal .searchBar::after,
+.searchPreset-candy .searchBar::after,
+.searchPreset-neon .searchBar::after,
+.searchPreset-custom .searchBar::after,
+.searchImageUpload.searchImageUploading,
+.searchPreset-default .searchImageUpload.searchImageUploading,
+.searchPreset-aurora .searchImageUpload.searchImageUploading,
+.searchPreset-geometric .searchImageUpload.searchImageUploading,
+.searchPreset-minimal .searchImageUpload.searchImageUploading,
+.searchPreset-candy .searchImageUpload.searchImageUploading,
+.searchPreset-neon .searchImageUpload.searchImageUploading,
+.searchPreset-custom .searchImageUpload.searchImageUploading,
+.widget-weather-updating,
+.widget-orb,
+.widget-time-orb {
+  animation-name: endfield-blink !important;
+}
+
+/* -------- 修复:引擎下拉被 .searchBar 的 clip-path 裁掉看不见 --------
+ * .searchDropdown 是 .searchBar 的深层后代,绝对定位到 .searchBar 下方
+ * 12px 处展开。searchbar-core.css 里给 .searchBar 设了
+ * clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%),
+ * 会强制裁剪所有子孙的视觉盒(overflow: visible 无效),导致下拉整体被剪没。
+ * 用 :has() 在下拉渲染时临时取消 clip-path,关闭后恢复切角。 */
+.searchBar:has(.searchDropdown),
+.searchPreset-default .searchBar:has(.searchDropdown),
+.searchPreset-aurora .searchBar:has(.searchDropdown),
+.searchPreset-geometric .searchBar:has(.searchDropdown),
+.searchPreset-minimal .searchBar:has(.searchDropdown),
+.searchPreset-candy .searchBar:has(.searchDropdown),
+.searchPreset-neon .searchBar:has(.searchDropdown),
+.searchPreset-custom .searchBar:has(.searchDropdown) {
+  clip-path: none !important;
+}

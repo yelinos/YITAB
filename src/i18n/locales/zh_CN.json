@@ -217,14 +217,8 @@
             "builtins": {
               "default": "默认",
               "default_desc": "保持原始样式",
-              "mist": "雾白纸感",
-              "mist_desc": "柔和暖调与纸本质感",
-              "jade": "青瓷玻璃",
-              "jade_desc": "清透冷感与玻璃光泽",
-              "obsidian": "深夜曜石",
-              "obsidian_desc": "高对比暗色与冷光",
-              "coral": "珊瑚晨曦",
-              "coral_desc": "明亮暖色与轻快节奏"
+              "endfield": "终末地",
+              "endfield_desc": "纸感底 × 科技顶,锐利切角与单点暖橙"
             }
           },
           "appearance": {
@@ -233,6 +227,15 @@
               "english": "英文字体",
               "chinese": "中文字体",
               "title": "字体",
+              "system_default": "系统默认",
+              "chinese_fonts": {
+                "KaiTi": "楷体",
+                "STKaiti": "华文楷体",
+                "SimSun": "宋体",
+                "Microsoft_YaHei": "微软雅黑",
+                "PingFang_SC": "苹方",
+                "Noto_Serif_SC": "思源宋体"
+              },
               "style": {
                 "italic": "斜体"
               },
@@ -268,6 +271,10 @@
             "open_in_new_tab_subtitle": "搜索时在新标签页中打开结果，而不是当前标签页",
             "reverse_image_engine": "默认以图搜图引擎",
             "reverse_image_engine_subtitle": "当前图片引擎不支持以图搜图时使用的引擎",
+            "search_engine_layout": "搜索引擎菜单布局",
+            "search_engine_layout_subtitle": "设置搜索引擎选择菜单的排列方式",
+            "search_engine_layout_vertical": "竖排",
+            "search_engine_layout_horizontal": "横排",
             "compress_image": "压缩上传图片",
             "compress_image_subtitle": "以图搜图时自动压缩图片以加快上传速度"
           },
@@ -395,11 +402,19 @@
               "presets_subtitle": "选择一个可爱的搜索栏风格",
               "presets": {
                 "default": "默认",
+                "default_desc": "经典毛玻璃风格",
                 "geometric": "几何",
+                "geometric_desc": "硬朗直角·科技感",
                 "aurora": "极光",
+                "aurora_desc": "梦幻流光·渐变动效",
                 "neon": "霓虹",
+                "neon_desc": "赛博朋克·发光边框",
                 "candy": "糖果",
-                "minimal": "极简"
+                "candy_desc": "甜美可爱·弹跳动画",
+                "minimal": "极简",
+                "minimal_desc": "纯净简约·细线边框",
+                "endfield": "终末地",
+                "endfield_desc": "工业纸感·锐利切角"
               },
               "opacity": "透明度",
               "opacity_subtitle": "调整搜索栏的背景透明度",
@@ -415,12 +430,16 @@
               "width_subtitle": "搜索栏的水平宽度"
             },
             "multiline": "多行输入模式",
-            "multiline_subtitle": "允许搜索框自动扩展以支持多行输入 (Shift+Enter 换行)"
+            "multiline_subtitle": "允许搜索框自动扩展以支持多行输入 (Shift+Enter 换行)",
+            "position_toolbar_size": "尺寸",
+            "position_toolbar_scale": "大小",
+            "position_toolbar_reset_default": "重置默认"
           },
           "icons": {
             "title": "图标",
             "style_title": "图标样式",
             "style_subtitle": "调整图标的外观样式",
+            "style_action": "打开",
             "position_title": "图标位置",
             "position_subtitle": "调整图标区域的位置和大小",
             "position_action": "设置位置",
@@ -429,11 +448,24 @@
             "size_subtitle": "调整图标区域的整体大小",
             "visibility": "显示图标",
             "visibility_subtitle": "控制书签图标是否在主页面显示",
+            "open_new_tab": "在新标签页打开",
+            "open_new_tab_subtitle": "点击书签图标时是否在新标签页打开",
+            "widgets_title": "小组件",
+            "widgets_subtitle": "添加时间与天气小组件，并调整摆放位置",
+            "widgets_action": "打开",
             "style": {
               "width": "宽度",
               "height": "高度",
               "icon_size": "图标大小",
-              "grid_gap": "图标间距"
+              "grid_gap": "图标间距",
+              "section_display": "显示区域",
+              "section_icon": "图标样式",
+              "section_label": "名称文字",
+              "label_visible": "显示名称",
+              "label_scale": "文字大小",
+              "label_opacity": "文字透明度",
+              "label_color": "自定义文字颜色",
+              "label_color_title": "文字颜色"
             }
           }
         }
@@ -453,6 +485,28 @@
     "reset": "重置成功"
   },
   "widgets": {
+    "desktop": {
+      "favorites": "收藏夹",
+      "favorites_loading": "正在加载收藏夹…",
+      "add_icon": "添加图标",
+      "add_bookmark_title": "添加书签",
+      "folder": "文件夹",
+      "link": "链接",
+      "unnamed": "未命名",
+      "back": "返回",
+      "edit_hint": "拖拽移动·边缘调整大小",
+      "edit_confirm": "确认",
+      "widget_edit_move": "拖拽移动",
+      "widget_edit_done": "完成",
+      "folder_expand": "展开",
+      "folder_collapse": "收起",
+      "folder_open_menu": "打开目录菜单",
+      "folder_close_menu": "关闭目录菜单"
+    },
+    "time": {
+      "card_label": "当前时间",
+      "clock_label": "灵动时钟"
+    },
     "settings": {
       "time_title": "时间小组件",
       "time_subtitle": "在桌面显示时间与日期",

@@ -1,0 +1,223 @@
+/* ==============================================================
+ * 设置入口按钮
+ * ============================================================ */
+.settingsLauncher button {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
+  transition: all 0.15s ease;
+}
+.settingsLauncher button:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+/* ==============================================================
+ * 设置弹窗 + 侧栏 + 内容
+ * ============================================================ */
+.Overlay.settingsOverlay,
+.Overlay.resetoverlay {
+  background: radial-gradient(
+    circle at 20% 20%,
+    rgba(60, 70, 90, 0.55),
+    rgba(26, 31, 42, 0.78) 80%
+  ) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+#modal,
+.Modal.mainModal,
+.Modal.settingsModal,
+.Modal.resetmodal {
+  background: var(--endfield-surface) !important;
+  color: var(--endfield-ink) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(20px) saturate(1.2) !important;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px) !important;
+  --settings-panel-bg: var(--endfield-surface);
+  --settings-card-bg: var(--endfield-surface-hi);
+  --settings-card-divider: var(--endfield-line-mid);
+  --settings-card-shadow: none;
+  --settings-panel-shadow: none;
+  --settings-card-border: var(--endfield-line-mid);
+  --settings-muted: var(--endfield-ink-faint);
+}
+
+.frame,
+.modal-content-wrapper {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.settings-layout {
+  background: transparent !important;
+}
+.settings-sidebar {
+  background: var(--endfield-surface-dim) !important;
+  border-right: 1px dashed var(--endfield-line-mid) !important;
+  color: var(--endfield-ink-dim) !important;
+}
+.settings-sidebar button,
+.settings-sidebar [role='button'],
+.settings-sidebar li {
+  border-radius: 0 !important;
+  color: var(--endfield-ink-dim) !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 1px !important;
+  transition: all 0.15s ease;
+  background: transparent !important;
+}
+.settings-sidebar button:hover,
+.settings-sidebar [role='button']:hover,
+.settings-sidebar li:hover {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-accent) !important;
+}
+.settings-sidebar button.active,
+.settings-sidebar [aria-current='true'],
+.settings-sidebar .active {
+  background: var(--endfield-surface-raw) !important;
+  color: var(--endfield-accent) !important;
+  font-weight: 600 !important;
+  border-left: 3px solid var(--endfield-accent) !important;
+  box-shadow: inset 0 -1px 0 var(--endfield-line) !important;
+}
+
+.settings-content-area,
+.content-scroll {
+  background: transparent !important;
+  color: var(--endfield-ink) !important;
+}
+
+.settings-section,
+.settings-group-card {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px) !important;
+  position: relative;
+}
+/* 设置卡片的 L 角标 */
+.settings-group-card::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 2px !important;
+  left: 13px !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-top: 2px solid var(--endfield-accent) !important;
+  border-left: 2px solid var(--endfield-accent) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+.settings-group-card::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: 2px !important;
+  right: 13px !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-bottom: 2px solid var(--endfield-accent) !important;
+  border-right: 2px solid var(--endfield-accent) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+.submenu-header {
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  background: transparent !important;
+}
+.submenu-back-btn {
+  background: transparent !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+  letter-spacing: 1px !important;
+  font-family: var(--endfield-sans) !important;
+}
+.submenu-back-btn:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+.modalHeader,
+.settingsHeader,
+.modalTopBar,
+.shareHeader {
+  background: transparent !important;
+  border-bottom: 1px dashed var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  letter-spacing: 1.5px !important;
+}
+.modalHeader .title,
+.settingsHeader .title,
+.shareHeader .title {
+  font-family: var(--endfield-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase;
+}
+.closeModal,
+.close {
+  background: transparent !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+}
+.closeModal:hover,
+.close:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+.settingsRefresh {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+}
+
+.settingsCard {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.resize-handle {
+  background: var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+}
+.resize-handle:hover {
+  background: var(--endfield-accent) !important;
+}
+
+.smallModal {
+  background: var(--endfield-surface) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px) !important;
+}
+
+.resetDataButtonsLayout {
+  gap: 6px !important;
+}
+
+.settingsModalLoading {
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 3px !important;
+  color: var(--endfield-accent) !important;
+  text-transform: uppercase;
+}

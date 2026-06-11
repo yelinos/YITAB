@@ -1,6 +1,8 @@
 import { memo, useCallback, useEffect } from 'react';
 import { MdChevronRight, MdClose, MdFolder, MdMenu } from 'react-icons/md';
 
+import variables from 'config/variables';
+
 const FolderMenu = memo(({
   open,
   title,
@@ -55,7 +57,7 @@ const FolderMenu = memo(({
             <button
               type="button"
               className={`folder-tree-toggle ${hasChildren ? '' : 'spacer'}`}
-              aria-label={isExpanded ? '收起' : '展开'}
+              aria-label={isExpanded ? variables.getMessage('widgets.desktop.folder_collapse') : variables.getMessage('widgets.desktop.folder_expand')}
               onClick={(e) => {
                 e.stopPropagation();
                 if (!hasChildren) return;
@@ -100,7 +102,7 @@ const FolderMenu = memo(({
         type="button"
         className="folder-menu-button"
         onClick={onToggleOpen}
-        aria-label={open ? '关闭目录菜单' : '打开目录菜单'}
+        aria-label={open ? variables.getMessage('widgets.desktop.folder_close_menu') : variables.getMessage('widgets.desktop.folder_open_menu')}
         aria-haspopup="menu"
         aria-expanded={open}
       >

@@ -1,0 +1,591 @@
+@use 'scss/variables' as *;
+@use 'scss/mixins' as *;
+
+// ==============================================================
+// 搜索栏终末地预设 · Endfield Search Preset
+// 对标 project-design/终末地风格前端设计规范.md + project-design/references/终末地搜索栏.png
+// 视觉语汇:
+// - 顶部 tab: "网页"激活态带深色方框描边, 其余只留字
+// - 主体: 米白纸感 + 对角切角(右上 / 左下), 网格底纹
+// - 左侧: 深色贴片承载搜索引擎 icon, 右下斜切如悬挂标签
+// - 中部: 透明输入框, 中文"搜索"占位, 底部黄色短线装饰
+// - 右侧: 亮黄色提交块, 对角切角, 悬挂标签造型
+// - 底部: 中央铭牌 "YITAB · ENDFIELD / SS-01"
+// ==============================================================
+
+$endfield-accent: #f26419;       // 终末地橙(状态/强调)
+$endfield-accent-hi: #ff8840;
+$endfield-highlight: #f5c400;    // 亮黄(提交按钮专用)
+$endfield-highlight-hi: #ffd84a;
+$endfield-ink: #1a1f2a;
+$endfield-ink-soft: #2b3240;
+$endfield-ink-dim: #4a5262;
+$endfield-ink-faint: #8a92a2;
+$endfield-surface: rgba(245, 239, 226, 0.96);
+$endfield-surface-hi: rgba(252, 248, 238, 0.98);
+$endfield-surface-chip: #f7f1e4;
+$endfield-line: rgba(26, 31, 42, 0.14);
+$endfield-line-mid: rgba(26, 31, 42, 0.28);
+$endfield-line-strong: rgba(26, 31, 42, 0.45);
+$endfield-grid: rgba(26, 31, 42, 0.06);
+$endfield-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
+$endfield-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+.searchPreset-endfield {
+  // =============================================================
+  // 顶部类型切换 · 网页 / 图片 / 翻译
+  // 激活态: 深色方框描边; 非激活态: 仅字
+  // =============================================================
+  .searchTypeToggle {
+    display: flex;
+    gap: 6px !important;
+    padding: 0 !important;
+    margin: 0 0 14px 0 !important;
+    border: none !important;
+    background: transparent !important;
+    position: relative;
+
+    .searchTypeOption {
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      color: $endfield-ink-dim !important;
+      border-radius: 0 !important;
+      padding: 5px 14px !important;
+      margin: 0 !important;
+      font-family: $endfield-sans !important;
+      font-size: 12px !important;
+      letter-spacing: 2px !important;
+      font-weight: 500 !important;
+      text-transform: none !important;
+      transform: none !important;
+      animation: none !important;
+      transition: color 0.15s ease, border-color 0.15s ease !important;
+      clip-path: none !important;
+      position: relative;
+      cursor: pointer;
+
+      &::before,
+      &::after {
+        content: none !important;
+        display: none !important;
+        background: none !important;
+        box-shadow: none !important;
+        animation: none !important;
+        opacity: 0 !important;
+      }
+
+      &:hover {
+        color: $endfield-ink !important;
+        background: transparent !important;
+        transform: none !important;
+      }
+
+      &.searchTypeActive {
+        color: $endfield-ink !important;
+        background: $endfield-surface-hi !important;
+        border: 1px solid $endfield-ink !important;
+        font-weight: 600 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+  }
+
+  // =============================================================
+  // 主体 · searchBar
+  // 对角切角(右上 + 左下), 网格底纹, 无顶部橙线/状态灯
+  // overflow: visible 让亮黄提交块可以右侧溢出
+  // =============================================================
+  .searchBar {
+    background: $endfield-surface !important;
+    color: $endfield-ink !important;
+    border: 1px solid $endfield-line-mid !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(var(--blur-value, 14px)) saturate(1.15);
+    -webkit-backdrop-filter: blur(var(--blur-value, 14px)) saturate(1.15);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 14px) 0,
+      100% 14px,
+      100% 100%,
+      14px 100%,
+      0 calc(100% - 14px)
+    );
+    animation: none !important;
+    transform: none !important;
+    transition: border-color 0.2s ease, background 0.2s ease !important;
+    background-image:
+      linear-gradient($endfield-grid 1px, transparent 1px),
+      linear-gradient(90deg, $endfield-grid 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-repeat: repeat;
+    padding: 0 !important;
+    gap: 0;
+    position: relative;
+    overflow: visible;
+
+    // 清掉默认预设的顶部橙线 / 状态灯
+    &::before,
+    &::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    &:hover,
+    &:focus-within {
+      background: $endfield-surface-hi !important;
+      border-color: $endfield-ink !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    input,
+    textarea,
+    .searchInput,
+    .searchTextarea {
+      background: transparent !important;
+      color: $endfield-ink !important;
+      font-family: $endfield-sans !important;
+      letter-spacing: 0.5px;
+      caret-color: $endfield-accent;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      padding-left: 14px !important;
+
+      &::placeholder {
+        color: $endfield-ink-faint !important;
+        font-family: $endfield-sans !important;
+        letter-spacing: 1px !important;
+        text-transform: none !important;
+        font-weight: 400 !important;
+        font-size: 14px !important;
+        opacity: 1 !important;
+      }
+
+      &:focus {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+      }
+    }
+  }
+
+  // =============================================================
+  // 左侧 · 搜索引擎深色贴片
+  // 占满主体高度, 右下斜切(梯形), 深色底白 icon
+  // =============================================================
+  .searchIcons {
+    display: flex;
+    align-items: stretch;
+    gap: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-left: none !important;
+    flex-shrink: 0;
+    align-self: stretch;
+    height: auto;
+
+    .searchEngineSelector {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .navbarButton,
+    .navbarButton.searchEngineButton {
+      background: $endfield-ink !important;
+      border: none !important;
+      color: #f6efde !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      width: 52px !important;
+      min-width: 52px;
+      height: 100% !important;
+      padding: 0 14px 0 0 !important;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease !important;
+      animation: none !important;
+      transform: none !important;
+      align-self: stretch;
+      margin-right: 6px;
+
+      svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2;
+        color: inherit !important;
+        transition: none;
+        transform: none !important;
+        margin-left: -4px; // 视觉补偿斜切让 icon 居中
+      }
+
+      &::before,
+      &::after {
+        display: none !important;
+        content: none !important;
+      }
+
+      &:hover,
+      &:focus,
+      &:active {
+        background: $endfield-ink-soft !important;
+        color: $endfield-highlight !important;
+        border: none !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+    }
+  }
+
+  // =============================================================
+  // 输入区包装
+  // 底部黄色短线装饰, 位于引擎贴片右侧
+  // =============================================================
+  .searchInputWrap {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      width: 42px;
+      height: 2px;
+      background: $endfield-highlight;
+      box-shadow: 0 0 4px rgba(245, 196, 0, 0.6);
+      pointer-events: none;
+      z-index: 2;
+    }
+  }
+
+  // =============================================================
+  // 清除 / 图片上传按钮(保持低调, 与新语汇一致)
+  // =============================================================
+  .searchClear,
+  .searchImageUpload {
+    background: transparent !important;
+    border: 1px solid $endfield-line-mid !important;
+    color: $endfield-ink-faint !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    animation: none !important;
+
+    &::before,
+    &::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    svg {
+      stroke-width: 2;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    &:hover {
+      color: $endfield-ink !important;
+      border-color: $endfield-ink !important;
+      background: rgba(245, 196, 0, 0.14) !important;
+
+      svg {
+        transform: none !important;
+      }
+    }
+  }
+
+  .searchImageUpload.searchImageUploading {
+    color: $endfield-accent !important;
+    border-color: $endfield-accent !important;
+    animation: endfieldStatusBlink 1.5s infinite !important;
+  }
+
+  // =============================================================
+  // 右侧 · 亮黄提交块(悬挂标签)
+  // 略高于 searchBar, 右侧溢出, 对角切角
+  // =============================================================
+  .searchSubmit {
+    background: $endfield-highlight !important;
+    color: $endfield-ink !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 64px !important;
+    min-width: 64px;
+    height: calc(var(--search-height, 52px) + 10px) !important;
+    align-self: center;
+    margin: 0 -8px 0 0 !important;
+    pointer-events: auto !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(
+      6px 0,
+      100% 0,
+      100% calc(100% - 10px),
+      calc(100% - 10px) 100%,
+      0 100%,
+      0 6px
+    );
+    transition: background 0.15s ease !important;
+    animation: none !important;
+    transform: none !important;
+
+    // 覆盖默认预设的伪元素方案(原本承载 hover 底纹 / 波纹)
+    &::before,
+    &::after {
+      content: none !important;
+      display: none !important;
+      background: none !important;
+      box-shadow: none !important;
+      animation: none !important;
+      opacity: 0 !important;
+      inset: auto !important;
+      border-radius: 0 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    svg {
+      width: 22px !important;
+      height: 22px !important;
+      margin: 0 !important;
+      stroke-width: 2.4;
+      color: $endfield-ink !important;
+      pointer-events: auto;
+      transform: none !important;
+      animation: none !important;
+      filter: none !important;
+      transition: none !important;
+      z-index: auto !important;
+    }
+
+    &:hover {
+      background: $endfield-highlight-hi !important;
+      transform: none !important;
+      box-shadow: none !important;
+
+      svg {
+        animation: none !important;
+        filter: none !important;
+        color: $endfield-ink !important;
+      }
+    }
+
+    &:active {
+      background: $endfield-highlight !important;
+      transform: none !important;
+
+      &::before,
+      &::after {
+        animation: none !important;
+        transform: none !important;
+      }
+
+      svg {
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+  }
+
+  // 多行展开模式下保持提交块形状稳定
+  .searchBar.searchBarExpanded .searchSubmit {
+    align-self: center;
+    height: calc(var(--search-height, 52px) + 10px) !important;
+    padding-bottom: 0 !important;
+
+    svg {
+      margin-bottom: 0 !important;
+    }
+
+    &::before,
+    &::after {
+      border-radius: 0 !important;
+    }
+  }
+
+  // =============================================================
+  // 铭牌 · 底部中央(位于 searchBar 下方)
+  // "YITAB · ENDFIELD / SS-01"
+  // =============================================================
+  .searchStack {
+    position: relative;
+    padding-bottom: 18px;
+
+    &::after {
+      content: 'YITAB · ENDFIELD / SS-01';
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      transform: translateX(-50%);
+      font-family: $endfield-mono;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: $endfield-ink-faint;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  }
+
+  // =============================================================
+  // 引擎下拉列表
+  // =============================================================
+  .searchDropdown {
+    background: $endfield-surface-hi !important;
+    border: 1px solid $endfield-line-mid !important;
+    border-top: 2px solid $endfield-highlight !important;
+    border-radius: 0 !important;
+    box-shadow: 0 6px 12px rgba(26, 31, 42, 0.08) !important;
+    backdrop-filter: blur(14px) saturate(1.15);
+    clip-path: none !important;
+    padding: 2px !important;
+    animation: none !important;
+
+    button,
+    li,
+    a {
+      background: transparent !important;
+      color: $endfield-ink !important;
+      border: none !important;
+      border-bottom: 1px dotted $endfield-line;
+      border-radius: 0 !important;
+      transform: none !important;
+      animation: none !important;
+      letter-spacing: 0.5px !important;
+      padding: 8px 12px !important;
+      transition: background 0.12s ease, padding 0.12s ease, color 0.12s ease !important;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover,
+      &.searchDropdownListActive {
+        background: rgba(245, 196, 0, 0.12) !important;
+        color: $endfield-ink !important;
+        padding-left: 18px !important;
+      }
+    }
+
+    &.searchDropdownHorizontal {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 3px !important;
+      padding: 4px !important;
+
+      button {
+        border-bottom: none !important;
+        border: 1px solid $endfield-line !important;
+        padding: 6px 8px !important;
+        flex: 1 1 auto;
+        min-width: 40px;
+        clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+
+        &:hover,
+        &.searchDropdownListActive {
+          border-color: $endfield-ink !important;
+          background: rgba(245, 196, 0, 0.12) !important;
+        }
+      }
+
+      .searchDropdownIcon {
+        filter: grayscale(0.2) contrast(0.95);
+      }
+    }
+  }
+
+  // =============================================================
+  // 上传图片预览
+  // =============================================================
+  .searchUploadPreview {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .searchUploadPreviewInner {
+    background: $endfield-surface !important;
+    border: 1px solid $endfield-line-mid !important;
+    border-left: 2px solid $endfield-highlight !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    clip-path: none !important;
+  }
+
+  .searchUploadPreviewOverlay {
+    background: rgba(26, 31, 42, 0.22) !important;
+  }
+
+  .searchUploadPreviewShine {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(245, 196, 0, 0.35),
+      transparent
+    ) !important;
+  }
+
+  // 暗色模式: 终末地坚持米白纸感, 不跟随 dark
+  .dark & {
+    .searchBar {
+      background: $endfield-surface !important;
+      color: $endfield-ink !important;
+
+      input,
+      textarea,
+      .searchInput,
+      .searchTextarea {
+        color: $endfield-ink !important;
+
+        &::placeholder {
+          color: $endfield-ink-faint !important;
+        }
+      }
+    }
+
+    .searchIcons .navbarButton,
+    .searchIcons .navbarButton.searchEngineButton {
+      background: $endfield-ink !important;
+      color: #f6efde !important;
+    }
+
+    .searchSubmit {
+      background: $endfield-highlight !important;
+      color: $endfield-ink !important;
+
+      svg {
+        color: $endfield-ink !important;
+      }
+    }
+
+    .searchClear,
+    .searchImageUpload {
+      color: $endfield-ink-faint !important;
+      border-color: $endfield-line-mid !important;
+
+      &:hover {
+        color: $endfield-ink !important;
+        border-color: $endfield-ink !important;
+      }
+    }
+  }
+}
+
+// 终末地专属闪烁关键帧(避免与其他预设 keyframe 名冲突)
+@keyframes endfieldStatusBlink {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.3;
+  }
+}

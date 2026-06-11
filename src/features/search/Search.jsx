@@ -233,12 +233,12 @@ function Search() {
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                   <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" />
                 </svg>
-                <span>尺寸</span>
+                <span>{variables.getMessage('modals.main.settings.sections.search.position_toolbar_size')}</span>
               </button>
               {sizeDropdownOpen && (
                 <div className="toolbarSizeDropdown">
                   <div className="toolbarDropdownItem">
-                    <label>大小</label>
+                    <label>{variables.getMessage('modals.main.settings.sections.search.position_toolbar_scale')}</label>
                     <input
                       type="range"
                       min={SEARCH_SIZE_MIN}
@@ -250,7 +250,7 @@ function Search() {
                     <span>{searchSize}%</span>
                   </div>
                   <div className="toolbarDropdownItem">
-                    <label>长度</label>
+                    <label>{variables.getMessage('modals.main.settings.sections.search.size_width')}</label>
                     <input
                       type="range"
                       min={SEARCH_LENGTH_MIN}
@@ -262,7 +262,7 @@ function Search() {
                     <span>{searchLength}px</span>
                   </div>
                   <div className="toolbarDropdownItem">
-                    <label>高度</label>
+                    <label>{variables.getMessage('modals.main.settings.sections.search.size_height')}</label>
                     <input
                       type="range"
                       min={SEARCH_HEIGHT_MIN}
@@ -278,7 +278,7 @@ function Search() {
                     className="toolbarDropdownReset"
                     onClick={resetSizeToDefault}
                   >
-                    重置默认
+                    {variables.getMessage('modals.main.settings.sections.search.position_toolbar_reset_default')}
                   </button>
                 </div>
               )}

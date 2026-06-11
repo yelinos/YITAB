@@ -1,0 +1,138 @@
+
+/* ==============================================================
+ * 搜索栏 · 工具栏 / 上传预览 / 输入按钮 / 引擎下拉
+ * ============================================================ */
+.searchMain,
+.searchRow,
+.searchStack {
+  background: transparent !important;
+}
+.searchInput,
+.searchTextarea {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 0.5px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.searchInput::placeholder,
+.searchTextarea::placeholder {
+  color: var(--endfield-ink-faint) !important;
+  letter-spacing: 1.5px !important;
+  font-family: var(--endfield-mono) !important;
+}
+.searchClear,
+.searchSubmit {
+  background: transparent !important;
+  color: var(--endfield-ink) !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
+  transition: all 0.15s ease;
+}
+.searchClear:hover,
+.searchSubmit:hover {
+  background: var(--endfield-accent-bg) !important;
+  color: var(--endfield-accent) !important;
+}
+
+/* 位置编辑工具栏 */
+.searchPositionToolbar,
+.icons-edit-hitarea,
+.desktop-widget-hitarea {
+  background: var(--endfield-surface) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px) !important;
+  backdrop-filter: blur(12px);
+}
+.searchPositionHint {
+  color: var(--endfield-ink-dim) !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase;
+}
+.searchPositionDone {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border: 1px solid var(--endfield-accent) !important;
+  border-radius: 0 !important;
+  letter-spacing: 1px !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+}
+.searchPositionDone:hover {
+  background: var(--endfield-accent-hi) !important;
+  border-color: var(--endfield-accent-hi) !important;
+}
+
+.toolbarSizeControl {
+  color: var(--endfield-ink) !important;
+}
+.toolbarSizeBtn {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  color: var(--endfield-ink) !important;
+  border-radius: 0 !important;
+  font-family: var(--endfield-mono) !important;
+  letter-spacing: 1px !important;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
+}
+.toolbarSizeBtn:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+.toolbarSizeDropdown {
+  background: var(--endfield-surface-hi) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px) !important;
+  backdrop-filter: blur(12px);
+}
+.toolbarDropdownItem {
+  color: var(--endfield-ink) !important;
+  font-family: var(--endfield-sans) !important;
+  letter-spacing: 0.5px !important;
+  border-bottom: 1px dotted var(--endfield-line) !important;
+}
+.toolbarDropdownReset {
+  color: var(--endfield-accent) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  letter-spacing: 1px !important;
+  font-family: var(--endfield-mono) !important;
+}
+.toolbarDropdownReset:hover {
+  background: var(--endfield-accent) !important;
+  color: var(--endfield-accent-ink) !important;
+  border-color: var(--endfield-accent) !important;
+}
+
+.searchEngineSelector {
+  color: var(--endfield-ink) !important;
+}
+.searchDropdownIcon {
+  filter: grayscale(0.3) contrast(0.95) !important;
+}
+.searchDropdownLabel {
+  color: var(--endfield-ink) !important;
+  letter-spacing: 0.5px !important;
+}
+
+.searchUploadPreviewInner {
+  background: var(--endfield-surface) !important;
+  border: 1px solid var(--endfield-line-mid) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px) !important;
+}
+.searchUploadPreviewOverlay {
+  background: rgba(26, 31, 42, 0.3) !important;
+}
+.searchUploadPreviewShine {
+  background: linear-gradient(90deg, transparent, rgba(245, 196, 0, 0.3), transparent) !important;
+}
+

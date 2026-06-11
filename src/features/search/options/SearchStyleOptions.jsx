@@ -34,6 +34,7 @@ const SEARCH_PRESETS = [
   {
     id: 'default',
     nameKey: `${SEARCH_SECTION}.style.presets.default`,
+    descriptionKey: `${SEARCH_SECTION}.style.presets.default_desc`,
     name: '默认',
     opacity: 70,
     blur: 40,
@@ -49,6 +50,7 @@ const SEARCH_PRESETS = [
   {
     id: 'geometric',
     nameKey: `${SEARCH_SECTION}.style.presets.geometric`,
+    descriptionKey: `${SEARCH_SECTION}.style.presets.geometric_desc`,
     name: '几何',
     opacity: 88,
     blur: 15,
@@ -63,6 +65,7 @@ const SEARCH_PRESETS = [
   {
     id: 'aurora',
     nameKey: `${SEARCH_SECTION}.style.presets.aurora`,
+    descriptionKey: `${SEARCH_SECTION}.style.presets.aurora_desc`,
     name: '极光',
     opacity: 45,
     blur: 50,
@@ -77,6 +80,7 @@ const SEARCH_PRESETS = [
   {
     id: 'neon',
     nameKey: `${SEARCH_SECTION}.style.presets.neon`,
+    descriptionKey: `${SEARCH_SECTION}.style.presets.neon_desc`,
     name: '霓虹',
     opacity: 25,
     blur: 30,
@@ -91,6 +95,7 @@ const SEARCH_PRESETS = [
   {
     id: 'candy',
     nameKey: `${SEARCH_SECTION}.style.presets.candy`,
+    descriptionKey: `${SEARCH_SECTION}.style.presets.candy_desc`,
     name: '糖果',
     opacity: 80,
     blur: 45,
@@ -105,6 +110,7 @@ const SEARCH_PRESETS = [
   {
     id: 'minimal',
     nameKey: `${SEARCH_SECTION}.style.presets.minimal`,
+    descriptionKey: `${SEARCH_SECTION}.style.presets.minimal_desc`,
     name: '极简',
     opacity: 98,
     blur: 5,
@@ -115,6 +121,21 @@ const SEARCH_PRESETS = [
     animation: 'subtle',
     textEffect: 'clean',
     indicatorStyle: 'minimal',
+  },
+  {
+    id: 'endfield',
+    nameKey: `${SEARCH_SECTION}.style.presets.endfield`,
+    descriptionKey: `${SEARCH_SECTION}.style.presets.endfield_desc`,
+    name: '终末地',
+    opacity: 96,
+    blur: 14,
+    radius: 0,
+    description: '工业纸感 · 锐利切角 · 单点暖橙',
+    accentColor: '#f26419',
+    borderStyle: 'chamfer',
+    animation: 'none',
+    textEffect: 'mono',
+    indicatorStyle: 'chamfer',
   },
 ];
 
@@ -199,7 +220,7 @@ const SearchStyleOptions = memo(() => {
                   <span className="search-preset-name">
                     {variables.getMessage(preset.nameKey) || preset.name}
                   </span>
-                  <span className="search-preset-desc">{preset.description}</span>
+                  <span className="search-preset-desc">{variables.getMessage(preset.descriptionKey) || preset.description}</span>
                 </div>
                 {isActive && (
                   <div className="search-preset-check">

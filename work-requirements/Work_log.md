@@ -218,6 +218,49 @@
 onlineBackgroundLocalClassifier.js:256 
  在线背景分类失败: SyntaxError: Unexpected token '<', "<!doctype "... is not valid JSON
     at JSON.parse (<anonymous>)
+
+完成时间: 2026-03-22 18:11
+完成任务:
+1. 把 codex 分支里的 .gitignore 与生成物清理提交掉，并同步到 claude 和 master
+
+主要变更:
+- /mnt/d/Cil_work/cloud/.gitignore
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/.vs/
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/bin/
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/obj/
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/CloudGalLauncher.csproj.user
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Properties/PublishProfiles/FolderProfile.pubxml.user
+- /mnt/d/Cil_work/YITAB/work-requirements/Work_log.md
+
+备注: 已提交并同步。codex: 34c7541 chore: ignore local build artifacts；claude: d0ef88e chore: ignore local build artifacts；master: e38665a chore: ignore local build artifacts。验证方式为 git cherry-pick、冲突处理后继续提交，并检查三个 worktree 状态。
+
+完成时间: 2026-03-22 18:40
+完成任务:
+1. 将 codex 和 claude 两个分支上的当前修改提交，并统一合并到 master
+
+主要变更:
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Configuration/AppConfig.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Configuration/AppConfigLibraryHelper.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Configuration/ConfigLoader.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Configuration/LauncherProfile.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Storage/OneOneFive/OneOneFiveOpenOptions.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Storage/OneOneFiveOpenStorageProvider.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/UI/DriveLoginPage.xaml
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/UI/DriveLoginPage.xaml.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/UI/OneOneFiveLoginPanel.xaml
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/UI/OneOneFiveLoginPanel.xaml.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/ViewModels/DriveLoginViewModel.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/ViewModels/MainWindowViewModel.Libraries.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/ViewModels/MainWindowViewModel.Library.cs
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/ViewModels/ResourceLibraryViewModel.cs
+- /mnt/d/Cil_work/cloud-claude/CloudGalLauncher/UI/DriveFileManagerPage.xaml
+- /mnt/d/Cil_work/cloud-claude/CloudGalLauncher/UI/DriveFileManagerPage.xaml.cs
+- /mnt/d/Cil_work/cloud-claude/CloudGalLauncher/ViewModels/DriveEntryViewModel.cs
+- /mnt/d/Cil_work/cloud-claude/CloudGalLauncher/ViewModels/DriveManagerViewModel.cs
+- /mnt/d/Cil_work/cloud-claude/CloudGalLauncher/ViewModels/MainWindowViewModel.Settings.cs
+- /mnt/d/Cil_work/YITAB/work-requirements/Work_log.md
+
+备注: 已提交并合并。codex: de84b86 feat: refine multi-library drive management；claude: f18c7cf feat: improve drive file manager interactions；master: 01a8e78 merge: integrate codex branch；master: 751f2e6 merge: integrate claude branch。合并 claude 时手动解决了 DriveFileManagerPage.xaml、DriveFileManagerPage.xaml.cs 冲突，并修正了 MainWindowViewModel.Settings.cs 中与多资源库配置的兼容问题。验证方式为分别在 codex、claude、master 工作区执行 dotnet build，结果均为 0 错误；master 仍保留 DownloadManagerViewModel.cs(129) 的既有 warning。
     at async Promise.all (:5173/index 0)
     at async Promise.all (:5173/index 0)
     at async classifyCandidateWithModel (onlineBackgroundLoca…lassifier.js:133:22)
@@ -485,3 +528,88 @@ onlineBackgroundLocalClassifier.js:259
 - work-requirements/Work_log.md
 
 备注: 已运行 npm run build -- --mode development --outDir /tmp/yitab-build-check，并清理临时输出。
+
+完成时间: 2026-03-24 14:08
+完成任务:
+1. 就这个了，把这一版做成软件的图标
+
+主要变更:
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/AppIcon.ico
+- /mnt/d/Cil_work/cloud/CloudGalLauncher/Yiyun.csproj
+
+备注: 已完成图标部署，并提交到 git。
+
+完成时间: 2026-04-21 16:00
+完成任务:
+1. 将终末地预设风格下的设置页面及其子页面也设计成图片设置页面风格.png中的美术风格
+
+主要变更:
+- src/features/misc/sections/stylePresets/endfieldPreset.css
+- src/features/settings/components/SettingsSidebar.jsx
+- project-design/MODULE_DESIGN.md
+
+备注: 主色整体从暖橙 (#f26419) 切到参考图的明亮黄 (#f5c400)；同步把橙色 rgba(242, 100, 25, ...) 批量替换为黄色 rgba(245, 196, 0, ...)，并把 accent 背景上的 `color: #fff` 替换为新增的 `--endfield-accent-ink` 黑色变量以达到 WCAG AA 对比度。SettingsSidebar.jsx 在每个 sidebar-item 上新增 `data-section-id` 钩子（不影响现有交互），endfieldPreset.css 末尾追加"v3 · 设置页"段：弹窗白面板 + 细网格底纹、侧栏双行结构（中文 + 英文副标 APPEARANCE/GENERAL/SEARCH/ICONS/ADVANCED）、选中态左上黄色三角切角、顶部"0—SETTINGS"副标、底部"ARKNIGHTS ENDFIELD"品牌水印，并精修滑块手柄/开关 thumb 的对比度。`bun run build` 构建通过；未在浏览器手动回归（无交互环境，效果建议在 `bun run dev` 下切到终末地预设验证）。注：endfieldPreset.css 已累积至 3684 行，远超 600 行硬约束，建议后续独立任务按模块拆分（搜索栏/设置页/小组件/图标等）。未 git 提交。
+
+完成时间: 2026-04-21 16:40
+完成任务:
+1. 把 endfieldPreset.css 拆分了吧
+
+主要变更:
+- src/features/misc/sections/stylePresets/endfieldPreset.css（已删除）
+- src/features/misc/sections/stylePresets/endfield/part01.css ~ part07.css（新建）
+- src/features/misc/sections/stylePresets/constants.js
+- project-design/MODULE_DESIGN.md
+
+备注: 按段落注释分隔符切成 7 个 part，每份 ≤600 行满足硬约束（part01=497、part02=490、part03=514、part04=555、part05=567、part06=501、part07=560；总行数 3684 与原文件一致）。每个切点都落在 `}` 与下一个 `/* ==== */` 段落注释之间，`diff -u 原文件 拼接后文件` 为空（bit-for-bit 等价），cascade 顺序完全保留。`constants.js` 按 part01→part07 顺序 `.join('')` 拼成最终 rawCss 字符串，序列化后字节等价。`bun run build` 构建通过。未 git 提交。
+
+完成时间: 2026-04-21 17:05
+完成任务:
+1. 不要有 part 命名，按照这一部分所实现的功能命名
+
+主要变更:
+- src/features/misc/sections/stylePresets/endfield/part01.css ~ part07.css（删除）
+- src/features/misc/sections/stylePresets/endfield/base.css（新）
+- src/features/misc/sections/stylePresets/endfield/modal-shell.css（新）
+- src/features/misc/sections/stylePresets/endfield/controls.css（新）
+- src/features/misc/sections/stylePresets/endfield/search-toolbar.css（新）
+- src/features/misc/sections/stylePresets/endfield/background-options.css（新）
+- src/features/misc/sections/stylePresets/endfield/icons-desktop.css（新）
+- src/features/misc/sections/stylePresets/endfield/widgets-detail.css（新）
+- src/features/misc/sections/stylePresets/endfield/settings-topbar.css（新）
+- src/features/misc/sections/stylePresets/endfield/search-preset-lock.css（新）
+- src/features/misc/sections/stylePresets/endfield/searchbar-core.css（新）
+- src/features/misc/sections/stylePresets/endfield/searchbar-aux.css（新）
+- src/features/misc/sections/stylePresets/endfield/preview-align.css（新）
+- src/features/misc/sections/stylePresets/endfield/settings-refine.css（新）
+- src/features/misc/sections/stylePresets/constants.js
+- project-design/MODULE_DESIGN.md
+
+备注: 原 7 个 partXX 每份都杂糅多个功能段，简单重命名无法概括。改按原始段落注释切成 13 个语义聚焦的文件（base/modal-shell/controls/search-toolbar/background-options/icons-desktop/widgets-detail/settings-topbar/search-preset-lock/searchbar-core/searchbar-aux/preview-align/settings-refine），每份 ≤501 行。切点仍在 `}` 与下一段 `/* ==== */` 之间，`diff` 验证按 cascade 顺序拼接后与原内容 bit-for-bit 等价。`constants.js` 改为 13 个具名 import 并附注顺序不可调换的原因（搜索栏 v2 在 search-preset-lock 之后、settings-refine 在最末）。`bun run build` 构建通过。未 git 提交。
+
+完成时间: 2026-04-21 17:30
+完成任务:
+1. 在终末地的预设风格下，搜索栏的搜索引擎选择下拉菜单打不开，你修复一下
+
+主要变更:
+- src/features/misc/sections/stylePresets/endfield/searchbar-aux.css
+
+备注: 根因是 searchbar-core.css 给 `.searchBar` 设了 `clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)`（右上角斜切装饰），该属性会强制裁剪所有子孙元素的视觉盒，`overflow: visible` 无法绕过。引擎下拉 `.searchDropdown` 在 DOM 上是 `.searchBar → classList → .searchEngineSelector` 的深层后代，`position: absolute; top: calc(100% + 12px)` 从搜索栏底部向下展开，整个下拉体都在 clip-path polygon 外，被视觉剪没；React 的 `showEngineList` 状态其实正常切换，只是渲染出来看不见。修复用 CSS `:has()` 选择器在 searchbar-aux.css 末尾新增规则：当 `.searchBar` 内检测到 `.searchDropdown` 存在时临时把 `clip-path` 置 none，下拉关闭后自动恢复切角。同时覆盖 `.searchPreset-default/aurora/geometric/minimal/candy/neon/custom` 多预设作用域保持 specificity 对等。不涉及 React 组件改动；其他弹出层如 `.searchUploadPreview` 是 `.searchBar` 的兄弟节点，不在裁剪范围内，无需修。`bun run build` 构建通过。未 git 提交。注：`:has()` 在 Chrome 105+/Firefox 121+/Safari 15.4+ 可用，覆盖项目实际受众浏览器。
+
+完成时间: 2026-05-28 21:42
+完成任务:
+1. 继续 Android 移植/魔改前，先提交当前代码并把 git 状态清理干净
+
+主要变更:
+- /mnt/d/cil_work/cloud/.gitignore
+- /mnt/d/cil_work/cloud/.gitmodules
+- /mnt/d/cil_work/cloud/android/winlator-main
+- /mnt/d/cil_work/cloud/android/winlator-main/app/app/build.gradle
+
+备注: Winlator app 子仓库先提交 `app/build.gradle` 的重复 so 打包处理；外层仓库随后加入 Winlator Android 聚合源码、根级子模块声明，并忽略 Android 构建产物与 APK。未重新编译，沿用此前 JDK17 下 assembleDebug 成功的验证结果。
+
+commit 信息:
+- 3eb4d3e fix(android): handle duplicate native libraries
+- 49f6860 chore(android): add winlator source
+
+
+

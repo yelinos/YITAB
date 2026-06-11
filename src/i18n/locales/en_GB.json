@@ -217,14 +217,8 @@
             "builtins": {
               "default": "Default",
               "default_desc": "Keep the original look",
-              "mist": "Mist Paper",
-              "mist_desc": "Warm matte paper textures",
-              "jade": "Jade Glass",
-              "jade_desc": "Cool glass clarity",
-              "obsidian": "Obsidian Night",
-              "obsidian_desc": "High contrast dark look",
-              "coral": "Coral Morning",
-              "coral_desc": "Bright warm energy"
+              "endfield": "Endfield",
+              "endfield_desc": "Paper base with tech overlay, chamfered edges and a single warm orange accent"
             }
           },
           "appearance": {
@@ -233,6 +227,15 @@
               "english": "English font",
               "chinese": "Chinese font",
               "title": "Font",
+              "system_default": "System default",
+              "chinese_fonts": {
+                "KaiTi": "KaiTi",
+                "STKaiti": "STKaiti",
+                "SimSun": "SimSun",
+                "Microsoft_YaHei": "Microsoft YaHei",
+                "PingFang_SC": "PingFang SC",
+                "Noto_Serif_SC": "Noto Serif SC"
+              },
               "style": {
                 "italic": "Italic"
               },
@@ -268,6 +271,10 @@
             "open_in_new_tab_subtitle": "Open search results in a new tab instead of current tab",
             "reverse_image_engine": "Default reverse image search engine",
             "reverse_image_engine_subtitle": "Engine to use when current image engine doesn't support reverse image search",
+            "search_engine_layout": "Search engine menu layout",
+            "search_engine_layout_subtitle": "Set layout for the search engine selection menu",
+            "search_engine_layout_vertical": "Vertical",
+            "search_engine_layout_horizontal": "Horizontal",
             "compress_image": "Compress uploaded images",
             "compress_image_subtitle": "Automatically compress images when searching by image to speed up upload"
           },
@@ -386,7 +393,80 @@
             "size_height": "Height",
             "visibility": "Show search bar",
             "visibility_subtitle": "Control whether the search bar is displayed on the main page",
-            "title": "Search"
+            "title": "Search",
+            "style_title": "Search bar style",
+            "style_subtitle": "Adjust the appearance, transparency, and corner radius of the search bar",
+            "style_action": "Open",
+            "style": {
+              "presets_title": "Style presets",
+              "presets_subtitle": "Choose a search bar style",
+              "presets": {
+                "default": "Default",
+                "default_desc": "Classic glassmorphism",
+                "geometric": "Geometric",
+                "geometric_desc": "Sharp corners · Tech feel",
+                "aurora": "Aurora",
+                "aurora_desc": "Dreamy flow · Gradient motion",
+                "neon": "Neon",
+                "neon_desc": "Cyberpunk · Glowing borders",
+                "candy": "Candy",
+                "candy_desc": "Sweet and cute · Bounce animation",
+                "minimal": "Minimal",
+                "minimal_desc": "Clean and minimal · Thin borders",
+                "endfield": "Endfield",
+                "endfield_desc": "Industrial paper · Chamfered edges"
+              },
+              "opacity": "Opacity",
+              "opacity_subtitle": "Adjust background opacity of the search bar",
+              "blur": "Blur",
+              "blur_subtitle": "Adjust background blur of the search bar",
+              "radius": "Corner radius",
+              "radius_subtitle": "Adjust the corner radius of the search bar",
+              "size_section": "Size settings",
+              "size_hint": "Adjust the height and width of the search bar",
+              "height": "Height",
+              "height_subtitle": "Vertical height of the search bar",
+              "width": "Width",
+              "width_subtitle": "Horizontal width of the search bar"
+            },
+            "multiline": "Multi-line input mode",
+            "multiline_subtitle": "Allow the search box to expand for multi-line input (Shift+Enter to wrap)",
+            "position_toolbar_size": "Size",
+            "position_toolbar_scale": "Scale",
+            "position_toolbar_reset_default": "Reset default"
+          },
+          "icons": {
+            "title": "Icons",
+            "style_title": "Icon style",
+            "style_subtitle": "Adjust icon appearance",
+            "style_action": "Open",
+            "position_title": "Icon position",
+            "position_subtitle": "Adjust the position and size of the icon area",
+            "position_action": "Set position",
+            "position_reset": "Reset",
+            "size": "Icon scale",
+            "size_subtitle": "Adjust the overall size of the icon area",
+            "visibility": "Show icons",
+            "visibility_subtitle": "Control whether bookmark icons are displayed on the main page",
+            "open_new_tab": "Open in new tab",
+            "open_new_tab_subtitle": "Open bookmarks in a new tab when clicked",
+            "widgets_title": "Widgets",
+            "widgets_subtitle": "Add time and weather widgets and adjust layout",
+            "widgets_action": "Open",
+            "style": {
+              "width": "Width",
+              "height": "Height",
+              "icon_size": "Icon size",
+              "grid_gap": "Icon spacing",
+              "section_display": "Display area",
+              "section_icon": "Icon style",
+              "section_label": "Label text",
+              "label_visible": "Show labels",
+              "label_scale": "Label size",
+              "label_opacity": "Label opacity",
+              "label_color": "Custom label color",
+              "label_color_title": "Label color"
+            }
           }
         }
       }
@@ -405,6 +485,28 @@
     "reset": "Reset successfully"
   },
   "widgets": {
+    "desktop": {
+      "favorites": "Favorites",
+      "favorites_loading": "Loading favorites…",
+      "add_icon": "Add icon",
+      "add_bookmark_title": "Add bookmark",
+      "folder": "Folder",
+      "link": "Link",
+      "unnamed": "Untitled",
+      "back": "Back",
+      "edit_hint": "Drag to move · Edges to resize",
+      "edit_confirm": "Confirm",
+      "widget_edit_move": "Drag to move",
+      "widget_edit_done": "Done",
+      "folder_expand": "Expand",
+      "folder_collapse": "Collapse",
+      "folder_open_menu": "Open folder menu",
+      "folder_close_menu": "Close folder menu"
+    },
+    "time": {
+      "card_label": "Current time",
+      "clock_label": "Live clock"
+    },
     "settings": {
       "time_title": "Time widget",
       "time_subtitle": "Show time and date on the desktop",
