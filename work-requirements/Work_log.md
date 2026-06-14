@@ -612,4 +612,22 @@ commit 信息:
 - 49f6860 chore(android): add winlator source
 
 
+完成时间: 2026-06-14
+完成任务:
+1. 继续完成上次会话未结束的全面重构与修复:拆分 settings/load.js,统一 storage/logger 封装,迁移剩余裸 localStorage/sessionStorage 调用,集中外部 URL,修补卸载泄漏/异步安全/a11y/以图搜图失败反馈。
+
+主要变更:
+- src/utils/storage.js (new)
+- src/utils/logger.js (new)
+- src/utils/settings/load.js 拆分: animations.js/appliers.js/boot.js/domUtils.js/migrations.js/normalize.js/settingsStorage.js
+- src/config/urls.js (new)
+- src/features/icons/hooks/useIconsLayoutHelpers.js (new)
+- 全模块 storage 迁移: app/, background/, search/, icons/, widgets/, settings/, components/
+- 外部 URL 归集: onlineBackgroundSources, DesktopIcons, Search fallback, useImageUpload, weatherService, weatherLocationSearch
+- 异步安全: useBackgroundLoader, Online.jsx, useImageUpload, useSearchTextarea, useIconsBookmarks, useIconsLayout, WeatherWidget
+- 可访问性与反馈: Search aria-describedby, useImageUpload toast 反馈
+- project-design/MODULE_DESIGN.md, README.md 同步
+- AGENTS.md 增加 grill-me 自动触发说明
+
+备注: `./node_modules/.bin/vite build` 构建通过;单文件行数 ≤600 行;仓库源码中无直接 console.* 调用与裸 localStorage.getItem/setItem/removeItem。已提交: 214d742 refactor(settings,storage): split load.js, add storage/logger wrappers, migrate raw Storage and URLs
 
