@@ -1,3 +1,4 @@
+import { local as localStorage } from 'utils/storage';
 import { useEffect, useRef, useMemo } from 'react';
 import { generateBlurHashDataUrl } from '../api/blurHash';
 import { getBackgroundFilterStyle, getBackgroundImageFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
@@ -85,8 +86,8 @@ export function useBackgroundRenderer(backgroundData) {
 
       if (backgroundData.url) {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const animationsEnabled = localStorage.getItem('animations') !== 'false';
-        const transitionEnabled = localStorage.getItem('animBackgroundTransition') !== 'false';
+        const animationsEnabled = localStorage.get('animations') !== 'false';
+        const transitionEnabled = localStorage.get('animBackgroundTransition') !== 'false';
         const shouldAnimate = !prefersReducedMotion && animationsEnabled && transitionEnabled;
 
         applyImageFilter();
@@ -101,12 +102,12 @@ export function useBackgroundRenderer(backgroundData) {
           return;
         }
 
-        const rawSpeed = Number(localStorage.getItem('animationSpeed'));
+        const rawSpeed = Number(localStorage.get('animationSpeed'));
         const speedValue = Number.isFinite(rawSpeed) ? Math.min(2, Math.max(0.5, rawSpeed)) : 1;
         const speedScale = speedValue > 0 ? speedValue : 1;
         const transitionDurationMs = BASE_TRANSITION_DURATION / speedScale;
         const transitionDurationSec = transitionDurationMs / 1000;
-        const transitionStyle = localStorage.getItem('animBackgroundTransitionStyle') || 'fade';
+        const transitionStyle = localStorage.get('animBackgroundTransitionStyle') || 'fade';
         const transitionEase = 'ease-in-out';
         const transitionProps = [`opacity ${transitionDurationSec}s ${transitionEase}`];
         let startTransform = 'none';

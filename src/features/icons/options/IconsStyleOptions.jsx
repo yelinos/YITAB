@@ -3,6 +3,7 @@ import { memo, useState } from 'react';
 
 import { Slider, Switch } from 'components/Form/Settings';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 import values from 'utils/data/slider_values.json';
 
@@ -12,13 +13,13 @@ const ICONS_SECTION = 'modals.main.settings.sections.icons';
 
 const IconsStyleOptions = memo(() => {
     const [labelsVisible, setLabelsVisible] = useState(
-        () => localStorage.getItem('iconLabelVisible') !== 'false',
+        () => localStorage.get('iconLabelVisible') !== 'false',
     );
     const [customLabelColor, setCustomLabelColor] = useState(
-        () => localStorage.getItem('iconLabelColorCustom') === 'true',
+        () => localStorage.get('iconLabelColorCustom') === 'true',
     );
     const [labelColor, setLabelColor] = useState(() => {
-        const stored = localStorage.getItem('iconLabelColor') || '#444444';
+        const stored = localStorage.get('iconLabelColor') || '#444444';
         return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(stored) ? stored : '#444444';
     });
 
@@ -26,7 +27,7 @@ const IconsStyleOptions = memo(() => {
         const nextValue = event?.target?.value;
         if (!nextValue) return;
         setLabelColor(nextValue);
-        localStorage.setItem('iconLabelColor', nextValue);
+        localStorage.set('iconLabelColor', nextValue);
         EventBus.emitBuffered('refresh', 'icons');
     };
 

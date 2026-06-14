@@ -13,6 +13,7 @@ import useSearchEngines from './hooks/useSearchEngines';
 import useSearchLayout from './hooks/useSearchLayout';
 import useSearchStyle from './hooks/useSearchStyle';
 import useSearchTextarea from './hooks/useSearchTextarea';
+import { local as localStorage } from 'utils/storage';
 import {
   SEARCH_HEIGHT_MAX,
   SEARCH_HEIGHT_MIN,
@@ -20,10 +21,15 @@ import {
   SEARCH_SIZE_MAX,
   SEARCH_SIZE_MIN,
 } from './constants';
+import {
+  getGoogleTranslateUrl,
+  getGoogleImageSearchUrl,
+  getGoogleWebSearchUrl,
+} from 'config/urls';
 
 function Search() {
   const [classList] = useState(
-    localStorage.getItem('widgetStyle') === 'legacy' ? 'searchIcons old' : 'searchIcons',
+    localStorage.get('widgetStyle') === 'legacy' ? 'searchIcons old' : 'searchIcons',
   );
 
   const [searchMode, setSearchMode] = useState('web');
@@ -85,7 +91,7 @@ function Search() {
     const isImageSearch = searchMode === 'images';
     const isTranslate = searchMode === 'translate';
     const isChinese = containsChinese(query);
-    const openInNewTab = localStorage.getItem('searchOpenInNewTab') === 'true';
+    const openInNewTab = localStorage.get('searchOpenInNewTab') === 'true';
 
     // 根据设置选择打开方式
     const navigateTo = (url) => {
@@ -99,15 +105,13 @@ function Search() {
     // 构建 fallback URL（当浏览器原生 API 不可用时使用 Google）
     // 注意：图片搜索和翻译没有浏览器原生 API，所以默认使用 Google
     const buildFallbackUrl = () => {
-      const encodedQuery = encodeURIComponent(query);
       if (isTranslate) {
-        const targetLang = isChinese ? 'en' : 'zh-CN';
-        return `https://translate.google.com/?sl=auto&tl=${targetLang}&text=${encodedQuery}`;
+        return getGoogleTranslateUrl({ targetLang: isChinese ? 'en' : 'zh-CN', query });
       }
       if (isImageSearch) {
-        return `https://www.google.com/search?tbm=isch&q=${encodedQuery}`;
+        return getGoogleImageSearchUrl(query);
       }
-      return `https://www.google.com/search?q=${encodedQuery}`;
+      return getGoogleWebSearchUrl(query);
     };
 
     if (engine?.id === 'default') {
@@ -423,7 +427,25 @@ function Search() {
                     onKeyDown={handleTextareaKeyDown}
                     rows={1}
                     wrap={multilineEnabled ? 'soft' : 'off'}
+                    aria-label={variables.getMessage('widgets.search')}
+                    aria-describedby="search-textarea-hint"
                   />
+                  <span
+                    id="search-textarea-hint"
+                    style={{
+                      position: 'absolute',
+                      width: '1px',
+                      height: '1px',
+                      padding: 0,
+                      margin: '-1px',
+                      overflow: 'hidden',
+                      clip: 'rect(0, 0, 0, 0)',
+                      whiteSpace: 'nowrap',
+                      border: 0,
+                    }}
+                  >
+                    {variables.getMessage('widgets.search.textarea_hint') || '按 Enter 搜索，Shift+Enter 换行'}
+                  </span>
                   {/* 以图搜图按钮 - 仅在图片搜索模式显示 */}
                   {searchMode === 'images' && (
                     <>

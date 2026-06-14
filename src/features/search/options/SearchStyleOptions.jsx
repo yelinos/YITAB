@@ -4,6 +4,7 @@ import { MdExpandMore, MdExpandLess, MdCheck } from 'react-icons/md';
 
 import { Slider } from 'components/Form/Settings';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 import values from 'utils/data/slider_values.json';
 
 import './searchStyleOptions.scss';
@@ -141,13 +142,13 @@ const SEARCH_PRESETS = [
 
 const SearchStyleOptions = memo(() => {
   const [activePreset, setActivePreset] = useState(() => {
-    return localStorage.getItem('searchStylePreset') || 'default';
+    return localStorage.get('searchStylePreset', 'default');
   });
   const [showSizeOptions, setShowSizeOptions] = useState(false);
 
   // 计算搜索栏缩放比例和最大长度
   const getSearchScale = useCallback(() => {
-    const storedSize = Number(localStorage.getItem('searchSize'));
+    const storedSize = Number(localStorage.get('searchSize'));
     const safeSize =
       Number.isFinite(storedSize) && storedSize > 0 ? storedSize : SEARCH_SIZE_DEFAULT;
     return Math.max(SEARCH_SIZE_MIN, Math.min(SEARCH_SIZE_MAX, safeSize)) / 100;
@@ -179,16 +180,16 @@ const SearchStyleOptions = memo(() => {
   // 应用预设样式
   const applyPreset = useCallback((preset) => {
     // 保存基础样式
-    localStorage.setItem('searchStylePreset', preset.id);
-    localStorage.setItem('searchOpacity', String(preset.opacity));
-    localStorage.setItem('searchBlur', String(preset.blur));
-    localStorage.setItem('searchRadius', String(preset.radius));
+    localStorage.set('searchStylePreset', preset.id);
+    localStorage.set('searchOpacity', String(preset.opacity));
+    localStorage.set('searchBlur', String(preset.blur));
+    localStorage.set('searchRadius', String(preset.radius));
     // 保存扩展样式属性
-    localStorage.setItem('searchAccentColor', preset.accentColor || '#0A59F7');
-    localStorage.setItem('searchBorderStyle', preset.borderStyle || 'glass');
-    localStorage.setItem('searchAnimation', preset.animation || 'float');
-    localStorage.setItem('searchTextEffect', preset.textEffect || 'normal');
-    localStorage.setItem('searchIndicatorStyle', preset.indicatorStyle || 'underline');
+    localStorage.set('searchAccentColor', preset.accentColor || '#0A59F7');
+    localStorage.set('searchBorderStyle', preset.borderStyle || 'glass');
+    localStorage.set('searchAnimation', preset.animation || 'float');
+    localStorage.set('searchTextEffect', preset.textEffect || 'normal');
+    localStorage.set('searchIndicatorStyle', preset.indicatorStyle || 'underline');
     setActivePreset(preset.id);
     EventBus.emitBuffered('refresh', 'searchStyle');
   }, []);

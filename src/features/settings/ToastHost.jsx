@@ -1,9 +1,10 @@
 import { memo, useEffect, useState } from 'react';
 import { ToastContainer, cssTransition } from 'react-toastify';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 
-const readToastDisplayTime = () => Number(localStorage.getItem('toastDisplayTime') || 2500);
+const readToastDisplayTime = () => Number(localStorage.get('toastDisplayTime') || 2500);
 const harmonyToastTransition = cssTransition({
   enter: 'harmony-toast-enter',
   exit: 'harmony-toast-exit',

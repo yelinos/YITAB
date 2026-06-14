@@ -1,4 +1,5 @@
 import offlineImages from '../offline_images.json';
+import { local as localStorage } from 'utils/storage';
 
 export const OFFLINE_IMAGE_HIDDEN_KEY = 'offlineBackgroundHidden';
 
@@ -10,12 +11,8 @@ export const getOfflineImageIds = () => {
 };
 
 export const getHiddenOfflineImageIds = () => {
-  try {
-    const stored = JSON.parse(localStorage.getItem(OFFLINE_IMAGE_HIDDEN_KEY));
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    return [];
-  }
+  const stored = localStorage.getObject(OFFLINE_IMAGE_HIDDEN_KEY, []);
+  return Array.isArray(stored) ? stored : [];
 };
 
 const getAvailableOfflineImageIds = () => {
@@ -36,7 +33,7 @@ export function getOfflineImage(type) {
       style: 'background: #000',
       photoInfo: {},
     };
-    localStorage.setItem('currentBackground', JSON.stringify(object));
+    localStorage.setObject('currentBackground', object);
     return object;
   }
 
@@ -48,6 +45,6 @@ export function getOfflineImage(type) {
     photoInfo: {},
   };
 
-  localStorage.setItem('currentBackground', JSON.stringify(object));
+  localStorage.setObject('currentBackground', object);
   return object;
 }

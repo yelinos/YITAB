@@ -1,5 +1,6 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 import {
   DEFAULT_POSITION_RATIO,
@@ -24,15 +25,15 @@ import {
 } from '../layout/utils';
 
 const resolveSearchEngineLayout = (mode = 'web') => {
-  const modeValue = localStorage.getItem(`${SEARCH_ENGINE_LAYOUT_KEY}.${mode}`);
+  const modeValue = localStorage.get(`${SEARCH_ENGINE_LAYOUT_KEY}.${mode}`);
   if (modeValue === 'horizontal' || modeValue === 'vertical') {
     return modeValue;
   }
-  return localStorage.getItem(SEARCH_ENGINE_LAYOUT_KEY) === 'horizontal' ? 'horizontal' : 'vertical';
+  return localStorage.get(SEARCH_ENGINE_LAYOUT_KEY) === 'horizontal' ? 'horizontal' : 'vertical';
 };
 
 const resolveSearchSize = () => {
-  const storedValue = Number(localStorage.getItem('searchSize'));
+  const storedValue = Number(localStorage.get('searchSize'));
   if (!Number.isFinite(storedValue) || storedValue <= 0) {
     return SEARCH_SIZE_DEFAULT;
   }
@@ -40,7 +41,7 @@ const resolveSearchSize = () => {
 };
 
 const resolveSearchHeight = () => {
-  const storedValue = Number(localStorage.getItem('searchHeight'));
+  const storedValue = Number(localStorage.get('searchHeight'));
   if (!Number.isFinite(storedValue) || storedValue <= 0) {
     return SEARCH_HEIGHT_DEFAULT;
   }
@@ -48,9 +49,9 @@ const resolveSearchHeight = () => {
 };
 
 const resolveSearchLength = () => {
-  const storedValue = Number(localStorage.getItem('searchLength'));
+  const storedValue = Number(localStorage.get('searchLength'));
 
-  const storedSize = Number(localStorage.getItem('searchSize'));
+  const storedSize = Number(localStorage.get('searchSize'));
   const safeSize = Number.isFinite(storedSize) && storedSize > 0 ? storedSize : SEARCH_SIZE_DEFAULT;
   const scale = clampValue(safeSize, SEARCH_SIZE_MIN, SEARCH_SIZE_MAX) / 100;
   const maxLength = getMaxSearchLength(scale);
@@ -63,7 +64,7 @@ const resolveSearchLength = () => {
   return clampValue(storedValue, SEARCH_LENGTH_MIN, maxLength);
 };
 
-const resolveMultilineEnabled = () => localStorage.getItem('searchMultiline') !== 'false';
+const resolveMultilineEnabled = () => localStorage.get('searchMultiline') !== 'false';
 
 export default function useSearchLayout({ searchMode }) {
   const [searchSize, setSearchSize] = useState(() => resolveSearchSize());
@@ -78,7 +79,7 @@ export default function useSearchLayout({ searchMode }) {
   const sizeDropdownRef = useRef(null);
 
   const [isPositionEditing, setIsPositionEditing] = useState(
-    localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true',
+    localStorage.get(SEARCH_POSITION_EDIT_KEY) === 'true',
   );
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0 });
@@ -173,7 +174,7 @@ export default function useSearchLayout({ searchMode }) {
   const persistRatio = useCallback((ratio) => {
     const normalized = normalizeRatio(ratio) || DEFAULT_POSITION_RATIO;
     positionRatioRef.current = normalized;
-    localStorage.setItem(SEARCH_POSITION_STORAGE_KEY, JSON.stringify(normalized));
+    localStorage.setObject(SEARCH_POSITION_STORAGE_KEY, normalized);
   }, []);
 
   const applyPositionFromRatio = useCallback(
@@ -209,8 +210,8 @@ export default function useSearchLayout({ searchMode }) {
   );
 
   useEffect(() => {
-    if (localStorage.getItem('searchPosition')) {
-      localStorage.removeItem('searchPosition');
+    if (localStorage.get('searchPosition')) {
+      localStorage.remove('searchPosition');
     }
   }, []);
 
@@ -238,7 +239,7 @@ export default function useSearchLayout({ searchMode }) {
       return;
     }
 
-    localStorage.setItem('searchLength', String(searchLengthMax));
+    localStorage.set('searchLength', String(searchLengthMax));
     setSearchLength(searchLengthMax);
     requestAnimationFrame(() => applyPositionFromRatio());
   }, [applyPositionFromRatio, searchLength, searchLengthMax]);
@@ -254,7 +255,7 @@ export default function useSearchLayout({ searchMode }) {
       });
     }
 
-    localStorage.setItem(SEARCH_POSITION_EDIT_KEY, 'false');
+    localStorage.set(SEARCH_POSITION_EDIT_KEY, 'false');
     setIsPositionEditing(false);
     setIsDragging(false);
     dragStateRef.current = null;
@@ -359,7 +360,7 @@ export default function useSearchLayout({ searchMode }) {
       }
 
       const clamped = clampValue(nextValue, SEARCH_SIZE_MIN, SEARCH_SIZE_MAX);
-      localStorage.setItem('searchSize', String(clamped));
+      localStorage.set('searchSize', String(clamped));
       setSearchSize(clamped);
     },
     [getPositionBounds, isPositionEditing, persistRatio, searchSize],
@@ -404,15 +405,15 @@ export default function useSearchLayout({ searchMode }) {
       const numValue = Number(value);
       if (type === 'size') {
         const clamped = clampValue(numValue, SEARCH_SIZE_MIN, SEARCH_SIZE_MAX);
-        localStorage.setItem('searchSize', String(clamped));
+        localStorage.set('searchSize', String(clamped));
         setSearchSize(clamped);
       } else if (type === 'height') {
         const clamped = clampValue(numValue, SEARCH_HEIGHT_MIN, SEARCH_HEIGHT_MAX);
-        localStorage.setItem('searchHeight', String(clamped));
+        localStorage.set('searchHeight', String(clamped));
         setSearchHeight(clamped);
       } else if (type === 'length') {
         const clamped = clampValue(numValue, SEARCH_LENGTH_MIN, getMaxSearchLength(searchScale));
-        localStorage.setItem('searchLength', String(clamped));
+        localStorage.set('searchLength', String(clamped));
         setSearchLength(clamped);
       }
       EventBus.emitBuffered('refresh', 'search');
@@ -421,9 +422,9 @@ export default function useSearchLayout({ searchMode }) {
   );
 
   const resetSizeToDefault = useCallback(() => {
-    localStorage.setItem('searchSize', String(SEARCH_SIZE_DEFAULT));
-    localStorage.setItem('searchHeight', String(SEARCH_HEIGHT_DEFAULT));
-    localStorage.setItem('searchLength', String(SEARCH_LENGTH_DEFAULT));
+    localStorage.set('searchSize', String(SEARCH_SIZE_DEFAULT));
+    localStorage.set('searchHeight', String(SEARCH_HEIGHT_DEFAULT));
+    localStorage.set('searchLength', String(SEARCH_LENGTH_DEFAULT));
     setSearchSize(SEARCH_SIZE_DEFAULT);
     setSearchHeight(SEARCH_HEIGHT_DEFAULT);
     setSearchLength(SEARCH_LENGTH_DEFAULT);
@@ -439,7 +440,7 @@ export default function useSearchLayout({ searchMode }) {
           setSearchLength(resolveSearchLength());
           setSearchEngineLayout(resolveSearchEngineLayout(searchMode));
           setMultilineEnabled(resolveMultilineEnabled());
-          setIsPositionEditing(localStorage.getItem(SEARCH_POSITION_EDIT_KEY) === 'true');
+          setIsPositionEditing(localStorage.get(SEARCH_POSITION_EDIT_KEY) === 'true');
         });
         positionRatioRef.current = readStoredRatio() || DEFAULT_POSITION_RATIO;
         const isInteracting = document.documentElement?.getAttribute('data-settings-interacting') === 'true';

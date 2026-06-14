@@ -2,11 +2,12 @@ import { memo, useCallback, useState } from 'react';
 import { MdAdd, MdArrowBack, MdBookmarks, MdFolder, MdLink } from 'react-icons/md';
 
 import variables from 'config/variables';
+import { GOOGLE_FAVICON_URL_TEMPLATE } from 'config/urls';
 
 const getFaviconUrl = (url) => {
   try {
     const urlObj = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${urlObj.hostname}&sz=128`;
+    return GOOGLE_FAVICON_URL_TEMPLATE.replace('{domain}', urlObj.hostname);
   } catch {
     return null;
   }

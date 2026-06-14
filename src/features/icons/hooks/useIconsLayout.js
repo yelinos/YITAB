@@ -1,5 +1,6 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 import {
   DEFAULT_POSITION_RATIO,
@@ -28,20 +29,7 @@ import {
   resolveIconOpenInNewTab,
 } from '../layout/storage';
 import { getViewportBounds, readScreenScale, toUnscaledPoint } from '../layout/metrics';
-
-const cursorForResizeEdge = (edge) => {
-  if (!edge) return '';
-  const hasTop = edge.includes('top');
-  const hasBottom = edge.includes('bottom');
-  const hasLeft = edge.includes('left');
-  const hasRight = edge.includes('right');
-
-  if ((hasTop && hasLeft) || (hasBottom && hasRight)) return 'nwse-resize';
-  if ((hasTop && hasRight) || (hasBottom && hasLeft)) return 'nesw-resize';
-  if (hasLeft || hasRight) return 'ew-resize';
-  if (hasTop || hasBottom) return 'ns-resize';
-  return '';
-};
+import { cursorForResizeEdge } from './useIconsLayoutHelpers';
 
 const useIconsLayout = () => {
   const [containerWidth, setContainerWidth] = useState(resolveContainerWidth);
@@ -54,7 +42,7 @@ const useIconsLayout = () => {
   const [iconLabelColor, setIconLabelColor] = useState(resolveIconLabelColor);
   const [openIconsInNewTab, setOpenIconsInNewTab] = useState(resolveIconOpenInNewTab);
   const [isPositionEditing, setIsPositionEditing] = useState(
-    localStorage.getItem(ICON_POSITION_EDIT_KEY) === 'true',
+    localStorage.get(ICON_POSITION_EDIT_KEY) === 'true',
   );
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -72,6 +60,17 @@ const useIconsLayout = () => {
   const rafIdRef = useRef(null);
   const sizeRef = useRef({ width: containerWidth, height: containerHeight });
   const cursorRef = useRef('');
+
+  useEffect(() => () => {
+    if (rafIdRef.current != null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    if (initRetryRef.current != null) {
+      cancelAnimationFrame(initRetryRef.current);
+      initRetryRef.current = null;
+    }
+  }, []);
 
   const updatePosition = useCallback((next) => {
     positionRef.current = next;
@@ -159,15 +158,15 @@ const useIconsLayout = () => {
   const persistRatio = useCallback((ratio) => {
     const normalized = normalizeOrDefaultRatio(ratio);
     positionRatioRef.current = normalized;
-    localStorage.setItem(ICON_POSITION_STORAGE_KEY, JSON.stringify(normalized));
+    localStorage.setObject(ICON_POSITION_STORAGE_KEY, normalized);
   }, []);
 
   const persistDimensions = useCallback(
     (nextWidth, nextHeight) => {
       const width = Number.isFinite(nextWidth) ? nextWidth : containerWidth;
       const height = Number.isFinite(nextHeight) ? nextHeight : containerHeight;
-      localStorage.setItem('iconContainerWidth', String(width));
-      localStorage.setItem('iconContainerHeight', String(height));
+      localStorage.set('iconContainerWidth', String(width));
+      localStorage.set('iconContainerHeight', String(height));
     },
     [containerHeight, containerWidth],
   );
@@ -275,7 +274,7 @@ const useIconsLayout = () => {
 
   useEffect(() => {
     const handlePositionEdit = () => {
-      setIsPositionEditing(localStorage.getItem(ICON_POSITION_EDIT_KEY) === 'true');
+      setIsPositionEditing(localStorage.get(ICON_POSITION_EDIT_KEY) === 'true');
     };
 
     EventBus.on('icon-position-edit', handlePositionEdit);
@@ -580,7 +579,7 @@ const useIconsLayout = () => {
 
   const confirmPosition = useCallback(() => {
     flushPendingUpdate();
-    localStorage.setItem(ICON_POSITION_EDIT_KEY, 'false');
+    localStorage.set(ICON_POSITION_EDIT_KEY, 'false');
     persistDimensions(sizeRef.current.width, sizeRef.current.height);
     persistPositionRatio(sizeRef.current.width, sizeRef.current.height);
     setIsPositionEditing(false);

@@ -1,7 +1,9 @@
 import { fetchJson, normalizeLocation, normalizeText } from './weatherService';
+import {
+  NOMINATIM_SEARCH_BASE_URL,
+  OPEN_METEO_GEOCODING_BASE_URL,
+} from 'config/urls';
 
-const OPEN_METEO_GEOCODING_ENDPOINT = 'https://geocoding-api.open-meteo.com/v1';
-const NOMINATIM_SEARCH_ENDPOINT = 'https://nominatim.openstreetmap.org/search';
 const SEARCH_RESULT_LIMIT = 8;
 const CJK_PATTERN = /[\u3400-\u9fff]/u;
 const CHINA_SUFFIX_PATTERN = /(特别行政区|自治州|自治县|自治旗|省|市|区|县|旗|地区|盟)$/u;
@@ -135,7 +137,7 @@ const mergeSearchResults = (results, keyword) => {
 };
 
 const fetchOpenMeteoSearch = async ({ keyword, signal, preferChina }) => {
-  const url = new URL(`${OPEN_METEO_GEOCODING_ENDPOINT}/search`);
+  const url = new URL(`${OPEN_METEO_GEOCODING_BASE_URL}/search`);
   url.searchParams.set('name', keyword);
   url.searchParams.set('count', '20');
   url.searchParams.set('language', 'zh');
@@ -194,7 +196,7 @@ const normalizeNominatimSearchResult = (payload) => {
 };
 
 const fetchNominatimSearch = async ({ keyword, signal, preferChina }) => {
-  const url = new URL(NOMINATIM_SEARCH_ENDPOINT);
+  const url = new URL(NOMINATIM_SEARCH_BASE_URL);
   url.searchParams.set('q', keyword);
   url.searchParams.set('format', 'jsonv2');
   url.searchParams.set('addressdetails', '1');

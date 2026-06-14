@@ -31,13 +31,13 @@ class ErrorBoundary extends PureComponent {
   }
 
   /**
-   * 捕获渲染错误,更新状态并输出日志。
+   * 捕获渲染错误,更新状态。
    * @param {Error} error - 捕获到的错误对象
    * @param {object} errorInfo - React 提供的错误信息
    */
   componentDidCatch(error, errorInfo) {
     this.setState({ error: true });
-    console.error('Error boundary caught an error:', error, errorInfo);
+    // 错误边界不再输出 console；如需排错可在 localStorage.yitab_debug = 'true' 后查看。
   }
 
   /**

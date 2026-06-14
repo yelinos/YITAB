@@ -5,6 +5,7 @@ import { MdAdd, MdDownload, MdUpload } from 'react-icons/md';
 import variables from 'config/variables';
 import EventBus from 'utils/eventbus';
 import { saveFile } from 'utils/saveFile';
+import { local as localStorage } from 'utils/storage';
 import { Header } from 'components/Layout/Settings';
 import { Button } from 'components/Elements';
 import { FileUpload } from 'components/Form/Settings';
@@ -22,7 +23,7 @@ import { buildPresetCSS, createId, formatDateStamp, normalizeTokens } from './st
 
 const loadCustomPresets = () => {
   try {
-    const stored = JSON.parse(localStorage.getItem(PRESET_STORAGE_KEY) || '[]');
+    const stored = localStorage.getObject(PRESET_STORAGE_KEY, []);
     if (!Array.isArray(stored)) return [];
     return stored
       .filter((preset) => preset && typeof preset === 'object')
@@ -44,9 +45,9 @@ function StylePresets({ onBack, compactHeader = false }) {
   const [customPresets, setCustomPresets] = useState(loadCustomPresets);
   const [activePresetId, setActivePresetId] = useState(
     (() => {
-      const stored = localStorage.getItem(ACTIVE_PRESET_KEY);
+      const stored = localStorage.get(ACTIVE_PRESET_KEY);
       if (stored) return stored;
-      const legacyCss = localStorage.getItem('customcss');
+      const legacyCss = localStorage.get('customcss');
       return legacyCss ? 'legacy-custom' : 'default';
     })(),
   );
@@ -62,8 +63,8 @@ function StylePresets({ onBack, compactHeader = false }) {
   const [editorBaseline, setEditorBaseline] = useState({ ...DEFAULT_TOKENS });
 
   const legacyPreset = useMemo(() => {
-    const css = localStorage.getItem('customcss') || '';
-    const storedActive = localStorage.getItem(ACTIVE_PRESET_KEY);
+    const css = localStorage.get('customcss') || '';
+    const storedActive = localStorage.get(ACTIVE_PRESET_KEY);
     if (!css || (storedActive && storedActive !== 'legacy-custom')) {
       return null;
     }
@@ -94,7 +95,7 @@ function StylePresets({ onBack, compactHeader = false }) {
   useEffect(() => {
     const knownIds = new Set(presets.map((preset) => preset.id));
     if (!knownIds.has(activePresetId)) {
-      localStorage.setItem(ACTIVE_PRESET_KEY, 'default');
+      localStorage.set(ACTIVE_PRESET_KEY, 'default');
       setActivePresetId('default');
     }
   }, [activePresetId, presets]);
@@ -102,11 +103,11 @@ function StylePresets({ onBack, compactHeader = false }) {
   const applyPreset = useCallback((preset) => {
     const css = preset.tokens ? buildPresetCSS(preset.tokens) : preset.rawCss || '';
     if (css) {
-      localStorage.setItem('customcss', css);
+      localStorage.set('customcss', css);
     } else {
-      localStorage.removeItem('customcss');
+      localStorage.remove('customcss');
     }
-    localStorage.setItem(ACTIVE_PRESET_KEY, preset.id);
+    localStorage.set(ACTIVE_PRESET_KEY, preset.id);
     setActivePresetId(preset.id);
     EventBus.emitBuffered('refresh', 'other');
   }, []);
@@ -160,7 +161,7 @@ function StylePresets({ onBack, compactHeader = false }) {
         preset.id === editorState.preset.id ? { ...preset, name, tokens } : preset,
       );
       setCustomPresets(updated);
-      localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setObject(PRESET_STORAGE_KEY, updated);
       const activePreset = presets.find((preset) => preset.id === editorState.preset.id);
       if (activePreset) {
         applyPreset({ ...activePreset, name, tokens });
@@ -170,7 +171,7 @@ function StylePresets({ onBack, compactHeader = false }) {
       const newPreset = { id, name, tokens, source: 'custom' };
       const updated = [...customPresets, newPreset];
       setCustomPresets(updated);
-      localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setObject(PRESET_STORAGE_KEY, updated);
       applyPreset(newPreset);
     }
 
@@ -193,7 +194,7 @@ function StylePresets({ onBack, compactHeader = false }) {
       };
       const updated = [...customPresets, newPreset];
       setCustomPresets(updated);
-      localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setObject(PRESET_STORAGE_KEY, updated);
       applyPreset(newPreset);
     },
     [applyPreset, customPresets],
@@ -203,7 +204,7 @@ function StylePresets({ onBack, compactHeader = false }) {
     (presetId) => {
       const updated = customPresets.filter((preset) => preset.id !== presetId);
       setCustomPresets(updated);
-      localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setObject(PRESET_STORAGE_KEY, updated);
       if (activePresetId === presetId) {
         applyPreset(BUILTIN_PRESETS[0]);
       }
@@ -255,7 +256,7 @@ function StylePresets({ onBack, compactHeader = false }) {
 
       const updated = [...customPresets, ...normalized];
       setCustomPresets(updated);
-      localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setObject(PRESET_STORAGE_KEY, updated);
       toast(variables.getMessage('toasts.imported'));
     },
     [customPresets],

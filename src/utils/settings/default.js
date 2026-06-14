@@ -1,12 +1,13 @@
 import defaultSettings from 'utils/data/default_settings.json';
 import languages from 'i18n/languages.json';
+import { settingsStorage } from './settingsStorage';
 
 /**
  * It sets the default settings for the extension
  */
 export function setDefaultSettings() {
-  localStorage.clear();
-  defaultSettings.forEach((element) => localStorage.setItem(element.name, element.value));
+  settingsStorage.clear();
+  defaultSettings.forEach((element) => settingsStorage.set(element.name, element.value));
 
   // Languages
   const languageCodes = languages.map(({ value }) => value);
@@ -16,11 +17,11 @@ export function setDefaultSettings() {
     navigator.language.replace('-', '_');
 
   if (languageCodes.includes(browserLanguage)) {
-    localStorage.setItem('language', browserLanguage);
+    settingsStorage.set('language', browserLanguage);
   } else {
-    localStorage.setItem('language', 'en_GB');
+    settingsStorage.set('language', 'en_GB');
   }
 
   // finally we set this to true so it doesn't run the function on every load
-  localStorage.setItem('firstRun', true);
+  settingsStorage.set('firstRun', true);
 }

@@ -5,6 +5,7 @@ import {
 import { Switch as SwitchUI } from '@mui/material';
 import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
+import { local as localStorage } from 'utils/storage';
 
 export const CustomActions = ({ children }) => {
   return children;
@@ -31,7 +32,7 @@ function Header(props) {
     children,
   } = props;
   const [, forceRender] = useReducer((value) => value + 1, 0);
-  const settingValue = settingKey ? localStorage.getItem(settingKey) === 'true' : false;
+  const settingValue = settingKey ? localStorage.get(settingKey) === 'true' : false;
   const hasActions = visibilityToggle || Children.count(children) > 0;
 
   if (hideTitle && !hasActions) {
@@ -43,8 +44,8 @@ function Header(props) {
       return;
     }
 
-    const toggle = localStorage.getItem(settingKey) === 'true';
-    localStorage.setItem(settingKey, !toggle);
+    const toggle = localStorage.get(settingKey) === 'true';
+    localStorage.set(settingKey, !toggle);
     forceRender();
 
     EventBus.emit('toggle', settingKey);

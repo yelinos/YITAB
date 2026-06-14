@@ -1,4 +1,5 @@
 import { saveFile } from 'utils/saveFile';
+import { settingsStorage } from './settingsStorage';
 
 /**
  * It takes all the settings from localStorage and saves them to a file
@@ -6,8 +7,9 @@ import { saveFile } from 'utils/saveFile';
 export function exportSettings() {
   const settings = {};
 
-  Object.keys(localStorage).forEach((key) => {
-    settings[key] = localStorage.getItem(key);
+  const keys = settingsStorage.available ? Object.keys(localStorage) : [];
+  keys.forEach((key) => {
+    settings[key] = settingsStorage.get(key);
   });
 
   const date = new Date();

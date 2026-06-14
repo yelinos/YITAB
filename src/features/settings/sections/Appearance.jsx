@@ -2,11 +2,12 @@ import { memo, useEffect, useState } from 'react';
 
 import variables from 'config/variables';
 
-import { Checkbox, Dropdown, Slider, Switch } from 'components/Form/Settings';
+import { Dropdown, Slider, Switch } from 'components/Form/Settings';
 import { Header, Row, Content, Action } from 'components/Layout/Settings';
 import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
 import values from 'utils/data/slider_values.json';
+import { local as localStorage } from 'utils/storage';
 
 const FONT_SECTION = 'modals.main.settings.sections.appearance.font';
 
@@ -58,7 +59,7 @@ const LIGHT_UNSUPPORTED_CHINESE_FONTS = new Set(['KaiTi']);
 const FontOptions = ({ final = false }) => {
   const fontWeight = 'modals.main.settings.sections.appearance.font.weight';
   const [chineseFont, setChineseFont] = useState(
-    () => localStorage.getItem('fontChinese') || 'system',
+    () => localStorage.get('fontChinese') || 'system',
   );
   const [weightKey, setWeightKey] = useState(0);
   const supportsLightWeight = !LIGHT_UNSUPPORTED_CHINESE_FONTS.has(chineseFont);
@@ -85,8 +86,8 @@ const FontOptions = ({ final = false }) => {
       return;
     }
 
-    if (localStorage.getItem('fontweight') === '300') {
-      localStorage.setItem('fontweight', '400');
+    if (localStorage.get('fontweight') === '300') {
+      localStorage.set('fontweight', '400');
       EventBus.emitBuffered('refresh', 'other');
       setWeightKey((value) => value + 1);
     }

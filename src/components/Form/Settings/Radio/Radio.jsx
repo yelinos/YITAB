@@ -9,10 +9,11 @@ import {
 
 import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
+import { local as localStorage } from 'utils/storage';
 
 const Radio = memo((props) => {
   const { name, onChange: onChangeProp, element, category, title, options, smallTitle } = props;
-  const [value, setValue] = useState(() => localStorage.getItem(name));
+  const [value, setValue] = useState(() => localStorage.get(name));
 
   const handleChange = useCallback(async (event) => {
     const newValue = event.target.value;
@@ -21,7 +22,7 @@ const Radio = memo((props) => {
       return;
     }
 
-    localStorage.setItem(name, newValue);
+    localStorage.set(name, newValue);
     setValue(newValue);
 
     if (onChangeProp) {

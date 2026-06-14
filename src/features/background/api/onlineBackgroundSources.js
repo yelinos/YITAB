@@ -4,7 +4,8 @@
  * @description 在线背景只保留 Bing 图源，负责将 Bing 返回结果转为统一结构。
  */
 
-const BING_FEED_URL = 'https://peapix.com/bing/feed?country=cn';
+import { logger } from 'utils/logger';
+import { BING_FEED_URL } from 'config/urls';
 
 const normalizeUrl = (url) => {
   if (!url) return '';
@@ -64,7 +65,7 @@ const fetchBingCandidates = async (limit) => {
       )
       .filter((candidate) => candidate.url);
   } catch (error) {
-    console.warn('Bing 图源获取失败:', error);
+    logger.warn('Bing 图源获取失败:', error);
     return [];
   }
 };

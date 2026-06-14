@@ -3,6 +3,7 @@ import {
   SEARCH_LENGTH_MIN,
   SEARCH_POSITION_STORAGE_KEY,
 } from '../constants';
+import { local as localStorage } from 'utils/storage';
 
 export const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -39,11 +40,8 @@ export const normalizeRatio = (ratio) => {
 
 export const readStoredRatio = () => {
   try {
-    const raw = localStorage.getItem(SEARCH_POSITION_STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-    return normalizeRatio(JSON.parse(raw));
+    const data = localStorage.getObject(SEARCH_POSITION_STORAGE_KEY, null);
+    return normalizeRatio(data);
   } catch {
     return null;
   }

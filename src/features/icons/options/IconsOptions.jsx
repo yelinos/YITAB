@@ -4,18 +4,19 @@ import { Header, Row, Content, Action } from 'components/Layout/Settings';
 import { Slider, Switch } from 'components/Form/Settings';
 import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 const ICONS_SECTION = 'modals.main.settings.sections.icons';
 
 const startPositionEdit = () => {
-    localStorage.setItem('iconPositionEditing', 'true');
+    localStorage.set('iconPositionEditing', 'true');
     EventBus.emitBuffered('refresh', 'icons');
     EventBus.emit('icon-position-edit');
 };
 
 const resetPositionToDefault = () => {
-    localStorage.removeItem('iconPositionCustom');
-    localStorage.setItem('iconSize', '100');
+    localStorage.remove('iconPositionCustom');
+    localStorage.set('iconSize', '100');
     EventBus.emitBuffered('refresh', 'icons');
 };
 

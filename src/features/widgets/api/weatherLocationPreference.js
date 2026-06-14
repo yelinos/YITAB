@@ -1,3 +1,5 @@
+import { local as localStorage } from 'utils/storage';
+
 const WEATHER_LOCATION_MODE_KEY = 'weatherLocationMode';
 const WEATHER_LOCATION_MODE_AUTO = 'auto';
 const WEATHER_LOCATION_MODE_MANUAL = 'manual';
@@ -9,15 +11,12 @@ const normalizeWeatherLocationMode = (value) => {
 };
 
 export const readWeatherLocationMode = () => {
-  if (typeof localStorage === 'undefined') return WEATHER_LOCATION_MODE_AUTO;
-  return normalizeWeatherLocationMode(localStorage.getItem(WEATHER_LOCATION_MODE_KEY));
+  return normalizeWeatherLocationMode(localStorage.get(WEATHER_LOCATION_MODE_KEY));
 };
 
 export const storeWeatherLocationMode = (mode) => {
   const nextMode = normalizeWeatherLocationMode(mode);
-  if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(WEATHER_LOCATION_MODE_KEY, nextMode);
-  }
+  localStorage.set(WEATHER_LOCATION_MODE_KEY, nextMode);
   return nextMode;
 };
 

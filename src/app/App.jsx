@@ -24,6 +24,7 @@ import Search from 'features/search/Search';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
 import { applyAnimationSettings, loadSettings, setDefaultSettings } from 'utils/settings';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 const Background = lazy(() => import('features/background/Background'));
 const Icons = lazy(() => import('features/icons/Icons'));
@@ -64,7 +65,7 @@ const cancelIdle = (handle) => {
  */
 const useAppSetup = () => {
   useEffect(() => {
-    const firstRun = localStorage.getItem('firstRun') === 'true';
+    const firstRun = localStorage.get('firstRun') === 'true';
     if (!firstRun) {
       setDefaultSettings();
       window.location.reload();
@@ -88,7 +89,7 @@ const useAppSetup = () => {
     // 监听系统主题变化,用于 "auto" 模式。
     const darkModeMediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     const handleSystemThemeChange = () => {
-      const storedTheme = localStorage.getItem('theme');
+      const storedTheme = localStorage.get('theme');
       if (storedTheme === 'auto') {
         loadSettings(true, { defer: true });
         EventBus.emitBuffered('refresh', 'other');
@@ -123,12 +124,12 @@ const useAppSetup = () => {
  * 新标签页主界面,按设置决定展示哪些模块。
  */
 const App = () => {
-  const [showBackground, setShowBackground] = useState(localStorage.getItem('background') === 'true');
-  const [showSearch, setShowSearch] = useState(localStorage.getItem('searchBar') !== 'false');
-  const [showIcons, setShowIcons] = useState(localStorage.getItem('iconBookmarks') !== 'false');
+  const [showBackground, setShowBackground] = useState(localStorage.get('background') === 'true');
+  const [showSearch, setShowSearch] = useState(localStorage.get('searchBar') !== 'false');
+  const [showIcons, setShowIcons] = useState(localStorage.get('iconBookmarks') !== 'false');
   const [showDesktopWidgets, setShowDesktopWidgets] = useState(
-    localStorage.getItem('desktopWidgetTime') === 'true' ||
-    localStorage.getItem('desktopWidgetWeather') === 'true',
+    localStorage.get('desktopWidgetTime') === 'true' ||
+    localStorage.get('desktopWidgetWeather') === 'true',
   );
   const [mountBackground, setMountBackground] = useState(false);
   const [mountIcons, setMountIcons] = useState(false);
@@ -219,12 +220,12 @@ const App = () => {
 
   useEffect(() => {
     const refreshHandler = () => {
-      setShowBackground(localStorage.getItem('background') === 'true');
-      setShowSearch(localStorage.getItem('searchBar') !== 'false');
-      setShowIcons(localStorage.getItem('iconBookmarks') !== 'false');
+      setShowBackground(localStorage.get('background') === 'true');
+      setShowSearch(localStorage.get('searchBar') !== 'false');
+      setShowIcons(localStorage.get('iconBookmarks') !== 'false');
       setShowDesktopWidgets(
-        localStorage.getItem('desktopWidgetTime') === 'true' ||
-        localStorage.getItem('desktopWidgetWeather') === 'true',
+        localStorage.get('desktopWidgetTime') === 'true' ||
+        localStorage.get('desktopWidgetWeather') === 'true',
       );
     };
 

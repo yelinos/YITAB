@@ -29,6 +29,7 @@ import {
 
 import SettingsSidebar from 'features/settings/components/SettingsSidebar';
 import 'features/settings/settingsLayout.scss';
+import { local as localStorage, session as sessionStorage } from 'utils/storage';
 
 const SETTINGS_NAV = [
   {
@@ -141,9 +142,9 @@ const findItemById = (items, id) => {
 // 从sessionStorage恢复导航状态
 const restoreNavState = () => {
   try {
-    const saved = sessionStorage.getItem('settingsNavPath');
+    const saved = sessionStorage.get('settingsNavPath');
     if (saved) {
-      sessionStorage.removeItem('settingsNavPath');
+      sessionStorage.remove('settingsNavPath');
       const { category, path } = JSON.parse(saved);
       const navStack = path.map((navId) => findItemById(SETTINGS_NAV, navId)).filter(Boolean);
       return { category, navStack };
@@ -251,7 +252,7 @@ function Settings() {
     if (serialized !== lastSavedNavRef.current) {
       navSaveTimerRef.current = setTimeout(() => {
         lastSavedNavRef.current = serialized;
-        localStorage.setItem('settingsNavPath', serialized);
+        localStorage.set('settingsNavPath', serialized);
       }, 150);
     }
     return () => {

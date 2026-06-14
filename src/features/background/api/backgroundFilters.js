@@ -1,3 +1,4 @@
+import { local as localStorage } from 'utils/storage';
 /**
  * Generates the filter style string for backgrounds (legacy)
  * @returns {string} The filter CSS string
@@ -11,7 +12,7 @@ const FILTER_DEFAULTS = {
 };
 
 const resolveEffectiveTheme = () => {
-  const storedTheme = localStorage.getItem('theme');
+  const storedTheme = localStorage.get('theme');
   if (storedTheme === 'dark') {
     return 'dark';
   }
@@ -27,19 +28,19 @@ const resolveEffectiveTheme = () => {
 const resolveBrightnessValue = () => {
   const theme = resolveEffectiveTheme();
   const key = theme === 'dark' ? 'brightnessDark' : 'brightness';
-  const stored = localStorage.getItem(key);
+  const stored = localStorage.get(key);
   if (stored != null) {
     return stored;
   }
-  return localStorage.getItem('brightness') || '100';
+  return localStorage.get('brightness') || '100';
 };
 
 export function getBackgroundFilterStyle() {
-  const blur = localStorage.getItem('blur') || '0';
+  const blur = localStorage.get('blur') || '0';
   const brightness = resolveBrightnessValue();
-  const storedFilters = localStorage.getItem('backgroundFilters');
-  const legacyFilter = localStorage.getItem('backgroundFilter');
-  const legacyAmount = localStorage.getItem('backgroundFilterAmount') || '100';
+  const storedFilters = localStorage.get('backgroundFilters');
+  const legacyFilter = localStorage.get('backgroundFilter');
+  const legacyAmount = localStorage.get('backgroundFilterAmount') || '100';
 
   let filterString = `blur(${blur}px) brightness(${brightness}%)`;
 
@@ -74,10 +75,10 @@ export function getBackgroundFilterStyle() {
  * @returns {string} The filter CSS string (or `none`)
  */
 export function getBackgroundImageFilterStyle() {
-  const blur = Number(localStorage.getItem('blur') || '0');
-  const storedFilters = localStorage.getItem('backgroundFilters');
-  const legacyFilter = localStorage.getItem('backgroundFilter');
-  const legacyAmount = localStorage.getItem('backgroundFilterAmount') || '100';
+  const blur = Number(localStorage.get('blur') || '0');
+  const storedFilters = localStorage.get('backgroundFilters');
+  const legacyFilter = localStorage.get('backgroundFilter');
+  const legacyAmount = localStorage.get('backgroundFilterAmount') || '100';
 
   const filters =
     storedFilters !== null
@@ -147,7 +148,7 @@ function parseFilterList(value) {
 }
 
 function resolveFilterAmount(filter, legacyAmount) {
-  const stored = localStorage.getItem(`backgroundFilterAmount.${filter}`);
+  const stored = localStorage.get(`backgroundFilterAmount.${filter}`);
   if (stored != null) {
     const parsed = Number(stored);
     return Number.isFinite(parsed) ? parsed : (FILTER_DEFAULTS[filter] ?? 100);

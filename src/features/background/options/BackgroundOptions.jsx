@@ -1,3 +1,4 @@
+import { local as localStorage } from 'utils/storage';
 import variables from 'config/variables';
 import { memo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -11,21 +12,21 @@ import OnlineSettings from './Online';
 import EffectsSettings from './sections/EffectsSettings';
 
 const resolveInitialBackgroundType = () => {
-  const storedType = localStorage.getItem('backgroundType');
+  const storedType = localStorage.get('backgroundType');
 
   if (storedType === 'random_colour' || storedType === 'random_gradient') {
-    localStorage.setItem('backgroundType', 'colour');
-    localStorage.setItem('backgroundColourMode', storedType);
+    localStorage.set('backgroundType', 'colour');
+    localStorage.set('backgroundColourMode', storedType);
     return 'colour';
   }
 
   if (!storedType || storedType === 'api' || storedType === 'photo_pack') {
-    localStorage.setItem('backgroundType', 'custom');
+    localStorage.set('backgroundType', 'custom');
     return 'custom';
   }
 
-  if (storedType === 'colour' && !localStorage.getItem('backgroundColourMode')) {
-    localStorage.setItem('backgroundColourMode', 'custom');
+  if (storedType === 'colour' && !localStorage.get('backgroundColourMode')) {
+    localStorage.set('backgroundColourMode', 'custom');
   }
 
   return storedType;
@@ -34,7 +35,7 @@ const resolveInitialBackgroundType = () => {
 const BackgroundOptions = memo(({ onBack, pushToNav }) => {
   const [backgroundType, setBackgroundType] = useState(resolveInitialBackgroundType);
   const [backgroundFilter, setBackgroundFilter] = useState(
-    localStorage.getItem('backgroundFilter') || 'none',
+    localStorage.get('backgroundFilter') || 'none',
   );
 
   // Expand Modal Width for ALL Background Options
@@ -74,7 +75,7 @@ const BackgroundOptions = memo(({ onBack, pushToNav }) => {
         <div
           className={`segment-option ${backgroundType === 'custom' ? 'active' : ''}`}
           onClick={() => {
-            localStorage.setItem('backgroundType', 'custom');
+            localStorage.set('backgroundType', 'custom');
             setBackgroundType('custom');
             showReminder();
           }}
@@ -85,10 +86,10 @@ const BackgroundOptions = memo(({ onBack, pushToNav }) => {
         <div
           className={`segment-option ${backgroundType === 'colour' ? 'active' : ''}`}
           onClick={() => {
-            if (!localStorage.getItem('backgroundColourMode')) {
-              localStorage.setItem('backgroundColourMode', 'custom');
+            if (!localStorage.get('backgroundColourMode')) {
+              localStorage.set('backgroundColourMode', 'custom');
             }
-            localStorage.setItem('backgroundType', 'colour');
+            localStorage.set('backgroundType', 'colour');
             setBackgroundType('colour');
             showReminder();
           }}
@@ -99,7 +100,7 @@ const BackgroundOptions = memo(({ onBack, pushToNav }) => {
         <div
           className={`segment-option ${backgroundType === 'online' ? 'active' : ''}`}
           onClick={() => {
-            localStorage.setItem('backgroundType', 'online');
+            localStorage.set('backgroundType', 'online');
             setBackgroundType('online');
             showReminder();
           }}

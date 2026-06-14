@@ -6,6 +6,7 @@ import { Row, Content, Action } from 'components/Layout/Settings';
 import { Slider, Switch } from 'components/Form/Settings';
 import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 import {
   TIME_WIDGET_VARIANTS,
   clearWidgetLayoutRect,
@@ -18,13 +19,13 @@ const WIDGET_SHAPES = ['square', 'rectangle'];
 const WIDGET_SIZES = ['xs', 's', 'm', 'l', 'xl'];
 
 const startWidgetsEdit = () => {
-  localStorage.setItem('desktopWidgetsEditing', 'true');
+  localStorage.set('desktopWidgetsEditing', 'true');
   EventBus.emitBuffered('refresh', 'widgets');
   EventBus.emit('desktop-widgets-edit');
 };
 
 const resetWidgetsLayout = () => {
-  localStorage.removeItem('desktopWidgetsLayout');
+  localStorage.remove('desktopWidgetsLayout');
   EventBus.emitBuffered('refresh', 'widgets');
 };
 

@@ -6,6 +6,7 @@ import {
   ICON_CONTAINER_MIN_WIDTH,
   ICON_POSITION_STORAGE_KEY,
 } from './constants';
+import { local as localStorage } from 'utils/storage';
 
 export const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -19,17 +20,12 @@ export const normalizeRatio = (ratio) => {
 };
 
 export const readStoredRatio = () => {
-  try {
-    const raw = localStorage.getItem(ICON_POSITION_STORAGE_KEY);
-    if (!raw) return null;
-    return normalizeRatio(JSON.parse(raw));
-  } catch {
-    return null;
-  }
+  const raw = localStorage.getObject(ICON_POSITION_STORAGE_KEY, null);
+  return normalizeRatio(raw);
 };
 
 const readStoredNumber = (key) => {
-  const stored = Number(localStorage.getItem(key));
+  const stored = Number(localStorage.get(key));
   return Number.isFinite(stored) ? stored : null;
 };
 
@@ -58,10 +54,10 @@ export const resolveGridGap = () => {
 };
 
 export const resolveIconOpenInNewTab = () =>
-  localStorage.getItem('iconOpenInNewTab') === 'true';
+  localStorage.get('iconOpenInNewTab') === 'true';
 
 export const resolveIconLabelVisible = () =>
-  localStorage.getItem('iconLabelVisible') !== 'false';
+  localStorage.get('iconLabelVisible') !== 'false';
 
 export const resolveIconLabelScale = () => {
   const stored = readStoredNumber('iconLabelScale');
@@ -76,13 +72,13 @@ export const resolveIconLabelOpacity = () => {
 };
 
 export const resolveIconLabelColorCustom = () =>
-  localStorage.getItem('iconLabelColorCustom') === 'true';
+  localStorage.get('iconLabelColorCustom') === 'true';
 
 export const resolveIconLabelColor = () => {
   if (!resolveIconLabelColorCustom()) {
     return null;
   }
-  const stored = localStorage.getItem('iconLabelColor');
+  const stored = localStorage.get('iconLabelColor');
   if (!stored) return null;
   if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(stored)) {
     return stored;

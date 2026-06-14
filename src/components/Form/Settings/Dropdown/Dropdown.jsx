@@ -4,6 +4,7 @@ import { InputLabel, MenuItem, FormControl, Select } from '@mui/material';
 
 import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
+import { local as localStorage } from 'utils/storage';
 
 const Dropdown = memo((props) => {
   const {
@@ -19,7 +20,7 @@ const Dropdown = memo((props) => {
     category,
   } = props;
   const resolveValue = useCallback(() => {
-    const stored = localStorage.getItem(name);
+    const stored = localStorage.get(name);
     if (stored !== null) {
       return stored;
     }
@@ -59,9 +60,9 @@ const Dropdown = memo((props) => {
     setValue(newValue);
 
     if (!noSetting) {
-      localStorage.setItem(name, newValue);
+      localStorage.set(name, newValue);
       if (name2 !== undefined && name2 !== null) {
-        localStorage.setItem(name2, value2);
+        localStorage.set(name2, value2);
       }
     }
 

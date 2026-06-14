@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 const readLayoutFromStorage = () => {
-  try {
-    const raw = localStorage.getItem('desktopWidgetsLayout');
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch {
-    return {};
-  }
+  const parsed = localStorage.getObject('desktopWidgetsLayout', {});
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
 };
 
 const useDesktopWidgetsLayout = () => {

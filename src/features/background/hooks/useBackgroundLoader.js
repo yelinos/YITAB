@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getBackgroundData } from '../api/backgroundLoader';
+import { logger } from 'utils/logger';
+import { local as localStorage } from 'utils/storage';
 
 /**
  * Hook for loading and refreshing background data
  */
 export function useBackgroundLoader(updateBackground, resetBackground) {
   const isLoadingRef = useRef(false);
+  const mountedRef = useRef(true);
 
   const loadBackground = useCallback(async () => {
     if (isLoadingRef.current) return;
@@ -13,21 +16,23 @@ export function useBackgroundLoader(updateBackground, resetBackground) {
 
     try {
       // Check for welcome tab first
-      const welcomeTab = localStorage.getItem('welcomeTab');
+      const welcomeTab = localStorage.get('welcomeTab');
       if (welcomeTab) {
-        const welcomeImage = localStorage.getItem('welcomeImage');
+        const welcomeImage = localStorage.getObject('welcomeImage');
         if (welcomeImage) {
-          updateBackground(JSON.parse(welcomeImage));
+          if (mountedRef.current) {
+            updateBackground(welcomeImage);
+          }
           return;
         }
       }
 
       const data = await getBackgroundData();
-      if (data) {
+      if (data && mountedRef.current) {
         updateBackground(data);
       }
     } catch (error) {
-      console.error('Failed to load background:', error);
+      logger.error('Failed to load background:', error);
     } finally {
       isLoadingRef.current = false;
     }
@@ -40,14 +45,18 @@ export function useBackgroundLoader(updateBackground, resetBackground) {
 
   // Initial load - only run once on mount
   useEffect(() => {
-    const changeMode = localStorage.getItem('backgroundchange');
-    const hasStartTime = localStorage.getItem('backgroundStartTime');
+    const changeMode = localStorage.get('backgroundchange');
+    const hasStartTime = localStorage.get('backgroundStartTime');
 
     if (!hasStartTime || changeMode === 'refresh') {
-      localStorage.setItem('backgroundStartTime', Date.now());
+      localStorage.set('backgroundStartTime', String(Date.now()));
     }
 
     loadBackground();
+
+    return () => {
+      mountedRef.current = false;
+    };
   }, [loadBackground]);
 
   return { loadBackground, refreshBackground };

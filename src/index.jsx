@@ -37,9 +37,11 @@ document.documentElement.lang = variables.languagecode.replace('_', '-');
 applyBootSettings();
 
 const container = document.getElementById('root');
-const root = createRoot(container);
-root.render(
-  <ErrorBoundary>
-    <App />
-  </ErrorBoundary>,
-);
+if (container) {
+  const root = createRoot(container);
+  root.render(
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>,
+  );
+}

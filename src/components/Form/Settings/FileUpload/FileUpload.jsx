@@ -3,6 +3,7 @@ import { memo, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { compressAccurately, filetoDataURL } from 'image-conversion';
 import videoCheck from 'features/background/api/videoCheck';
+import { logger } from 'utils/logger';
 
 const FileUpload = memo(({ id, type, accept, loadFunction }) => {
   useEffect(() => {
@@ -10,8 +11,10 @@ const FileUpload = memo(({ id, type, accept, loadFunction }) => {
     if (!fileInput) return;
 
     const handleChange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
       const reader = new FileReader();
-      const file = e.target.files[0];
 
       if (type === 'settings') {
         reader.readAsText(file, 'UTF-8');
@@ -20,13 +23,12 @@ const FileUpload = memo(({ id, type, accept, loadFunction }) => {
         };
       } else {
         // background upload
-        const settings = {};
-
-        Object.keys(localStorage).forEach((key) => {
-          settings[key] = localStorage.getItem(key);
-        });
-
-        const settingsSize = new TextEncoder().encode(JSON.stringify(settings)).length;
+        const settingsSize = new TextEncoder().encode(
+          JSON.stringify(localStorage.keys().reduce((acc, key) => {
+            acc[key] = localStorage.get(key);
+            return acc;
+          }, {}))
+        ).length;
         if (videoCheck(file.type) === true) {
           if (settingsSize + file.size > 4850000) {
             return toast(variables.getMessage('toasts.no_storage'));
@@ -38,17 +40,22 @@ const FileUpload = memo(({ id, type, accept, loadFunction }) => {
         compressAccurately(file, {
           size: 450,
           accuracy: 0.9,
-        }).then(async (res) => {
-          if (settingsSize + res.size > 4850000) {
-            return toast(variables.getMessage('toasts.no_storage'));
-          }
+        })
+          .then(async (res) => {
+            if (settingsSize + res.size > 4850000) {
+              return toast(variables.getMessage('toasts.no_storage'));
+            }
 
-          loadFunction({
-            target: {
-              result: await filetoDataURL(res),
-            },
+            loadFunction({
+              target: {
+                result: await filetoDataURL(res),
+              },
+            });
+          })
+          .catch((error) => {
+            logger.error('Failed to compress background image', error);
+            toast(variables.getMessage('toasts.no_storage') || 'Image processing failed');
           });
-        });
       }
     };
 

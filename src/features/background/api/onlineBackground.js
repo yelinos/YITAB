@@ -1,20 +1,16 @@
 import { fetchBingBackgroundCandidates } from './onlineBackgroundSources';
+import { logger } from 'utils/logger';
+import { local as localStorage } from 'utils/storage';
 
 const BUFFER_KEY = 'onlineBackgroundBuffer';
 const BUFFER_SIZE = 3;
 const PREVIEW_LIMIT = 15;
 const CANDIDATE_LIMIT = 12;
 
-const getBuffer = () => {
-  try {
-    return JSON.parse(localStorage.getItem(BUFFER_KEY) || '[]');
-  } catch {
-    return [];
-  }
-};
+const getBuffer = () => localStorage.getObject(BUFFER_KEY, []);
 
 const setBuffer = (buffer) => {
-  localStorage.setItem(BUFFER_KEY, JSON.stringify(buffer));
+  localStorage.setObject(BUFFER_KEY, buffer);
 };
 
 const isValidItem = (item) => {
@@ -24,12 +20,30 @@ const isValidItem = (item) => {
   return true;
 };
 
-const warmCache = (urls) => {
-  if (!urls || !urls.length) return;
+const pendingImages = [];
+
+const warmCache = (urls, signal) => {
+  pendingImages.forEach((img) => {
+    img.src = '';
+  });
+  pendingImages.length = 0;
+
+  if (!urls || !urls.length || signal?.aborted) return;
   urls.forEach((url) => {
     const img = new Image();
     img.src = url;
+    pendingImages.push(img);
   });
+};
+
+export const resetOnlineBackgroundCache = (signal) => {
+  pendingImages.forEach((img) => {
+    img.src = '';
+  });
+  pendingImages.length = 0;
+  if (signal?.aborted) {
+    pendingRefill = null;
+  }
 };
 
 const pickRandomItem = (items) => {
@@ -61,23 +75,35 @@ const fetchNewBackground = async () => {
   };
 };
 
-const refillBuffer = async () => {
-  Promise.resolve().then(async () => {
-    let buffer = getBuffer();
-    const validItems = buffer.filter(isValidItem);
+let pendingRefill = null;
 
-    if (validItems.length < BUFFER_SIZE) {
-      const newItem = await fetchNewBackground();
-      if (newItem) {
-        buffer = getBuffer();
-        const nextBuffer = [...buffer.filter(isValidItem), newItem].slice(-BUFFER_SIZE);
-        setBuffer(nextBuffer);
-        warmCache([newItem.data.url]);
-      } else {
-        setBuffer(buffer.filter(isValidItem));
+const refillBuffer = async () => {
+  if (pendingRefill) return pendingRefill;
+
+  pendingRefill = (async () => {
+    try {
+      let buffer = getBuffer();
+      const validItems = buffer.filter(isValidItem);
+
+      if (validItems.length < BUFFER_SIZE) {
+        const newItem = await fetchNewBackground();
+        if (newItem) {
+          buffer = getBuffer();
+          const nextBuffer = [...buffer.filter(isValidItem), newItem].slice(-BUFFER_SIZE);
+          setBuffer(nextBuffer);
+          warmCache([newItem.data.url]);
+        } else {
+          setBuffer(buffer.filter(isValidItem));
+        }
       }
+    } catch (error) {
+      logger.error('Failed to refill online background buffer', error);
+    } finally {
+      pendingRefill = null;
     }
-  });
+  })();
+
+  return pendingRefill;
 };
 
 export async function getOnlineBackground() {
@@ -98,7 +124,7 @@ export async function getOnlineBackground() {
 
     return selectedItem ? selectedItem.data : null;
   } catch (error) {
-    console.error('Failed to fetch online background', error);
+    logger.error('Failed to fetch online background', error);
     return null;
   }
 }
@@ -108,7 +134,7 @@ export async function getOnlinePreviews() {
     const candidates = await fetchBingBackgroundCandidates(PREVIEW_LIMIT);
     return candidates.map((item) => item.thumbUrl || item.url);
   } catch (error) {
-    console.error('Failed to get previews', error);
+    logger.error('Failed to get previews', error);
     return [];
   }
 }

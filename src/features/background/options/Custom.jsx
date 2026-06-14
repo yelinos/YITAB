@@ -10,6 +10,8 @@ import {
   MdCloudUpload,
 } from 'react-icons/md';
 import { compressAccurately, filetoDataURL } from 'image-conversion';
+import { logger } from 'utils/logger';
+import { local as localStorage } from 'utils/storage';
 import videoCheck from '../api/videoCheck';
 import { getOfflineImageIds, getHiddenOfflineImageIds, OFFLINE_IMAGE_HIDDEN_KEY } from '../api/offlineImage';
 
@@ -31,7 +33,7 @@ const normalizeStoredList = (value) => {
 };
 
 const getCustom = () => {
-  const stored = localStorage.getItem('customBackground');
+  const stored = localStorage.get('customBackground');
   if (!stored) {
     return [];
   }
@@ -82,7 +84,7 @@ const CustomSettings = memo(() => {
     setCustomBackground((prev) => {
       const updated = [...prev];
       updated[index || updated.length] = result;
-      localStorage.setItem('customBackground', JSON.stringify(updated));
+      localStorage.setObject('customBackground', updated);
       showReminder();
       return updated;
     });
@@ -96,7 +98,7 @@ const CustomSettings = memo(() => {
       } else {
         updated.splice(index, 1);
       }
-      localStorage.setItem('customBackground', JSON.stringify(updated));
+      localStorage.setObject('customBackground', updated);
       showReminder();
       return updated;
     });
@@ -108,7 +110,7 @@ const CustomSettings = memo(() => {
         return prev;
       }
       const updated = [...prev, id];
-      localStorage.setItem(OFFLINE_IMAGE_HIDDEN_KEY, JSON.stringify(updated));
+      localStorage.setObject(OFFLINE_IMAGE_HIDDEN_KEY, updated);
       showReminder();
       return updated;
     });
@@ -116,8 +118,10 @@ const CustomSettings = memo(() => {
 
   const uploadCustomBackground = useCallback(() => {
     const newIndex = customBackground.length;
-    document.getElementById('bg-input').setAttribute('index', newIndex);
-    document.getElementById('bg-input').click();
+    const input = document.getElementById('bg-input');
+    if (!input) return;
+    input.setAttribute('index', newIndex);
+    input.click();
     setCurrentBackgroundIndex(newIndex);
   }, [customBackground.length]);
 
@@ -150,14 +154,15 @@ const CustomSettings = memo(() => {
 
     const handleDrop = (e) => {
       e.preventDefault();
-      const file = e.dataTransfer.files[0];
-      const settings = {};
+      const file = e.dataTransfer.files?.[0];
+      if (!file) return;
 
-      Object.keys(localStorage).forEach((key) => {
-        settings[key] = localStorage.getItem(key);
-      });
-
-      const settingsSize = new TextEncoder().encode(JSON.stringify(settings)).length;
+      const settingsSize = new TextEncoder().encode(
+        JSON.stringify(localStorage.keys().reduce((acc, key) => {
+          acc[key] = localStorage.get(key);
+          return acc;
+        }, {}))
+      ).length;
 
       if (videoCheck(file.type) === true) {
         if (settingsSize + file.size > 4850000) {
@@ -167,6 +172,10 @@ const CustomSettings = memo(() => {
         const reader = new FileReader();
         reader.onloadend = () => {
           handleCustomBackground({ target: { result: reader.result } }, currentBackgroundIndex);
+        };
+        reader.onerror = () => {
+          logger.error('Failed to read video background');
+          toast(variables.getMessage('toasts.no_storage') || 'Failed to read file');
         };
         reader.readAsDataURL(file);
         return;
@@ -188,6 +197,9 @@ const CustomSettings = memo(() => {
           },
           currentBackgroundIndex,
         );
+      }).catch((error) => {
+        logger.error('Failed to compress dropped background image', error);
+        toast(variables.getMessage('toasts.no_storage') || 'Image processing failed');
       });
     };
 

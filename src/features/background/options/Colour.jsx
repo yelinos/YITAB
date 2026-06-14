@@ -1,3 +1,4 @@
+import { local as localStorage } from 'utils/storage';
 import variables from 'config/variables';
 import { useState } from 'react';
 import ColorPicker from 'react-best-gradient-color-picker';
@@ -41,19 +42,19 @@ const COLOUR_SWATCHES = [
 ];
 
 const resolveInitialMode = () => {
-  const storedMode = localStorage.getItem('backgroundColourMode');
+  const storedMode = localStorage.get('backgroundColourMode');
   if (COLOUR_MODE_OPTIONS.some((option) => option.key === storedMode)) {
     return storedMode;
   }
 
-  localStorage.setItem('backgroundColourMode', 'custom');
+  localStorage.set('backgroundColourMode', 'custom');
   return 'custom';
 };
 
 const ColourOptions = () => {
   const [colourMode, setColourMode] = useState(resolveInitialMode);
   const [colour, setColour] = useState(
-    localStorage.getItem('customBackgroundColour') || 'rgba(0, 0, 0, 0)',
+    localStorage.get('customBackgroundColour') || 'rgba(0, 0, 0, 0)',
   );
   const hueLabel =
     variables.getMessage('modals.main.settings.sections.background.colour.picker.hue_label') ||
@@ -68,7 +69,7 @@ const ColourOptions = () => {
 
   const changeColour = (output) => {
     setColour(output);
-    localStorage.setItem('customBackgroundColour', output);
+    localStorage.set('customBackgroundColour', output);
     showReminder();
   };
 
@@ -76,7 +77,7 @@ const ColourOptions = () => {
     if (value === colourMode) {
       return;
     }
-    localStorage.setItem('backgroundColourMode', value);
+    localStorage.set('backgroundColourMode', value);
     setColourMode(value);
     showReminder();
     EventBus.emitBuffered('refresh', 'background');
@@ -84,7 +85,7 @@ const ColourOptions = () => {
 
   const resetColour = () => {
     setColour('rgba(0, 0, 0, 0)');
-    localStorage.setItem('customBackgroundColour', 'rgba(0, 0, 0, 0)');
+    localStorage.set('customBackgroundColour', 'rgba(0, 0, 0, 0)');
     toast(variables.getMessage('toasts.reset'));
     showReminder();
   };

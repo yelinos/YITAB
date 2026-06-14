@@ -8,6 +8,7 @@ import useIconsLayout from './hooks/useIconsLayout';
 import useSearchObstacleRect from './hooks/useSearchObstacleRect';
 
 import './icons.scss';
+import { local as localStorage } from 'utils/storage';
 
 const normalizeRect = (rect) => {
   const left = Number(rect?.left);
@@ -69,7 +70,7 @@ function Icons() {
     [openIconsInNewTab],
   );
 
-  const showIcons = localStorage.getItem('iconBookmarks') !== 'false';
+  const showIcons = localStorage.get('iconBookmarks') !== 'false';
   if (!showIcons) {
     return null;
   }
@@ -78,8 +79,8 @@ function Icons() {
     const iconRect = { left: position.left, top: position.top, width: actualWidth, height: actualHeight };
     const result = [];
 
-    const enabledTime = localStorage.getItem('desktopWidgetTime') === 'true';
-    const enabledWeather = localStorage.getItem('desktopWidgetWeather') === 'true';
+    const enabledTime = localStorage.get('desktopWidgetTime') === 'true';
+    const enabledWeather = localStorage.get('desktopWidgetWeather') === 'true';
     const timeRect = enabledTime ? normalizeRect(desktopWidgetsLayout?.time) : null;
     const weatherRect = enabledWeather ? normalizeRect(desktopWidgetsLayout?.weather) : null;
 

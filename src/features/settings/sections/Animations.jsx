@@ -4,6 +4,7 @@ import variables from 'config/variables';
 
 import EventBus from 'utils/eventbus';
 import defaultSettings from 'utils/data/default_settings.json';
+import { local as localStorage } from 'utils/storage';
 
 import { Switch, Slider, Dropdown } from 'components/Form/Settings';
 import { Row, Content, Action } from 'components/Layout/Settings';
@@ -85,12 +86,12 @@ function AnimationsOptions() {
 
   const handleResetAnimations = useCallback(() => {
     Object.entries(ANIMATION_DEFAULTS).forEach(([name, value]) => {
-      localStorage.setItem(name, value);
+      localStorage.set(name, value);
     });
 
-    Object.keys(localStorage).forEach((key) => {
+    localStorage.keys().forEach((key) => {
       if (isAnimationSetting(key) && !ANIMATION_DEFAULT_KEYS.has(key)) {
-        localStorage.removeItem(key);
+        localStorage.remove(key);
       }
     });
 

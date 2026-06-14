@@ -1,3 +1,4 @@
+import { local as localStorage } from 'utils/storage';
 import variables from 'config/variables';
 import { useState, useEffect, useCallback } from 'react';
 import { Slider } from 'components/Form/Settings';
@@ -31,11 +32,11 @@ const parseFilterList = (value) => {
 };
 
 const getInitialSelectedFilters = () => {
-  const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+  const stored = localStorage.get(FILTERS_STORAGE_KEY);
   if (stored !== null) {
     return parseFilterList(stored);
   }
-  const legacyFilter = localStorage.getItem(LEGACY_FILTER_KEY);
+  const legacyFilter = localStorage.get(LEGACY_FILTER_KEY);
   if (legacyFilter && legacyFilter !== 'none') {
     return [legacyFilter];
   }
@@ -43,7 +44,7 @@ const getInitialSelectedFilters = () => {
 };
 
 const resolveIsDarkTheme = () => {
-  const storedTheme = localStorage.getItem('theme');
+  const storedTheme = localStorage.get('theme');
   if (storedTheme === 'dark') {
     return true;
   }
@@ -60,22 +61,22 @@ const EffectsSettings = () => {
   const [isDarkTheme, setIsDarkTheme] = useState(resolveIsDarkTheme);
 
   useEffect(() => {
-    const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+    const stored = localStorage.get(FILTERS_STORAGE_KEY);
     if (stored !== null) {
       return;
     }
-    const legacyFilter = localStorage.getItem(LEGACY_FILTER_KEY);
-    const legacyAmount = localStorage.getItem(LEGACY_AMOUNT_KEY);
+    const legacyFilter = localStorage.get(LEGACY_FILTER_KEY);
+    const legacyAmount = localStorage.get(LEGACY_AMOUNT_KEY);
     if (!legacyFilter || legacyFilter === 'none') {
       return;
     }
-    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify([legacyFilter]));
+    localStorage.setObject(FILTERS_STORAGE_KEY, [legacyFilter]);
     if (legacyAmount == null) {
       return;
     }
     const amountKey = `${FILTER_AMOUNT_PREFIX}${legacyFilter}`;
-    if (localStorage.getItem(amountKey) == null) {
-      localStorage.setItem(amountKey, legacyAmount);
+    if (localStorage.get(amountKey) == null) {
+      localStorage.set(amountKey, legacyAmount);
     }
   }, []);
 
@@ -98,7 +99,7 @@ const EffectsSettings = () => {
     setSelectedFilters((prev) => {
       const isSelected = prev.includes(value);
       const next = isSelected ? prev.filter((item) => item !== value) : [...prev, value];
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setObject(FILTERS_STORAGE_KEY, next);
       EventBus.emitBuffered('refresh', 'backgroundeffect');
       return next;
     });

@@ -3,13 +3,14 @@ import { Checkbox as CheckboxUI, FormControlLabel } from '@mui/material';
 
 import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
+import { local as localStorage } from 'utils/storage';
 
 const Checkbox = memo((props) => {
-  const [checked, setChecked] = useState(localStorage.getItem(props.name) === 'true');
+  const [checked, setChecked] = useState(localStorage.get(props.name) === 'true');
 
   const handleChange = useCallback(() => {
     const value = !checked;
-    localStorage.setItem(props.name, value);
+    localStorage.set(props.name, value);
     setChecked(value);
 
     if (props.onChange) {

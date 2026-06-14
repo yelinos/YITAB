@@ -1,13 +1,15 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Row, Content, Action } from 'components/Layout/Settings/Item';
 import { Button } from 'components/Elements';
 import variables from 'config/variables';
 import { MdRefresh } from 'react-icons/md';
+import { logger } from 'utils/logger';
 import { getOnlinePreviews } from '../api/onlineBackground';
 
 const OnlineSettings = () => {
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
+  const mountedRef = useRef(true);
 
   const fetchPreviews = useCallback(async () => {
     setLoading(true);
@@ -15,17 +17,22 @@ const OnlineSettings = () => {
 
     try {
       const images = await getOnlinePreviews();
-      setPreviews(images || []);
+      if (mountedRef.current) {
+        setPreviews(images || []);
+      }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     fetchPreviews();
     return () => {
+      mountedRef.current = false;
       setPreviews([]);
     };
   }, [fetchPreviews]);

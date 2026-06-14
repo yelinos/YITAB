@@ -4,6 +4,7 @@ import variables from 'config/variables';
 
 import { Switch, Dropdown } from 'components/Form/Settings';
 import { Header, Row, Content, Action } from 'components/Layout/Settings';
+import { local as localStorage } from 'utils/storage';
 
 const GENERAL_SECTION = 'modals.main.settings.sections.general';
 const SEARCH_SECTION = 'modals.main.settings.sections.search';
@@ -48,7 +49,7 @@ const ReverseImageEngineOptions = ({ final = false }) => (
 const SearchEngineMenuLayoutOptions = ({ final = false }) => {
   const applyToAllModes = useCallback((value) => {
     ['web', 'images', 'translate'].forEach((mode) => {
-      localStorage.setItem(`searchEngineLayout.${mode}`, value);
+      localStorage.set(`searchEngineLayout.${mode}`, value);
     });
   }, []);
 

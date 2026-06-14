@@ -9,6 +9,7 @@ import {
 } from 'react-icons/md';
 
 import { exportSettings, importSettings } from 'utils/settings';
+import { local as localStorage } from 'utils/storage';
 
 import { FileUpload } from 'components/Form/Settings';
 import { ResetModal, Button } from 'components/Elements';
@@ -18,7 +19,7 @@ import { Header, Row, Content, Action } from 'components/Layout/Settings';
 const ADVANCED_SECTION = 'modals.main.settings.sections.advanced';
 
 const DataSection = ({ onOpenResetModal, final = true }) =>
-  localStorage.getItem('welcomePreview') !== 'true' ? (
+  localStorage.get('welcomePreview') !== 'true' ? (
     <Row final={final}>
       <Content
         title={variables.getMessage('modals.main.settings.sections.advanced.data')}
@@ -36,7 +37,10 @@ const DataSection = ({ onOpenResetModal, final = true }) =>
           label={variables.getMessage('modals.main.settings.buttons.export')}
         />
         <Button
-          onClick={() => document.getElementById('file-input').click()}
+          onClick={() => {
+            const input = document.getElementById('file-input');
+            input?.click();
+          }}
           icon={<ImportIcon />}
           label={variables.getMessage('modals.main.settings.buttons.import')}
         />

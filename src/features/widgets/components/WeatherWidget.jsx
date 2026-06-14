@@ -7,6 +7,7 @@ import {
 } from 'react-icons/md';
 
 import variables from 'config/variables';
+import { local as localStorage, session as sessionStorage } from 'utils/storage';
 import {
   buildLocationLabel,
   clearManualLocation,
@@ -28,15 +29,6 @@ import useWidgetDisplayMode from './useWidgetDisplayMode';
 const WEATHER_CACHE_KEY = 'weatherCache';
 const WEATHER_SESSION_KEY = 'weatherSessionId';
 let cachedSessionId = null;
-
-const safeStorageParse = (raw) => {
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-};
 
 const resolveSessionStorageArea = () => {
   if (globalThis?.chrome?.storage?.session) return globalThis.chrome.storage.session;
@@ -63,39 +55,39 @@ const resolveWeatherSessionId = async () => {
       cachedSessionId = null;
     }
   }
-  if (typeof sessionStorage === 'undefined') return null;
-  const existing = sessionStorage.getItem(WEATHER_SESSION_KEY);
+  if (!sessionStorage.isAvailable()) return null;
+  const existing = sessionStorage.get(WEATHER_SESSION_KEY);
   if (existing) {
     cachedSessionId = existing;
     return existing;
   }
   const next = `${Date.now()}_${Math.random().toString(16).slice(2)}`;
-  sessionStorage.setItem(WEATHER_SESSION_KEY, next);
+  sessionStorage.set(WEATHER_SESSION_KEY, next);
   cachedSessionId = next;
   return next;
 };
 
 const readWeatherCache = async () => {
-  if (typeof localStorage === 'undefined') return null;
+  if (!localStorage.isAvailable()) return null;
   const sessionId = await resolveWeatherSessionId();
-  const cached = safeStorageParse(localStorage.getItem(WEATHER_CACHE_KEY));
+  const cached = localStorage.getObject(WEATHER_CACHE_KEY, null);
   if (!cached || !sessionId || cached.sessionId !== sessionId) {
-    localStorage.removeItem(WEATHER_CACHE_KEY);
+    localStorage.remove(WEATHER_CACHE_KEY);
     return null;
   }
   return cached.data || null;
 };
 
 const writeWeatherCache = async (data) => {
-  if (typeof localStorage === 'undefined') return;
+  if (!localStorage.isAvailable()) return;
   const sessionId = await resolveWeatherSessionId();
   if (!sessionId) return;
-  localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ sessionId, data }));
+  localStorage.setObject(WEATHER_CACHE_KEY, { sessionId, data });
 };
 
 const clearWeatherCache = () => {
-  if (typeof localStorage === 'undefined') return;
-  localStorage.removeItem(WEATHER_CACHE_KEY);
+  if (!localStorage.isAvailable()) return;
+  localStorage.remove(WEATHER_CACHE_KEY);
 };
 
 const resolveWeatherWidgetMode = ({ width, height }) => {
@@ -116,6 +108,7 @@ const WeatherWidget = memo(function WeatherWidget() {
   const [widgetRef, display] = useWidgetDisplayMode(resolveWeatherWidgetMode);
   const abortRef = useRef(null);
   const dataRef = useRef(null);
+  const mountedRef = useRef(false);
 
   useEffect(() => {
     dataRef.current = state.data;
@@ -138,10 +131,11 @@ const WeatherWidget = memo(function WeatherWidget() {
         signal: controller.signal,
         manualLocation: resolvedLocation,
       });
+      if (controller.signal.aborted || !mountedRef.current) return;
       await writeWeatherCache(result);
       setState({ status: 'ready', data: result, error: null });
     } catch (err) {
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || !mountedRef.current) return;
       const hasSnapshot = Boolean(dataRef.current?.current);
       if (hasSnapshot) {
         setState(prev => ({ ...prev, status: 'ready', error: err?.message || 'FETCH_FAILED' }));
@@ -156,20 +150,19 @@ const WeatherWidget = memo(function WeatherWidget() {
   }, [locationMode, manualLocation]);
 
   useEffect(() => {
-    let isMounted = true;
+    mountedRef.current = true;
     const loadCache = async () => {
       const cached = await readWeatherCache();
-      if (cached && isMounted) {
+      if (!mountedRef.current) return;
+      if (cached) {
         setState({ status: 'ready', data: cached, error: null });
         return;
       }
-      if (isMounted) {
-        runFetch();
-      }
+      runFetch();
     };
     loadCache();
     return () => {
-      isMounted = false;
+      mountedRef.current = false;
       if (abortRef.current) abortRef.current.abort();
     };
   }, [runFetch]);

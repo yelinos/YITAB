@@ -25,7 +25,8 @@
 - `src/app/` 应用壳与错误边界
 - `src/features/` 核心功能模块(搜索、背景、图标、小组件、设置)
 - `src/components/` 共享 UI 组件
-- `src/utils/` 设置、事件与通用工具
+- `src/config/` 常量、外部 URL 与项目配置
+- `src/utils/` 设置、事件、storage 封装、日志与通用工具
 - `src/scss/` 全局样式与变量
 - `manifest/` 扩展清单与后台脚本
 - `public/` 静态资源(图标、离线图片)

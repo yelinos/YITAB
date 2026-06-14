@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 const DEFAULT_STYLE = {
   opacity: 70,
@@ -10,8 +11,8 @@ const DEFAULT_STYLE = {
 };
 
 const readNumber = (key, fallback) => {
-  const raw = localStorage.getItem(key);
-  if (raw === null) {
+  const raw = localStorage.get(key);
+  if (raw === null || raw === undefined) {
     return fallback;
   }
   const value = Number(raw);
@@ -22,8 +23,8 @@ const resolveSearchStyleFromStorage = () => ({
   opacity: readNumber('searchOpacity', DEFAULT_STYLE.opacity),
   radius: readNumber('searchRadius', DEFAULT_STYLE.radius),
   blur: readNumber('searchBlur', DEFAULT_STYLE.blur),
-  preset: localStorage.getItem('searchStylePreset') || DEFAULT_STYLE.preset,
-  accent: localStorage.getItem('searchAccentColor') || DEFAULT_STYLE.accent,
+  preset: localStorage.get('searchStylePreset') || DEFAULT_STYLE.preset,
+  accent: localStorage.get('searchAccentColor') || DEFAULT_STYLE.accent,
 });
 
 const clampPercent = (value) => Math.max(0, Math.min(100, value));

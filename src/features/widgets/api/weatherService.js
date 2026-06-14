@@ -1,7 +1,12 @@
+import {
+  IP_LOCATION_URLS,
+  NOMINATIM_REVERSE_BASE_URL,
+  OPEN_METEO_FORECAST_BASE_URL,
+  OPEN_METEO_GEOCODING_BASE_URL,
+} from 'config/urls';
+import { local as localStorage } from 'utils/storage';
+
 const MANUAL_LOCATION_KEY = 'weatherManualLocation';
-const OPEN_METEO_WEATHER_ENDPOINT = 'https://api.open-meteo.com/v1/forecast';
-const OPEN_METEO_GEOCODING_ENDPOINT = 'https://geocoding-api.open-meteo.com/v1';
-const NOMINATIM_REVERSE_ENDPOINT = 'https://nominatim.openstreetmap.org/reverse';
 const GEOLOCATION_OPTIONS = {
   enableHighAccuracy: true,
   timeout: 3500,
@@ -54,15 +59,6 @@ const getFallbackTimezone = () => {
     if (tz) return tz;
   }
   return 'auto';
-};
-
-const safeJsonParse = (raw) => {
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
 };
 
 export const normalizeText = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -190,7 +186,7 @@ const mergeReverseResults = (primary, fallback) => {
 };
 
 const fetchOpenMeteoReverse = async ({ latitude, longitude, signal }) => {
-  const url = new URL(`${OPEN_METEO_GEOCODING_ENDPOINT}/reverse`);
+  const url = new URL(`${OPEN_METEO_GEOCODING_BASE_URL}/reverse`);
   url.searchParams.set('latitude', latitude);
   url.searchParams.set('longitude', longitude);
   url.searchParams.set('language', 'zh');
@@ -203,7 +199,7 @@ const fetchOpenMeteoReverse = async ({ latitude, longitude, signal }) => {
 };
 
 const fetchNominatimReverse = async ({ latitude, longitude, signal }) => {
-  const url = new URL(NOMINATIM_REVERSE_ENDPOINT);
+  const url = new URL(NOMINATIM_REVERSE_BASE_URL);
   url.searchParams.set('lat', latitude);
   url.searchParams.set('lon', longitude);
   url.searchParams.set('format', 'jsonv2');
@@ -240,7 +236,7 @@ const fetchReverseGeocode = async ({ latitude, longitude, signal }) => {
 const fetchIpLocation = async ({ signal }) => {
   const providers = [
     {
-      url: 'https://ipapi.co/json/',
+      url: IP_LOCATION_URLS[0],
       map: (payload) => ({
         latitude: payload?.latitude,
         longitude: payload?.longitude,
@@ -252,7 +248,7 @@ const fetchIpLocation = async ({ signal }) => {
       }),
     },
     {
-      url: 'https://ipwho.is/',
+      url: IP_LOCATION_URLS[1],
       map: (payload) => ({
         latitude: payload?.latitude,
         longitude: payload?.longitude,
@@ -264,7 +260,7 @@ const fetchIpLocation = async ({ signal }) => {
       }),
     },
     {
-      url: 'https://ipinfo.io/json',
+      url: IP_LOCATION_URLS[2],
       map: (payload) => {
         const loc = typeof payload?.loc === 'string' ? payload.loc.split(',') : [];
         const [lat, lon] = loc;
@@ -411,7 +407,7 @@ const resolveOpenMeteoCondition = (code) => {
 };
 
 const buildOpenMeteoUrl = ({ latitude, longitude, timezone }, { model } = {}) => {
-  const url = new URL(OPEN_METEO_WEATHER_ENDPOINT);
+  const url = new URL(OPEN_METEO_FORECAST_BASE_URL);
   url.searchParams.set('latitude', latitude);
   url.searchParams.set('longitude', longitude);
   url.searchParams.set(
@@ -525,13 +521,13 @@ const fetchOpenMeteoWeather = async ({ location, model, signal }) => {
 const normalizeManualLocation = (input) => normalizeLocation(input || {});
 
 export const readManualLocation = () => {
-  if (typeof localStorage === 'undefined') return null;
-  const parsed = safeJsonParse(localStorage.getItem(MANUAL_LOCATION_KEY));
+  if (!localStorage.isAvailable()) return null;
+  const parsed = localStorage.getObject(MANUAL_LOCATION_KEY, null);
   return normalizeManualLocation(parsed);
 };
 
 export const storeManualLocation = (location) => {
-  if (typeof localStorage === 'undefined') return null;
+  if (!localStorage.isAvailable()) return null;
   const normalized = normalizeManualLocation(location);
   if (!normalized) return null;
   const safePayload = {
@@ -545,13 +541,13 @@ export const storeManualLocation = (location) => {
     countryCode: normalized.countryCode,
     timezone: normalized.timezone,
   };
-  localStorage.setItem(MANUAL_LOCATION_KEY, JSON.stringify(safePayload));
+  localStorage.setObject(MANUAL_LOCATION_KEY, safePayload);
   return normalized;
 };
 
 export const clearManualLocation = () => {
-  if (typeof localStorage === 'undefined') return;
-  localStorage.removeItem(MANUAL_LOCATION_KEY);
+  if (!localStorage.isAvailable()) return;
+  localStorage.remove(MANUAL_LOCATION_KEY);
 };
 
 export const fetchWeatherBundle = async ({ signal, manualLocation }) => {

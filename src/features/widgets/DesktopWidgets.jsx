@@ -4,6 +4,7 @@ import { MdCheck, MdDragIndicator } from 'react-icons/md';
 
 import EventBus from 'utils/eventbus';
 import variables from 'config/variables';
+import { local as localStorage } from 'utils/storage';
 
 import DesktopWidgetFrame from './components/DesktopWidgetFrame';
 import TimeWidget from './components/TimeWidget';
@@ -37,7 +38,7 @@ const resolveEnabledMap = () => ({
 
 const readSearchRect = (metrics) => {
   if (!metrics) return null;
-  if (localStorage.getItem('searchBar') === 'false') {
+  if (localStorage.get('searchBar') === 'false') {
     return null;
   }
   const el = document.querySelector('.searchComponents');
@@ -230,7 +231,7 @@ const DesktopWidgets = memo(function DesktopWidgets() {
   }, [emitLayout]);
 
   const stopEditing = useCallback(() => {
-    localStorage.setItem('desktopWidgetsEditing', 'false');
+    localStorage.set('desktopWidgetsEditing', 'false');
     setEditing(false);
     EventBus.emitBuffered('refresh', 'widgets');
   }, []);

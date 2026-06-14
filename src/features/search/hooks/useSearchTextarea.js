@@ -13,6 +13,28 @@ export default function useSearchTextarea({
   const [isMultiline, setIsMultiline] = useState(false);
   const textareaMirrorRef = useRef(null);
 
+  const pendingRafIds = useRef(new Set());
+  const pendingTimeoutIds = useRef(new Set());
+  const collapseBlocksRef = useRef([]);
+
+  const registerRaf = useCallback((callback) => {
+    const id = requestAnimationFrame((...args) => {
+      pendingRafIds.current.delete(id);
+      callback(...args);
+    });
+    pendingRafIds.current.add(id);
+    return id;
+  }, []);
+
+  const registerTimeout = useCallback((callback, delay) => {
+    const id = setTimeout(() => {
+      pendingTimeoutIds.current.delete(id);
+      callback();
+    }, delay);
+    pendingTimeoutIds.current.add(id);
+    return id;
+  }, []);
+
   const getScreenScale = useCallback(() => {
     const raw = getComputedStyle(document.documentElement).getPropertyValue('--screen-scale');
     const scale = Number(raw);
@@ -184,6 +206,12 @@ export default function useSearchTextarea({
 
   useEffect(() => {
     return () => {
+      pendingRafIds.current.forEach(cancelAnimationFrame);
+      pendingRafIds.current.clear();
+      pendingTimeoutIds.current.forEach(clearTimeout);
+      pendingTimeoutIds.current.clear();
+      collapseBlocksRef.current.forEach((block) => block.remove?.());
+      collapseBlocksRef.current = [];
       if (textareaMirrorRef.current) {
         textareaMirrorRef.current.remove();
         textareaMirrorRef.current = null;
@@ -195,12 +223,15 @@ export default function useSearchTextarea({
   useEffect(() => {
     if (multilineEnabled && searchValue) {
       // 使用 requestAnimationFrame 确保在 DOM 更新（wrap 属性变化）后再计算
-      const rafId = requestAnimationFrame(() => {
+      const rafId = registerRaf(() => {
         calculateTextareaHeight();
       });
-      return () => cancelAnimationFrame(rafId);
+      return () => {
+        cancelAnimationFrame(rafId);
+        pendingRafIds.current.delete(rafId);
+      };
     }
-  }, [multilineEnabled, searchValue, calculateTextareaHeight]);
+  }, [multilineEnabled, searchValue, calculateTextareaHeight, registerRaf]);
 
   // 处理键盘事件
   const handleTextareaKeyDown = useCallback((event) => {
@@ -212,7 +243,7 @@ export default function useSearchTextarea({
           return;
         }
         // 换行后需要重新计算高度
-        setTimeout(() => calculateTextareaHeight(), 0);
+        registerTimeout(() => calculateTextareaHeight(), 0);
       } else {
         // Enter: 执行搜索
         event.preventDefault();
@@ -220,7 +251,7 @@ export default function useSearchTextarea({
         runSearch(value);
       }
     }
-  }, [searchValue, runSearch, calculateTextareaHeight, multilineEnabled]);
+  }, [searchValue, runSearch, calculateTextareaHeight, multilineEnabled, registerTimeout]);
 
   // 创建积木坍塌碎裂效果
   const createCollapseEffect = useCallback((x, y) => {
@@ -249,6 +280,7 @@ export default function useSearchTextarea({
       `;
 
       document.body.appendChild(block);
+      collapseBlocksRef.current.push(block);
 
       const startTime = performance.now();
       const duration = 350 + Math.random() * 150;
@@ -271,15 +303,15 @@ export default function useSearchTextarea({
         block.style.transform = `rotate(${currentRotation}deg)`;
 
         if (progress < 1) {
-          requestAnimationFrame(animate);
+          registerRaf(animate);
         } else {
           block.remove();
         }
       };
 
-      requestAnimationFrame(animate);
+      registerRaf(animate);
     }
-  }, []);
+  }, [registerRaf]);
 
   const clearSearchInput = useCallback((event) => {
     // 获取按钮位置并触发碎裂效果

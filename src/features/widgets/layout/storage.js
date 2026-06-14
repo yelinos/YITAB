@@ -1,4 +1,5 @@
 import { normalizeRect } from './geometry';
+import { local as localStorage } from 'utils/storage';
 
 const LAYOUT_KEY = 'desktopWidgetsLayout';
 const RATIO_KEY = 'desktopWidgetsLayoutRatio';
@@ -63,15 +64,6 @@ const PRESET_SIZES = {
   },
 };
 
-const safeParse = (raw, fallback) => {
-  if (!raw) return fallback;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return fallback;
-  }
-};
-
 const normalizeRatio = (ratio) => {
   const x = Number(ratio?.x);
   const y = Number(ratio?.y);
@@ -83,18 +75,22 @@ const normalizeRatio = (ratio) => {
 
 export const resolveWidgetEnabled = (type) => {
   const key = type === 'time' ? 'desktopWidgetTime' : 'desktopWidgetWeather';
-  return localStorage.getItem(key) === 'true';
+  return localStorage.get(key) === 'true';
 };
 
-export const resolveWidgetsEditing = () => localStorage.getItem('desktopWidgetsEditing') === 'true';
+export const resolveWidgetsEditing = () => localStorage.get('desktopWidgetsEditing') === 'true';
 
 export const readWidgetOpacity = (type) => {
   const key = type === 'time' ? 'desktopWidgetTimeOpacity' : 'desktopWidgetWeatherOpacity';
-  const raw = Number(localStorage.getItem(key));
-  if (!Number.isFinite(raw)) {
+  const raw = localStorage.get(key, null);
+  if (raw === null) {
     return 100;
   }
-  return Math.max(0, Math.min(100, raw));
+  const value = Number(raw);
+  if (!Number.isFinite(value)) {
+    return 100;
+  }
+  return Math.max(0, Math.min(100, value));
 };
 
 const normalizeWidgetPreset = (type, preset) => {
@@ -115,8 +111,7 @@ const normalizeWidgetPreset = (type, preset) => {
 };
 
 export const readWidgetsLayout = () => {
-  const raw = localStorage.getItem(LAYOUT_KEY);
-  const parsed = safeParse(raw, {});
+  const parsed = localStorage.getObject(LAYOUT_KEY, {});
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return {};
   }
@@ -139,14 +134,13 @@ export const writeWidgetsLayout = (layout) => {
       safe[type] = rect;
     }
   }
-  localStorage.setItem(LAYOUT_KEY, JSON.stringify(safe));
+  localStorage.setObject(LAYOUT_KEY, safe);
   return safe;
 };
 
 // Read position ratios from storage
 export const readWidgetsRatios = () => {
-  const raw = localStorage.getItem(RATIO_KEY);
-  const parsed = safeParse(raw, {});
+  const parsed = localStorage.getObject(RATIO_KEY, {});
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return {};
   }
@@ -170,7 +164,7 @@ export const writeWidgetsRatios = (ratios) => {
       safe[type] = ratio;
     }
   }
-  localStorage.setItem(RATIO_KEY, JSON.stringify(safe));
+  localStorage.setObject(RATIO_KEY, safe);
   return safe;
 };
 
@@ -217,8 +211,7 @@ export const clearWidgetLayoutRect = (type) => {
 };
 
 export const readWidgetPresets = () => {
-  const raw = localStorage.getItem(PRESET_KEY);
-  const parsed = safeParse(raw, {});
+  const parsed = localStorage.getObject(PRESET_KEY, {});
   const next = {};
   for (const type of WIDGET_TYPES) {
     next[type] = normalizeWidgetPreset(type, parsed?.[type]);
@@ -236,7 +229,7 @@ export const writeWidgetPreset = (type, preset) => {
   }
   const next = readWidgetPresets();
   next[type] = normalizeWidgetPreset(type, { ...next[type], ...preset });
-  localStorage.setItem(PRESET_KEY, JSON.stringify(next));
+  localStorage.setObject(PRESET_KEY, next);
   return next;
 };
 
@@ -253,6 +246,6 @@ export const getWidgetPresetSize = (type, preset) => {
 };
 
 export const clearWidgetsLayout = () => {
-  localStorage.removeItem(LAYOUT_KEY);
-  localStorage.removeItem(RATIO_KEY);
+  localStorage.remove(LAYOUT_KEY);
+  localStorage.remove(RATIO_KEY);
 };

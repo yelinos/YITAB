@@ -10,15 +10,15 @@ export function saveFile(data, filename = 'file', type = 'text/json') {
   }
 
   const blob = new Blob([data], { type });
+  const url = window.URL.createObjectURL(blob);
 
   const event = document.createEvent('MouseEvents');
   const a = document.createElement('a');
 
-  a.href = window.URL.createObjectURL(blob);
+  a.href = url;
   a.download = filename;
   a.dataset.downloadurl = [type, a.download, a.href].join(':');
 
-  // i need to see what all this actually does, i think wessel wrote this function
   event.initMouseEvent(
     'click',
     true,
@@ -37,4 +37,7 @@ export function saveFile(data, filename = 'file', type = 'text/json') {
     null,
   );
   a.dispatchEvent(event);
+
+  // 释放 Blob URL，避免内存堆积。
+  window.URL.revokeObjectURL(url);
 }

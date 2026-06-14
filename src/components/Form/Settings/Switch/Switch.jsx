@@ -3,10 +3,11 @@ import { Switch as SwitchUI } from '@mui/material';
 
 import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
+import { local as localStorage } from 'utils/storage';
 
 const Switch = memo((props) => {
   const getInitialValue = () => {
-    const stored = localStorage.getItem(props.name);
+    const stored = localStorage.get(props.name);
     if (stored === null) {
       // 如果没有存储值，使用默认值
       return props.defaultValue ?? false;
@@ -18,7 +19,7 @@ const Switch = memo((props) => {
 
   const handleChange = useCallback(() => {
     const value = !checked;
-    localStorage.setItem(props.name, value);
+    localStorage.set(props.name, value);
     setChecked(value);
 
     if (props.onChange) {

@@ -1,10 +1,35 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { logger } from 'utils/logger';
+import { local as localStorage } from 'utils/storage';
+import EventBus from 'utils/eventbus';
+import variables from 'config/variables';
+import {
+  GOOGLE_LENS_UPLOAD_URL,
+  YANDEX_IMAGE_UPLOAD_URL,
+  getYandexImageSearchUrl,
+} from 'config/urls';
 
 export default function useImageUpload({ searchStackRef }) {
   const imageInputRef = useRef(null);
+  const mountedRef = useRef(true);
+  const timeoutIdsRef = useRef([]);
   const [isImageUploading, setIsImageUploading] = useState(false);
   const [uploadPreview, setUploadPreview] = useState(null);
   const [previewPlacement, setPreviewPlacement] = useState('top');
+
+  const registerTimeout = useCallback((callback, delay) => {
+    const id = setTimeout(callback, delay);
+    timeoutIdsRef.current.push(id);
+    return id;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+      timeoutIdsRef.current.forEach(clearTimeout);
+      timeoutIdsRef.current = [];
+    };
+  }, []);
 
   // 以图搜图功能
   const handleImageUploadClick = useCallback(() => {
@@ -69,13 +94,18 @@ export default function useImageUpload({ searchStackRef }) {
 
     // 验证文件类型
     if (!file.type.startsWith('image/')) {
+      EventBus.emit('toast', {
+        title: variables.getMessage('toasts.error') || '错误',
+        message: variables.getMessage('widgets.search_type.image_search_invalid') || '请选择有效的图片文件',
+      });
+      event.target.value = '';
       return;
     }
 
     setIsImageUploading(true);
 
     // 计算预览位置：检查搜索栏上方是否有足够空间
-    if (searchStackRef.current) {
+    if (searchStackRef.current && mountedRef.current) {
       const rect = searchStackRef.current.getBoundingClientRect();
       const spaceAbove = rect.top;
       const previewHeight = 80; // 预览图高度 + margin
@@ -85,25 +115,27 @@ export default function useImageUpload({ searchStackRef }) {
     // 生成预览图片
     const reader = new FileReader();
     reader.onload = (e) => {
-      setUploadPreview(e.target.result);
+      if (mountedRef.current) {
+        setUploadPreview(e.target.result);
+      }
     };
     reader.readAsDataURL(file);
 
     // 检查是否启用压缩（默认启用）
-    const shouldCompress = localStorage.getItem('compressUploadImage') !== 'false';
+    const shouldCompress = localStorage.get('compressUploadImage') !== 'false';
     const uploadFile = shouldCompress ? await compressImage(file) : file;
-    const openInNewTab = localStorage.getItem('searchOpenInNewTab') === 'true';
+    const openInNewTab = localStorage.get('searchOpenInNewTab') === 'true';
 
     // 获取当前图片搜索引擎
-    const imageEngineId = localStorage.getItem('imageEngine') || 'default';
+    const imageEngineId = localStorage.get('imageEngine') || 'default';
 
     // 获取默认以图搜图引擎（用于不支持以图搜图的引擎）
-    const defaultReverseEngine = localStorage.getItem('reverseImageEngine') || 'yandex';
+    const defaultReverseEngine = localStorage.get('reverseImageEngine') || 'yandex';
 
     // 支持以图搜图的引擎列表（仅包含支持直接上传的引擎）
     const reverseImageEngines = {
       google: {
-        action: 'https://lens.google.com/upload',
+        action: GOOGLE_LENS_UPLOAD_URL,
         fieldName: 'encoded_image',
       },
       // Yandex 配置仅保留供逻辑判断，实际上传走特殊通道
@@ -115,7 +147,7 @@ export default function useImageUpload({ searchStackRef }) {
     // 确定实际使用的引擎：如果当前引擎支持以图搜图则使用当前引擎，否则使用默认引擎
     const effectiveEngineId = reverseImageEngines[imageEngineId] ? imageEngineId : defaultReverseEngine;
 
-    // 特殊处理：使用后台 Fetch 上传 (Yandex, Bing)
+    // 特殊处理：使用后台 Fetch 上传 (Yandex)
     if (reverseImageEngines[effectiveEngineId]?.isSpecial) {
       try {
         let searchUrl;
@@ -123,7 +155,7 @@ export default function useImageUpload({ searchStackRef }) {
         // Yandex 处理逻辑
         if (effectiveEngineId === 'yandex') {
           // Yandex images-apphost API 需要 raw binary body
-          const response = await fetch('https://yandex.ru/images-apphost/image-download', {
+          const response = await fetch(YANDEX_IMAGE_UPLOAD_URL, {
             method: 'POST',
             headers: {
               'Accept': '*/*',
@@ -140,11 +172,10 @@ export default function useImageUpload({ searchStackRef }) {
           const url = data.url;
           if (!url) throw new Error('No URL in Yandex response');
 
-          const encodedUrl = encodeURIComponent(url);
-          searchUrl = `https://yandex.com/images/search?rpt=imageview&url=${encodedUrl}`;
+          searchUrl = getYandexImageSearchUrl(url);
         }
 
-        if (searchUrl) {
+        if (searchUrl && mountedRef.current) {
           if (openInNewTab) {
             window.open(searchUrl, '_blank');
           } else {
@@ -152,12 +183,17 @@ export default function useImageUpload({ searchStackRef }) {
           }
         }
       } catch (error) {
-        console.error(`${effectiveEngineId} upload failed:`, error);
+        logger.error(`${effectiveEngineId} upload failed:`, error);
+        EventBus.emit('toast', {
+          title: variables.getMessage('toasts.error') || '以图搜图失败',
+          message: variables.getMessage('widgets.search_type.image_search_failed') || '图片上传失败，请稍后重试',
+        });
       }
 
       // 清理状态
       if (openInNewTab) {
-        setTimeout(() => {
+        registerTimeout(() => {
+          if (!mountedRef.current) return;
           setIsImageUploading(false);
           setUploadPreview(null);
         }, 3000);
@@ -169,8 +205,19 @@ export default function useImageUpload({ searchStackRef }) {
     // 普通表单提交逻辑 (Google 等)
     const uploadConfig = reverseImageEngines[effectiveEngineId];
 
-    // 如果没有找到配置（理论上不应该发生，因为有默认值），直接返回
-    if (!uploadConfig) return;
+    // 如果没有找到配置，提示用户并清理状态
+    if (!uploadConfig) {
+      EventBus.emit('toast', {
+        title: variables.getMessage('toasts.error') || '错误',
+        message: variables.getMessage('widgets.search_type.image_search_unsupported') || '当前引擎不支持以图搜图',
+      });
+      if (mountedRef.current) {
+        setIsImageUploading(false);
+        setUploadPreview(null);
+      }
+      event.target.value = '';
+      return;
+    }
 
     // 创建上传表单
     const form = document.createElement('form');
@@ -202,18 +249,24 @@ export default function useImageUpload({ searchStackRef }) {
     }
 
     document.body.appendChild(form);
-    form.submit();
+
+    if (mountedRef.current) {
+      form.submit();
+    }
 
     // 延迟移除表单
-    setTimeout(() => {
-      if (document.body.contains(form)) {
-        document.body.removeChild(form);
-      }
-    }, 100);
+    if (document.body.contains(form)) {
+      registerTimeout(() => {
+        if (document.body.contains(form)) {
+          document.body.removeChild(form);
+        }
+      }, 100);
+    }
 
     // 如果在新标签页打开，需要手动清除预览状态
     if (openInNewTab) {
-      setTimeout(() => {
+      registerTimeout(() => {
+        if (!mountedRef.current) return;
         setIsImageUploading(false);
         setUploadPreview(null);
       }, 3000);
@@ -222,7 +275,7 @@ export default function useImageUpload({ searchStackRef }) {
 
     // 重置原始 input
     event.target.value = '';
-  }, [compressImage]);
+  }, [compressImage, registerTimeout]);
 
   return {
     imageInputRef,

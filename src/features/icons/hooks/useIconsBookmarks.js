@@ -1,18 +1,21 @@
 /* global chrome, browser */
-import { startTransition, useEffect, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 
 const useIconsBookmarks = () => {
   const [bookmarks, setBookmarks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const mountedRef = useRef(false);
 
   useEffect(() => {
+    mountedRef.current = true;
     const fetchBookmarks = async () => {
       setIsLoading(true);
       setError(null);
 
       const runtime = globalThis.chrome?.runtime || globalThis.browser?.runtime;
       if (!runtime?.sendMessage) {
+        if (!mountedRef.current) return;
         setError('浏览器 API 不可用');
         setIsLoading(false);
         return;
@@ -20,6 +23,7 @@ const useIconsBookmarks = () => {
 
       try {
         runtime.sendMessage({ type: 'getBookmarks' }, (response) => {
+          if (!mountedRef.current) return;
           if (runtime.lastError) {
             setError(runtime.lastError.message);
             setIsLoading(false);
@@ -35,12 +39,16 @@ const useIconsBookmarks = () => {
           });
         });
       } catch (err) {
+        if (!mountedRef.current) return;
         setError(err.message);
         setIsLoading(false);
       }
     };
 
     fetchBookmarks();
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
   return { bookmarks, isLoading, error };

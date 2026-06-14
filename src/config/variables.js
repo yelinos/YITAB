@@ -1,15 +1,16 @@
 import { getSupportedLanguageCode, initTranslations } from 'lib/translations';
+import { local as localStorage } from 'utils/storage';
 
 const DEFAULT_LANGUAGE = 'en_GB';
 let languagecode = DEFAULT_LANGUAGE;
 
 try {
-  const storedLanguage = localStorage.getItem('language');
+  const storedLanguage = localStorage.get('language');
   if (storedLanguage) {
     const resolvedLanguage = getSupportedLanguageCode(storedLanguage, DEFAULT_LANGUAGE);
     languagecode = resolvedLanguage;
     if (resolvedLanguage !== storedLanguage) {
-      localStorage.setItem('language', resolvedLanguage);
+      localStorage.set('language', resolvedLanguage);
     }
   }
 } catch {

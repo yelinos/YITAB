@@ -4,6 +4,7 @@ import { Header, Row, Content, Action } from 'components/Layout/Settings';
 import { Dropdown, Slider, Switch } from 'components/Form/Settings';
 import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 import searchEngines from '../search_engines.json';
 
@@ -19,11 +20,11 @@ const resolveSearchEngineLayoutKey = (mode) => {
 
 const resolveSearchEngineLayoutDefault = (mode) => {
   const specificKey = resolveSearchEngineLayoutKey(mode);
-  const specificValue = localStorage.getItem(specificKey);
+  const specificValue = localStorage.get(specificKey);
   if (specificValue === 'horizontal' || specificValue === 'vertical') {
     return specificValue;
   }
-  const globalValue = localStorage.getItem(SEARCH_ENGINE_LAYOUT_KEY);
+  const globalValue = localStorage.get(SEARCH_ENGINE_LAYOUT_KEY);
   if (globalValue === 'horizontal' || globalValue === 'vertical') {
     return globalValue;
   }
@@ -123,14 +124,14 @@ const SearchEngineLayoutOptionsInternal = ({ final = false, mode }) => {
 };
 
 const startPositionEdit = () => {
-  localStorage.setItem('searchPositionEditing', 'true');
+  localStorage.set('searchPositionEditing', 'true');
   EventBus.emitBuffered('refresh', 'search');
   EventBus.emit('search-position-edit');
 };
 
 const resetPositionToDefault = () => {
-  localStorage.removeItem('searchPositionCustom');
-  localStorage.setItem('searchSize', '100');
+  localStorage.remove('searchPositionCustom');
+  localStorage.set('searchSize', '100');
   EventBus.emitBuffered('refresh', 'search');
 };
 

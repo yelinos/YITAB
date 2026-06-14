@@ -1,3 +1,4 @@
+import { local as localStorage } from 'utils/storage';
 import { useEffect } from 'react';
 import EventBus from 'utils/eventbus';
 import { getBackgroundFilterStyle, getBackgroundImageFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
@@ -16,7 +17,7 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
       const element = document.getElementById(
         backgroundData.video ? 'backgroundVideo' : 'backgroundImage',
       );
-      const isEnabled = localStorage.getItem('background') !== 'false';
+      const isEnabled = localStorage.get('background') !== 'false';
 
       if (!isEnabled) {
         element?.style.setProperty('display', 'none');
@@ -26,10 +27,10 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
       element?.style.setProperty('display', 'block');
 
       // Check if refresh needed
-      const type = localStorage.getItem('backgroundType');
+      const type = localStorage.get('backgroundType');
       const needsRefresh =
         type !== backgroundData.type ||
-        (backgroundData.type === 'custom' && localStorage.getItem('customBackground') !== backgroundData.url);
+        (backgroundData.type === 'custom' && localStorage.get('customBackground') !== backgroundData.url);
 
       if (needsRefresh) refreshBackground();
     };
@@ -100,7 +101,7 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
 
     const handleEvent = (event) => {
       if (event === 'welcomeLanguage') {
-        localStorage.setItem('welcomeImage', JSON.stringify(backgroundData));
+        localStorage.setObject('welcomeImage', backgroundData);
       } else if (event === 'background') {
         handleVisibilityToggle();
       } else if (['backgroundwelcome', 'backgroundrefresh'].includes(event)) {

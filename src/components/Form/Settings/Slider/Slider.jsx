@@ -6,11 +6,12 @@ import { MdRefresh } from 'react-icons/md';
 
 import EventBus from 'utils/eventbus';
 import { showReminderIfMissing } from 'utils/reminder';
+import { local as localStorage } from 'utils/storage';
 
 const SliderComponent = memo((props) => {
   const initialValueRef = useRef({ initialized: false, value: null });
   if (!initialValueRef.current.initialized) {
-    const storedValue = localStorage.getItem(props.name);
+    const storedValue = localStorage.get(props.name);
     initialValueRef.current.value = storedValue !== null ? storedValue : props.default;
     initialValueRef.current.initialized = true;
   }
@@ -102,7 +103,7 @@ const SliderComponent = memo((props) => {
     if (Number.isFinite(numericValue)) {
       lastEmittedRef.current = numericValue;
     }
-    localStorage.setItem(props.name, nextValue);
+    localStorage.set(props.name, nextValue);
     if (showReminderIfMissing(props.element)) {
       return;
     }

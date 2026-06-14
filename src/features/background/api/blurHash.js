@@ -1,4 +1,5 @@
 import { decodeBlurHash } from 'fast-blurhash';
+import { logger } from 'utils/logger';
 
 /**
  * Generates a blur hash placeholder image as a data URL
@@ -18,7 +19,7 @@ export function generateBlurHashDataUrl(blurHash, width = 32, height = 32) {
     ctx.putImageData(imageData, 0, 0);
     return canvas.toDataURL();
   } catch (error) {
-    console.error('Failed to generate blur hash:', error);
+    logger.error('Failed to generate blur hash:', error);
     return null;
   }
 }

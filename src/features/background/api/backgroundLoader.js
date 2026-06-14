@@ -1,45 +1,38 @@
 import { getOfflineImage } from './offlineImage';
 import { randomColourStyleBuilder } from './randomColour';
 import videoCheck from './videoCheck';
-
-const parseJSON = (key, fallback = null) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || fallback;
-  } catch {
-    return fallback;
-  }
-};
+import { local as localStorage } from 'utils/storage';
 
 const COLOUR_MODES = ['custom', 'random_colour', 'random_gradient'];
 
 const resolveBackgroundType = () => {
-  const storedType = localStorage.getItem('backgroundType');
+  const storedType = localStorage.get('backgroundType');
 
   if (storedType === 'random_colour' || storedType === 'random_gradient') {
-    localStorage.setItem('backgroundType', 'colour');
-    localStorage.setItem('backgroundColourMode', storedType);
+    localStorage.set('backgroundType', 'colour');
+    localStorage.set('backgroundColourMode', storedType);
     return 'colour';
   }
 
   if (!storedType || storedType === 'photo_pack') {
-    localStorage.setItem('backgroundType', 'custom');
+    localStorage.set('backgroundType', 'custom');
     return 'custom';
   }
 
-  if (storedType === 'colour' && !COLOUR_MODES.includes(localStorage.getItem('backgroundColourMode'))) {
-    localStorage.setItem('backgroundColourMode', 'custom');
+  if (storedType === 'colour' && !COLOUR_MODES.includes(localStorage.get('backgroundColourMode'))) {
+    localStorage.set('backgroundColourMode', 'custom');
   }
 
   return storedType;
 };
 
 const getColourMode = () => {
-  const storedMode = localStorage.getItem('backgroundColourMode');
+  const storedMode = localStorage.get('backgroundColourMode');
   if (COLOUR_MODES.includes(storedMode)) {
     return storedMode;
   }
 
-  localStorage.setItem('backgroundColourMode', 'custom');
+  localStorage.set('backgroundColourMode', 'custom');
   return 'custom';
 };
 
@@ -47,8 +40,8 @@ const getColourMode = () => {
  * Gets background data based on current configuration
  */
 export async function getBackgroundData() {
-  if (localStorage.getItem('offlineMode') !== 'true') {
-    localStorage.setItem('offlineMode', 'true');
+  if (localStorage.get('offlineMode') !== 'true') {
+    localStorage.set('offlineMode', 'true');
   }
   const isOffline = true;
 
@@ -83,7 +76,7 @@ function getColourBackground() {
   return {
     type: 'colour',
     colourMode: mode,
-    style: `background: ${localStorage.getItem('customBackgroundColour') || 'rgb(0,0,0)'}`,
+    style: `background: ${localStorage.get('customBackgroundColour') || 'rgb(0,0,0)'}`,
   };
 }
 
@@ -91,7 +84,7 @@ function getColourBackground() {
  * Gets custom background
  */
 function getCustomBackground(isOffline) {
-  const backgrounds = parseJSON('customBackground', []);
+  const backgrounds = localStorage.getObject('customBackground', []);
 
   if (backgrounds.length === 0) return getOfflineImage('custom');
 
@@ -106,7 +99,7 @@ function getCustomBackground(isOffline) {
     photoInfo: {},
   };
 
-  localStorage.setItem('currentBackground', JSON.stringify(data));
+  localStorage.setObject('currentBackground', data);
   return data;
 }
 

@@ -4,6 +4,7 @@ import { MdClose, MdRefresh, MdLanguage, MdLightMode, MdDarkMode, MdBrightness6 
 import { Tooltip } from 'components/Elements';
 import EventBus from 'utils/eventbus';
 import { hideReminder, reminderEventName } from 'utils/reminder';
+import { local as localStorage, session as sessionStorage } from 'utils/storage';
 import languages from '@/i18n/languages.json';
 
 function CapsuleDropdown({ icon: Icon, label, options, value, onChange }) {
@@ -55,8 +56,8 @@ function CapsuleDropdown({ icon: Icon, label, options, value, onChange }) {
 function ModalTopBar({ onClose }) {
   const title = variables.getMessage('modals.main.navbar.settings');
   const [showReminder, setShowReminder] = useState(false);
-  const [currentLang, setCurrentLang] = useState(localStorage.getItem('language') || 'en_GB');
-  const [currentTheme, setCurrentTheme] = useState(localStorage.getItem('theme') || 'auto');
+  const [currentLang, setCurrentLang] = useState(localStorage.get('language') || 'en_GB');
+  const [currentTheme, setCurrentTheme] = useState(localStorage.get('theme') || 'auto');
   const timerRef = useRef(null);
   const mountedRef = useRef(false);
 
@@ -70,15 +71,15 @@ function ModalTopBar({ onClose }) {
   }, []);
 
   const handleRefresh = useCallback(() => {
-    const currentPath = localStorage.getItem('settingsNavPath');
+    const currentPath = localStorage.get('settingsNavPath');
     if (currentPath) {
-      sessionStorage.setItem('settingsNavPath', currentPath);
+      sessionStorage.set('settingsNavPath', currentPath);
     }
     window.location.reload();
   }, []);
 
   const handleLanguageChange = useCallback((value) => {
-    localStorage.setItem('language', value);
+    localStorage.set('language', value);
     setCurrentLang(value);
     EventBus.emitBuffered('refresh', 'language');
     // 延迟刷新页面以应用语言
@@ -86,7 +87,7 @@ function ModalTopBar({ onClose }) {
   }, []);
 
   const handleThemeChange = useCallback((value) => {
-    localStorage.setItem('theme', value);
+    localStorage.set('theme', value);
     setCurrentTheme(value);
     EventBus.emitBuffered('refresh', 'other');
   }, []);
@@ -94,7 +95,7 @@ function ModalTopBar({ onClose }) {
   useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true;
-      localStorage.removeItem('showReminder');
+      localStorage.remove('showReminder');
     }
 
     const handleReminder = (value) => {

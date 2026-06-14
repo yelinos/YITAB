@@ -194,3 +194,36 @@
 - 模块职责:
   - 存放默认设置、常量与配置数据。
   - 为设置加载与 UI 渲染提供基础数据。
+- 关键文件:
+  - `src/config/urls.js`:集中管理外部服务地址(Bing feed、Google 搜索/翻译/以图搜图、Yandex 上传、天气 API、IP 定位等),业务代码中不再硬编码第三方 URL。
+
+## 本轮重构补充(2026-06)
+
+为落实硬性约束与健壮性改进,第二批代码改动新增/调整了以下关键文件:
+
+### 通用工具
+
+- `src/utils/storage.js`:基于浏览器 Storage 的轻量封装,对外提供 `{ local, session }` 对象,统一异常处理(`QuotaExceededError`/`SecurityError`),业务文件统一用它替代裸 `localStorage.*`/`sessionStorage.*` 调用。
+- `src/utils/logger.js`:最小化日志封装,`import.meta.env.DEV` 或 `yitab_debug` 开启时才输出,避免向用户暴露调试信息。
+- `src/config/urls.js`:所有外部服务 URL 的单一入口。
+
+### 设置系统拆分
+
+`src/utils/settings/load.js` 按职责拆分为子模块(每个 ≤600 行):
+
+- `boot.js`:启动时应用初始设置。
+- `settingsStorage.js`:设置模块专用的 storage 读写。
+- `migrations.js`:旧版设置迁移。
+- `normalize.js`:默认值合并与类型归一化。
+- `appliers.js`:把设置应用到 DOM(CSS 变量、class、缩放等)。
+- `animations.js`:动画相关应用逻辑。
+- `domUtils.js`:DOM 操作辅助。
+- `load.js`:入口协调,职责保持简洁。
+
+### 体验与健壮性
+
+- 搜索: `Search.jsx` 增加 `aria-describedby`; `useImageUpload.js` 以图搜图失败通过 `EventBus` 给用户 Toast 反馈,并增加卸载防护。
+- 背景: `onlineBackground.js` 取消旧预加载 `Image` 请求; `BackgroundVideo.jsx` 尊重 `prefers-reduced-motion`;相关 hooks 增加 `mountedRef` 避免卸载后 setState。
+- 图标: `useIconsLayout.js` 拆分出 `useIconsLayoutHelpers.js`,文件长度合规;取消未完成的 `requestAnimationFrame`。
+- 小组件: `WeatherWidget.jsx` 增加 `AbortController` 与挂载守卫; `widgets/api/weatherLocationPreference.js` 与 `widgets/layout/storage.js` 改用 storage wrapper。
+- 组件: `Settings/views/Settings.jsx`、`DesktopWidgets.jsx`、`DesktopWidgetsOptions.jsx` 等剩余 raw Storage 调用迁移到 wrapper。

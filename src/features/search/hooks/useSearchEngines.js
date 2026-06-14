@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 import searchEngines from '../search_engines.json';
 import { readScreenScale } from '../layout/utils';
@@ -35,7 +36,7 @@ const resolveSearchEngine = (id, mode = 'web') => {
 
 const readSearchEngine = (mode = 'web') => {
   const storageKey = getEngineStorageKey(mode);
-  const id = localStorage.getItem(storageKey) || 'default';
+  const id = localStorage.get(storageKey, 'default');
   return resolveSearchEngine(id, mode);
 };
 
@@ -60,7 +61,7 @@ export default function useSearchEngines({
   const selectSearchEngine = useCallback(
     (engine) => {
       const storageKey = getEngineStorageKey(searchMode);
-      localStorage.setItem(storageKey, engine.id);
+      localStorage.set(storageKey, engine.id);
       setCurrentEngine(engine);
       setShowEngineList(false);
     },

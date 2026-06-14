@@ -1,14 +1,15 @@
 import EventBus from 'utils/eventbus';
+import { local as localStorage } from 'utils/storage';
 
 const REMINDER_EVENT = 'reminder';
 
 export const showReminder = () => {
-  localStorage.setItem('showReminder', true);
+  localStorage.set('showReminder', true);
   EventBus.emit(REMINDER_EVENT, true);
 };
 
 export const hideReminder = () => {
-  localStorage.setItem('showReminder', false);
+  localStorage.set('showReminder', false);
   EventBus.emit(REMINDER_EVENT, false);
 };
 
