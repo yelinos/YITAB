@@ -156,15 +156,15 @@ const ScaleOptions = ({ final = false }) => (
         />
         <Slider
           title={variables.getMessage('modals.main.settings.sections.appearance.scale.settings')}
-        name="settingsScale"
-        min={SETTINGS_SCALE_MIN}
-        max={SETTINGS_SCALE_MAX}
-        step={SCALE_STEP}
-        default="100"
-        marks={SETTINGS_SCALE_MARKS}
-        category="scale"
-        compact={true}
-      />
+          name="settingsScale"
+          min={SETTINGS_SCALE_MIN}
+          max={SETTINGS_SCALE_MAX}
+          step={SCALE_STEP}
+          default="100"
+          marks={SETTINGS_SCALE_MARKS}
+          category="scale"
+          compact={true}
+        />
       </div>
     </Action>
   </Row>

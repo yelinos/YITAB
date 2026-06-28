@@ -1,9 +1,23 @@
+import searchEngines from '../search_engines.json';
 import {
   SEARCH_LENGTH_MAX_FALLBACK,
   SEARCH_LENGTH_MIN,
+  SEARCH_SIZE_DEFAULT,
+  SEARCH_SIZE_MAX,
+  SEARCH_SIZE_MIN,
   SEARCH_POSITION_STORAGE_KEY,
 } from '../constants';
 import { local as localStorage } from 'utils/storage';
+
+export { SEARCH_LENGTH_MAX_FALLBACK, SEARCH_LENGTH_MIN, SEARCH_SIZE_DEFAULT, SEARCH_SIZE_MAX, SEARCH_SIZE_MIN };
+
+export const getEnginesForMode = (mode) =>
+  searchEngines.filter((engine) => {
+    if (!engine.types) {
+      return true;
+    }
+    return engine.types.includes(mode);
+  });
 
 export const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
 

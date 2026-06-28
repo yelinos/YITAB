@@ -41,7 +41,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - `src/app/App.jsx` 负责懒加载核心功能模块(背景、图标、小组件)并挂载设置入口。
 - 设置系统从 localStorage 读取配置,应用到 CSS 变量与 DOM class。
 - 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置。
-- 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取。
+- 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取；Chrome/Edge 通过 Manifest V3 `background.service_worker` 注册，Firefox 通过 `background.scripts` 注册为非持久后台脚本。
 
 ## 核心模块
 

@@ -79,7 +79,62 @@ const AnimationGroup = ({ titleKey, fallback, variant, children }) => (
   </section>
 );
 
+const motionStyleItems = [
+  { value: 'default', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.default`, 'Default') },
+  { value: 'spring', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.spring`, 'Spring') },
+  { value: 'smooth', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.smooth`, 'Smooth') },
+  { value: 'snappy', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.snappy`, 'Snappy') },
+  { value: 'linear', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.linear`, 'Linear') },
+];
 
+const backgroundTransitionStyles = [
+  { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.background_transition.fade`, 'Fade') },
+  { value: 'zoom', text: getMessage(`${ANIMATIONS_SECTION}.styles.background_transition.zoom`, 'Soft zoom') },
+  { value: 'slide', text: getMessage(`${ANIMATIONS_SECTION}.styles.background_transition.slide`, 'Slide') },
+];
+
+const hoverStyles = [
+  { value: 'tilt', text: getMessage(`${ANIMATIONS_SECTION}.styles.hover.tilt`, 'Tilt') },
+  { value: 'pulse', text: getMessage(`${ANIMATIONS_SECTION}.styles.hover.pulse`, 'Pulse') },
+  { value: 'spin', text: getMessage(`${ANIMATIONS_SECTION}.styles.hover.spin`, 'Spin') },
+];
+
+const rippleStyles = [
+  { value: 'ripple', text: getMessage(`${ANIMATIONS_SECTION}.styles.ripple.ripple`, 'Ripple') },
+  { value: 'flash', text: getMessage(`${ANIMATIONS_SECTION}.styles.ripple.flash`, 'Flash') },
+  { value: 'ring', text: getMessage(`${ANIMATIONS_SECTION}.styles.ripple.ring`, 'Ring') },
+];
+
+const bounceStyles = [
+  { value: 'bounce', text: getMessage(`${ANIMATIONS_SECTION}.styles.bounce.bounce`, 'Bounce') },
+  { value: 'squeeze', text: getMessage(`${ANIMATIONS_SECTION}.styles.bounce.squeeze`, 'Squeeze') },
+  { value: 'twist', text: getMessage(`${ANIMATIONS_SECTION}.styles.bounce.twist`, 'Twist') },
+];
+
+const clearStyles = [
+  { value: 'smash', text: getMessage(`${ANIMATIONS_SECTION}.styles.clear.smash`, 'Smash') },
+  { value: 'shrink', text: getMessage(`${ANIMATIONS_SECTION}.styles.clear.shrink`, 'Shrink') },
+  { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.clear.fade`, 'Fade') },
+];
+
+const dropdownStyles = [
+  { value: 'auto', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.auto`, 'Auto') },
+  { value: 'pop', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.pop`, 'Pop') },
+  { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.fade`, 'Fade') },
+  { value: 'slide', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.slide`, 'Slide') },
+];
+
+const uploadEnterStyles = [
+  { value: 'pop', text: getMessage(`${ANIMATIONS_SECTION}.styles.upload_enter.pop`, 'Pop') },
+  { value: 'slide', text: getMessage(`${ANIMATIONS_SECTION}.styles.upload_enter.slide`, 'Slide up') },
+  { value: 'scale', text: getMessage(`${ANIMATIONS_SECTION}.styles.upload_enter.scale`, 'Scale in') },
+];
+
+const tooltipStyles = [
+  { value: 'float', text: getMessage(`${ANIMATIONS_SECTION}.styles.tooltip.float`, 'Float') },
+  { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.tooltip.fade`, 'Fade') },
+  { value: 'scale', text: getMessage(`${ANIMATIONS_SECTION}.styles.tooltip.scale`, 'Scale') },
+];
 
 function AnimationsOptions() {
   const [resetTick, setResetTick] = useState(0);
@@ -99,63 +154,6 @@ function AnimationsOptions() {
     setResetTick((prev) => prev + 1);
     toast(getMessage(`${ANIMATIONS_SECTION}.reset_toast`, 'Animations restored to defaults'));
   }, []);
-  const motionStyleItems = [
-    { value: 'default', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.default`, 'Default') },
-    { value: 'spring', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.spring`, 'Spring') },
-    { value: 'smooth', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.smooth`, 'Smooth') },
-    { value: 'snappy', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.snappy`, 'Snappy') },
-    { value: 'linear', text: getMessage(`${ANIMATIONS_SECTION}.styles.motion.linear`, 'Linear') },
-  ];
-
-  const backgroundTransitionStyles = [
-    { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.background_transition.fade`, 'Fade') },
-    { value: 'zoom', text: getMessage(`${ANIMATIONS_SECTION}.styles.background_transition.zoom`, 'Soft zoom') },
-    { value: 'slide', text: getMessage(`${ANIMATIONS_SECTION}.styles.background_transition.slide`, 'Slide') },
-  ];
-
-  const hoverStyles = [
-    { value: 'tilt', text: getMessage(`${ANIMATIONS_SECTION}.styles.hover.tilt`, 'Tilt') },
-    { value: 'pulse', text: getMessage(`${ANIMATIONS_SECTION}.styles.hover.pulse`, 'Pulse') },
-    { value: 'spin', text: getMessage(`${ANIMATIONS_SECTION}.styles.hover.spin`, 'Spin') },
-  ];
-
-  const rippleStyles = [
-    { value: 'ripple', text: getMessage(`${ANIMATIONS_SECTION}.styles.ripple.ripple`, 'Ripple') },
-    { value: 'flash', text: getMessage(`${ANIMATIONS_SECTION}.styles.ripple.flash`, 'Flash') },
-    { value: 'ring', text: getMessage(`${ANIMATIONS_SECTION}.styles.ripple.ring`, 'Ring') },
-  ];
-
-  const bounceStyles = [
-    { value: 'bounce', text: getMessage(`${ANIMATIONS_SECTION}.styles.bounce.bounce`, 'Bounce') },
-    { value: 'squeeze', text: getMessage(`${ANIMATIONS_SECTION}.styles.bounce.squeeze`, 'Squeeze') },
-    { value: 'twist', text: getMessage(`${ANIMATIONS_SECTION}.styles.bounce.twist`, 'Twist') },
-  ];
-
-  const clearStyles = [
-    { value: 'smash', text: getMessage(`${ANIMATIONS_SECTION}.styles.clear.smash`, 'Smash') },
-    { value: 'shrink', text: getMessage(`${ANIMATIONS_SECTION}.styles.clear.shrink`, 'Shrink') },
-    { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.clear.fade`, 'Fade') },
-  ];
-
-  const dropdownStyles = [
-    { value: 'auto', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.auto`, 'Auto') },
-    { value: 'pop', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.pop`, 'Pop') },
-    { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.fade`, 'Fade') },
-    { value: 'slide', text: getMessage(`${ANIMATIONS_SECTION}.styles.dropdown.slide`, 'Slide') },
-  ];
-
-  const uploadEnterStyles = [
-    { value: 'pop', text: getMessage(`${ANIMATIONS_SECTION}.styles.upload_enter.pop`, 'Pop') },
-    { value: 'slide', text: getMessage(`${ANIMATIONS_SECTION}.styles.upload_enter.slide`, 'Slide up') },
-    { value: 'scale', text: getMessage(`${ANIMATIONS_SECTION}.styles.upload_enter.scale`, 'Scale in') },
-  ];
-
-  const tooltipStyles = [
-    { value: 'float', text: getMessage(`${ANIMATIONS_SECTION}.styles.tooltip.float`, 'Float') },
-    { value: 'fade', text: getMessage(`${ANIMATIONS_SECTION}.styles.tooltip.fade`, 'Fade') },
-    { value: 'scale', text: getMessage(`${ANIMATIONS_SECTION}.styles.tooltip.scale`, 'Scale') },
-  ];
-
   return (
     <div className="animations-page" key={resetTick}>
       <AnimationGroup

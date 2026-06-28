@@ -5,31 +5,12 @@ import { Slider } from 'components/Form/Settings';
 import values from 'utils/data/slider_values.json';
 import EventBus from 'utils/eventbus';
 import { backgroundImageEffects } from '../optionTypes';
+import { FILTER_DEFAULTS, parseFilterList, resolveIsDarkTheme } from '../../api/backgroundUtils';
 
 const FILTERS_STORAGE_KEY = 'backgroundFilters';
 const LEGACY_FILTER_KEY = 'backgroundFilter';
 const LEGACY_AMOUNT_KEY = 'backgroundFilterAmount';
 const FILTER_AMOUNT_PREFIX = 'backgroundFilterAmount.';
-const FILTER_DEFAULTS = {
-  grayscale: 0,
-  sepia: 0,
-  invert: 0,
-  saturate: 100,
-  contrast: 100,
-};
-
-const parseFilterList = (value) => {
-  if (!value) {
-    return [];
-  }
-  try {
-    const parsed = JSON.parse(value);
-    if (Array.isArray(parsed)) {
-      return parsed.filter(Boolean);
-    }
-  } catch {}
-  return [];
-};
 
 const getInitialSelectedFilters = () => {
   const stored = localStorage.get(FILTERS_STORAGE_KEY);
@@ -41,19 +22,6 @@ const getInitialSelectedFilters = () => {
     return [legacyFilter];
   }
   return [];
-};
-
-const resolveIsDarkTheme = () => {
-  const storedTheme = localStorage.get('theme');
-  if (storedTheme === 'dark') {
-    return true;
-  }
-  if (storedTheme === 'light') {
-    return false;
-  }
-  return Boolean(
-    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
 };
 
 const EffectsSettings = () => {

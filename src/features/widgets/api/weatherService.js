@@ -63,9 +63,11 @@ const getFallbackTimezone = () => {
 
 export const normalizeText = (value) => (typeof value === 'string' ? value.trim() : '');
 
+const pickFirstText = (...values) => values.map(normalizeText).find(Boolean) || '';
+
 const buildLocationDisplay = (location) => {
-  const district = normalizeText(location.admin3) || normalizeText(location.admin2);
-  const city = normalizeText(location.admin2) || normalizeText(location.admin1) || normalizeText(location.name);
+  const district = pickFirstText(location.admin3, location.admin2);
+  const city = pickFirstText(location.admin2, location.admin1, location.name);
   const primary = district || city || normalizeText(location.name);
 
   const secondaryParts = [];
@@ -128,8 +130,6 @@ export const fetchJson = async (url, { signal, headers } = {}) => {
   }
   return resp.json();
 };
-
-const pickFirstText = (...values) => values.map(normalizeText).find(Boolean) || '';
 
 const normalizeOpenMeteoReverse = (payload) => {
   if (!payload) return null;

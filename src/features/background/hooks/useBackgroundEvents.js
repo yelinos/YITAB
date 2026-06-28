@@ -28,9 +28,13 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
 
       // Check if refresh needed
       const type = localStorage.get('backgroundType');
+      const customBgList = localStorage.getObject('customBackground', []);
+      const currentCustomUrl = Array.isArray(customBgList) && customBgList.length > 0
+        ? customBgList[Math.floor(Math.random() * customBgList.length)]
+        : null;
       const needsRefresh =
         type !== backgroundData.type ||
-        (backgroundData.type === 'custom' && localStorage.get('customBackground') !== backgroundData.url);
+        (backgroundData.type === 'custom' && currentCustomUrl !== backgroundData.url);
 
       if (needsRefresh) refreshBackground();
     };

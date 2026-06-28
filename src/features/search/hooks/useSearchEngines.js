@@ -3,7 +3,7 @@ import EventBus from 'utils/eventbus';
 import { local as localStorage } from 'utils/storage';
 
 import searchEngines from '../search_engines.json';
-import { readScreenScale } from '../layout/utils';
+import { readScreenScale, getEnginesForMode } from '../layout/utils';
 
 const getEngineStorageKey = (mode) => {
   switch (mode) {
@@ -15,14 +15,6 @@ const getEngineStorageKey = (mode) => {
       return 'searchEngine';
   }
 };
-
-const getEnginesForMode = (mode) =>
-  searchEngines.filter((engine) => {
-    if (!engine.types) {
-      return true;
-    }
-    return engine.types.includes(mode);
-  });
 
 const resolveSearchEngine = (id, mode = 'web') => {
   const available = getEnginesForMode(mode);
@@ -190,4 +182,3 @@ export default function useSearchEngines({
     getEnginesForMode,
   };
 }
-

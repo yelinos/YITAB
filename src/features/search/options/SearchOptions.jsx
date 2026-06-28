@@ -7,8 +7,9 @@ import EventBus from 'utils/eventbus';
 import { local as localStorage } from 'utils/storage';
 
 import searchEngines from '../search_engines.json';
+import { SEARCH_SECTION } from '../constants';
+import { getEnginesForMode } from '../layout/utils';
 
-const SEARCH_SECTION = 'modals.main.settings.sections.search';
 const SEARCH_ENGINE_LAYOUT_KEY = 'searchEngineLayout';
 
 const resolveSearchEngineLayoutKey = (mode) => {
@@ -68,14 +69,6 @@ const SearchStyleEntry = ({ onOpenSearchStyle = () => {}, final = false }) => (
     </Action>
   </Row>
 );
-
-// Filter engines by mode type
-const getEnginesForMode = (mode) => {
-  return searchEngines.filter((engine) => {
-    if (!engine.types) return true;
-    return engine.types.includes(mode);
-  });
-};
 
 const SearchEngineLayoutOptions = ({ final = false, mode }) => (
   <SearchEngineLayoutOptionsInternal final={final} mode={mode} />

@@ -7,43 +7,43 @@ const COLOUR_MODES = ['custom', 'random_colour', 'random_gradient'];
 
 const resolveBackgroundType = () => {
   const storedType = localStorage.get('backgroundType');
-
-  if (storedType === 'random_colour' || storedType === 'random_gradient') {
-    localStorage.set('backgroundType', 'colour');
-    localStorage.set('backgroundColourMode', storedType);
-    return 'colour';
-  }
-
-  if (!storedType || storedType === 'photo_pack') {
-    localStorage.set('backgroundType', 'custom');
-    return 'custom';
-  }
-
-  if (storedType === 'colour' && !COLOUR_MODES.includes(localStorage.get('backgroundColourMode'))) {
-    localStorage.set('backgroundColourMode', 'custom');
-  }
-
+  if (!storedType || storedType === 'photo_pack') return 'custom';
+  if (storedType === 'random_colour' || storedType === 'random_gradient') return 'colour';
   return storedType;
 };
 
 const getColourMode = () => {
   const storedMode = localStorage.get('backgroundColourMode');
-  if (COLOUR_MODES.includes(storedMode)) {
-    return storedMode;
-  }
-
-  localStorage.set('backgroundColourMode', 'custom');
+  if (COLOUR_MODES.includes(storedMode)) return storedMode;
   return 'custom';
 };
+
+const migrateLegacyBackgroundSettings = () => {
+  const storedType = localStorage.get('backgroundType');
+
+  if (storedType === 'random_colour' || storedType === 'random_gradient') {
+    localStorage.set('backgroundType', 'colour');
+    localStorage.set('backgroundColourMode', storedType);
+  } else if (!storedType || storedType === 'photo_pack') {
+    localStorage.set('backgroundType', 'custom');
+  }
+
+  if (localStorage.get('backgroundType') === 'colour' && !COLOUR_MODES.includes(localStorage.get('backgroundColourMode'))) {
+    localStorage.set('backgroundColourMode', 'custom');
+  }
+
+  if (!COLOUR_MODES.includes(localStorage.get('backgroundColourMode'))) {
+    localStorage.set('backgroundColourMode', 'custom');
+  }
+};
+
+migrateLegacyBackgroundSettings();
 
 /**
  * Gets background data based on current configuration
  */
 export async function getBackgroundData() {
-  if (localStorage.get('offlineMode') !== 'true') {
-    localStorage.set('offlineMode', 'true');
-  }
-  const isOffline = true;
+  const isOffline = localStorage.get('offlineMode') === 'true';
 
   const type = resolveBackgroundType();
 

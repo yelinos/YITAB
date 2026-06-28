@@ -631,3 +631,19 @@ commit 信息:
 
 备注: `./node_modules/.bin/vite build` 构建通过;单文件行数 ≤600 行;仓库源码中无直接 console.* 调用与裸 localStorage.getItem/setItem/removeItem。已提交: 214d742 refactor(settings,storage): split load.js, add storage/logger wrappers, migrate raw Storage and URLs
 
+完成时间: 2026-06-28
+完成任务:
+1. 修复首次启动、Firefox 后台注册及扩展主页/设置页出现的 critical error。
+2. 提交当前源码，commit 信息包含日期。
+
+主要变更:
+- `src/utils/settings/settingsStorage.js`: 补齐安全的 `clear` 接口，恢复首次初始化。
+- `manifest/firefox.json`: 使用 Firefox 支持的 `background.scripts` 注册后台脚本。
+- `src/features/search/`: 集中搜索公共常量与引擎筛选逻辑，修复主页和设置页缺失符号导致的运行时崩溃。
+- `src/features/background/`、`src/features/settings/`、`src/features/icons/`、`src/features/widgets/`: 纳入当前已验证的功能整理与修复。
+- `project-design/ARCHITECTURE.md`、`project-design/MODULE_DESIGN.md`: 同步后台注册、存储和搜索模块设计。
+
+备注: `npm run build` 构建通过；使用隔离 Edge 实际加载 `build/chrome`，主页、设置主页、搜索引擎子页和搜索样式子页均正常。提交排除 `.claude`、`node_modules` 和 `dist` 本地/构建残留。
+
+commit 信息:
+- fix: 2026-06-28 修复扩展加载与设置功能

@@ -98,7 +98,7 @@
       "translate"
     ],
     "translateToEn": "https://www.youdao.com/result?word={query}&lang=en",
-    "translateToZh": "https://www.youdao.com/result?word={query}&lang=en"
+    "translateToZh": "https://www.youdao.com/result?word={query}&lang=zh"
   },
   {
     "id": "iciba",
@@ -107,6 +107,6 @@
       "translate"
     ],
     "translateToEn": "https://www.iciba.com/translate?w={query}",
-    "translateToZh": "https://www.iciba.com/translate?w={query}"
+    "translateToZh": "https://www.iciba.com/translate?w={query}&lang=zh"
   }
 ]

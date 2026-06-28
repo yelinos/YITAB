@@ -9,25 +9,8 @@ import values from 'utils/data/slider_values.json';
 
 import './searchStyleOptions.scss';
 
-const SEARCH_SECTION = 'modals.main.settings.sections.search';
-
-// 与 Search.jsx 保持一致的常量
-const SEARCH_SIZE_DEFAULT = 100;
-const SEARCH_SIZE_MIN = 50;
-const SEARCH_SIZE_MAX = 300;
-const SEARCH_LENGTH_MIN = 200;
-const SEARCH_LENGTH_MAX_FALLBACK = 800;
-
-// 动态计算最大长度（与 Search.jsx 保持一致）
-const getMaxSearchLength = (searchScale = 1) => {
-  if (typeof window === 'undefined') {
-    return SEARCH_LENGTH_MAX_FALLBACK;
-  }
-  const viewportWidth =
-    window.innerWidth || document.documentElement?.clientWidth || SEARCH_LENGTH_MAX_FALLBACK;
-  const safeScale = Number.isFinite(searchScale) && searchScale > 0 ? searchScale : 1;
-  return Math.max(SEARCH_LENGTH_MIN, Math.floor(viewportWidth / safeScale));
-};
+import { SEARCH_SECTION } from '../constants';
+import { getMaxSearchLength, SEARCH_SIZE_DEFAULT, SEARCH_SIZE_MIN, SEARCH_SIZE_MAX, SEARCH_LENGTH_MIN, SEARCH_LENGTH_MAX_FALLBACK } from '../layout/utils';
 
 // 搜索栏预设样式 - 每个预设都有独特的视觉风格
 // 包含：基础样式、动画效果、边框效果、文字效果、选中指示器样式

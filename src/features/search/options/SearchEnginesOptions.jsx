@@ -6,18 +6,9 @@ import { MdCameraAlt, MdPublic, MdTranslate } from 'react-icons/md';
 import { Row, Content, Action } from 'components/Layout/Settings/Item';
 import { Dropdown } from 'components/Form/Settings';
 
-import searchEngines from '../search_engines.json';
+import { SEARCH_SECTION } from '../constants';
+import { getEnginesForMode } from '../layout/utils';
 import { SearchEngineLayoutOptions } from './SearchOptions';
-
-const SEARCH_SECTION = 'modals.main.settings.sections.search';
-
-// Filter engines by mode type
-const getEnginesForMode = (mode) => {
-  return searchEngines.filter((engine) => {
-    if (!engine.types) return true;
-    return engine.types.includes(mode);
-  });
-};
 
 const ENGINE_MODES = [
   {

@@ -26,6 +26,7 @@
 - 对外接口:
   - `applyBootSettings`, `loadSettings`, `applyAnimationSettings`.
   - `setDefaultSettings`, `importSettings`, `exportSettings`.
+  - `settingsStorage` 提供安全的 `get`、`set`、`remove`、`clear` 与对象读写接口；首次初始化通过 `clear` 清理旧配置后写入默认设置。
 - 依赖关系:
   - `src/utils/settings/*.js` 与 `src/utils/data/*.json`.
 
@@ -55,6 +56,8 @@
   - 选择“浏览器默认”时,前端发送 `{ type: 'search', query, openInNewTab }` 给后台脚本,由后台调用浏览器默认搜索引擎。
 - 关键组件/Hook:
   - `Search.jsx`、`useSearchLayout`、`useSearchEngines`、`useSearchStyle`。
+  - `useSearchEngines` 按模式分别使用 `searchEngine`、`imageEngine`、`translateEngine` 存储当前引擎，并在模式切换或设置刷新时重新解析可用引擎。
+  - `constants.js` 集中维护搜索尺寸、位置、布局及设置文案命名空间等跨组件常量。
 - 搜索栏样式预设:
   - `useSearchStyle` 根据 `localStorage.searchStylePreset` 在根 div 上拼接 `searchPreset-<id>` 类名。
   - `SearchStyleOptions.jsx:SEARCH_PRESETS` 登记可选样式(含 `default`/`aurora`/`neon`/`candy`/`minimal`/`endfield`)。
