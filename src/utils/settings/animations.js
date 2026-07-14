@@ -1,4 +1,3 @@
-import { setVarIfChanged } from './domUtils';
 import { settingsStorage } from './settingsStorage';
 import { parseBool, parseNumber } from './normalize';
 

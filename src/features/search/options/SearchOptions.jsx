@@ -6,7 +6,6 @@ import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
 import { local as localStorage } from 'utils/storage';
 
-import searchEngines from '../search_engines.json';
 import { SEARCH_SECTION } from '../constants';
 import { getEnginesForMode } from '../layout/utils';
 

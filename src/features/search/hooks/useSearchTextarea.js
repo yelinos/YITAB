@@ -35,12 +35,6 @@ export default function useSearchTextarea({
     return id;
   }, []);
 
-  const getScreenScale = useCallback(() => {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue('--screen-scale');
-    const scale = Number(raw);
-    return Number.isFinite(scale) && scale > 0 ? scale : 1;
-  }, []);
-
   const handleSearchInput = useCallback((event) => {
     setSearchValue(event.target.value);
   }, []);
@@ -197,7 +191,15 @@ export default function useSearchTextarea({
     expandStateRef.current = { offset: upwardOffset, height: newHeight };
     setExpandOffset(upwardOffset);
     setTextareaHeight(newHeight);
-  }, [searchHeight, multilineEnabled, searchScale, resetTextareaExpansion, ensureTextareaMirror]);
+  }, [
+    searchHeight,
+    multilineEnabled,
+    searchScale,
+    searchStackRef,
+    textareaRef,
+    resetTextareaExpansion,
+    ensureTextareaMirror,
+  ]);
 
   // 监听搜索值变化，自动调整高度
   useEffect(() => {
@@ -205,12 +207,16 @@ export default function useSearchTextarea({
   }, [searchValue, calculateTextareaHeight]);
 
   useEffect(() => {
+    const rafIds = pendingRafIds.current;
+    const timeoutIds = pendingTimeoutIds.current;
+    const collapseBlocks = collapseBlocksRef.current;
+
     return () => {
-      pendingRafIds.current.forEach(cancelAnimationFrame);
-      pendingRafIds.current.clear();
-      pendingTimeoutIds.current.forEach(clearTimeout);
-      pendingTimeoutIds.current.clear();
-      collapseBlocksRef.current.forEach((block) => block.remove?.());
+      rafIds.forEach(cancelAnimationFrame);
+      rafIds.clear();
+      timeoutIds.forEach(clearTimeout);
+      timeoutIds.clear();
+      collapseBlocks.forEach((block) => block.remove?.());
       collapseBlocksRef.current = [];
       if (textareaMirrorRef.current) {
         textareaMirrorRef.current.remove();
@@ -222,13 +228,14 @@ export default function useSearchTextarea({
   // 监听多行模式开关变化，确保在 DOM 更新后重新计算高度
   useEffect(() => {
     if (multilineEnabled && searchValue) {
+      const rafIds = pendingRafIds.current;
       // 使用 requestAnimationFrame 确保在 DOM 更新（wrap 属性变化）后再计算
       const rafId = registerRaf(() => {
         calculateTextareaHeight();
       });
       return () => {
         cancelAnimationFrame(rafId);
-        pendingRafIds.current.delete(rafId);
+        rafIds.delete(rafId);
       };
     }
   }, [multilineEnabled, searchValue, calculateTextareaHeight, registerRaf]);
@@ -251,7 +258,14 @@ export default function useSearchTextarea({
         runSearch(value);
       }
     }
-  }, [searchValue, runSearch, calculateTextareaHeight, multilineEnabled, registerTimeout]);
+  }, [
+    searchValue,
+    runSearch,
+    calculateTextareaHeight,
+    multilineEnabled,
+    registerTimeout,
+    textareaRef,
+  ]);
 
   // 创建积木坍塌碎裂效果
   const createCollapseEffect = useCallback((x, y) => {
@@ -327,7 +341,7 @@ export default function useSearchTextarea({
     }
     setSearchValue('');
     resetTextareaExpansion(true);
-  }, [createCollapseEffect, resetTextareaExpansion]);
+  }, [createCollapseEffect, resetTextareaExpansion, textareaRef]);
 
   return {
     searchValue,

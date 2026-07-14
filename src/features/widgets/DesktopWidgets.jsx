@@ -1,9 +1,10 @@
-import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCheck, MdDragIndicator } from 'react-icons/md';
 
 import EventBus from 'utils/eventbus';
 import variables from 'config/variables';
+import { DESKTOP_WIDGETS_LAYOUT_EVENT, SEARCH_COMPONENTS_SELECTOR } from 'config/domContracts';
 import { local as localStorage } from 'utils/storage';
 
 import DesktopWidgetFrame from './components/DesktopWidgetFrame';
@@ -41,7 +42,7 @@ const readSearchRect = (metrics) => {
   if (localStorage.get('searchBar') === 'false') {
     return null;
   }
-  const el = document.querySelector('.searchComponents');
+  const el = document.querySelector(SEARCH_COMPONENTS_SELECTOR);
   if (!el) return null;
   return screenRectToUnscaledRect(el.getBoundingClientRect(), metrics);
 };
@@ -121,7 +122,7 @@ const DesktopWidgets = memo(function DesktopWidgets() {
   }, [layout]);
 
   const emitLayout = useCallback((next) => {
-    EventBus.emitBuffered('desktop-widgets-layout', next);
+    EventBus.emitBuffered(DESKTOP_WIDGETS_LAYOUT_EVENT, next);
   }, []);
 
   const ensureLayout = useCallback(() => {

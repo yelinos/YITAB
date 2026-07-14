@@ -4,6 +4,8 @@ import path from 'path';
 import fs from 'fs';
 import progress from 'vite-plugin-progress';
 
+const ROOT_DIR = import.meta.dirname;
+
 const prepareBuilds = ({ enabled }) => ({
   name: 'prepareBuilds',
   closeBundle() {
@@ -11,8 +13,8 @@ const prepareBuilds = ({ enabled }) => ({
       return;
     }
 
-    const buildDir = path.resolve(__dirname, './build');
-    const distDir = path.resolve(__dirname, './dist');
+    const buildDir = path.resolve(ROOT_DIR, './build');
+    const distDir = path.resolve(ROOT_DIR, './dist');
     if (!fs.existsSync(distDir)) {
       return;
     }
@@ -24,14 +26,14 @@ const prepareBuilds = ({ enabled }) => ({
       const outDir = path.resolve(buildDir, browser);
       fs.mkdirSync(outDir, { recursive: true });
 
-      fs.copyFileSync(path.resolve(__dirname, manifestFile), path.resolve(outDir, './manifest.json'));
+      fs.copyFileSync(path.resolve(ROOT_DIR, manifestFile), path.resolve(outDir, './manifest.json'));
       fs.copyFileSync(
-        path.resolve(__dirname, './manifest/background.js'),
+        path.resolve(ROOT_DIR, './manifest/background.js'),
         path.resolve(outDir, './background.js'),
       );
 
       if (includeLocales) {
-        fs.cpSync(path.resolve(__dirname, './manifest/_locales'), path.resolve(outDir, './_locales'), {
+        fs.cpSync(path.resolve(ROOT_DIR, './manifest/_locales'), path.resolve(outDir, './_locales'), {
           recursive: true,
         });
       }
@@ -54,7 +56,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react(), prepareBuilds({ enabled: shouldPrepareBuilds }), progress()],
     server: { open: true, hmr: { protocol: 'ws', host: 'localhost' } },
     build: {
-      target: 'esnext', // Use modern JavaScript features
+      target: 'es2022',
       minify: isProd ? 'esbuild' : false,
       sourcemap: !isProd,
       rollupOptions: {
@@ -66,15 +68,15 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       extensions: ['.js', '.jsx'],
       alias: {
-        '@': path.resolve(__dirname, './src'),
-        i18n: path.resolve(__dirname, './src/i18n'),
-        components: path.resolve(__dirname, './src/components'),
-        config: path.resolve(__dirname, './src/config'),
-        features: path.resolve(__dirname, './src/features'),
-        lib: path.resolve(__dirname, './src/lib'),
-        scss: path.resolve(__dirname, './src/scss'),
-        translations: path.resolve(__dirname, './src/i18n/locales'),
-        utils: path.resolve(__dirname, './src/utils'),
+        '@': path.resolve(ROOT_DIR, './src'),
+        i18n: path.resolve(ROOT_DIR, './src/i18n'),
+        components: path.resolve(ROOT_DIR, './src/components'),
+        config: path.resolve(ROOT_DIR, './src/config'),
+        features: path.resolve(ROOT_DIR, './src/features'),
+        lib: path.resolve(ROOT_DIR, './src/lib'),
+        scss: path.resolve(ROOT_DIR, './src/scss'),
+        translations: path.resolve(ROOT_DIR, './src/i18n/locales'),
+        utils: path.resolve(ROOT_DIR, './src/utils'),
       },
     },
     css: { preprocessorOptions: { scss: { api: 'modern-compiler' } } },

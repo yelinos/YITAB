@@ -9,13 +9,13 @@ import './settingsLauncher.scss';
 
 const loadMainModal = () => import('components/Elements/MainModal/Main');
 const MainModal = lazy(loadMainModal);
+const loadSettingsView = () => import('./views/Settings');
+const SettingsView = lazy(loadSettingsView);
 const loadReactModal = () => import('react-modal');
 const Modal = lazy(async () => {
   const mod = await loadReactModal();
   return { default: mod.default };
 });
-const loadToastHost = () => import('./ToastHost');
-const ToastHost = lazy(loadToastHost);
 
 export default function SettingsLauncher() {
   const [open, setOpen] = useState(false);
@@ -121,7 +121,7 @@ export default function SettingsLauncher() {
     }
     preloadedRef.current = true;
     loadMainModal();
-    loadToastHost();
+    loadSettingsView();
     loadReactModal();
   }, []);
 
@@ -145,32 +145,29 @@ export default function SettingsLauncher() {
         </Tooltip>
       </div>
       {mountModal ? (
-        <>
-          <Suspense fallback={null}>
-            <ToastHost />
-          </Suspense>
-          <Suspense fallback={null}>
-            <Modal
-              closeTimeoutMS={300}
-              id="modal"
-              onRequestClose={() => setOpen(false)}
-              isOpen={open}
-              className={`Modal mainModal settingsModal${isPeeking ? ' settings-peeking' : ''}`}
-              overlayClassName={`Overlay settingsOverlay${isPeeking ? ' settings-peeking' : ''}`}
-              ariaHideApp={false}
+        <Suspense fallback={null}>
+          <Modal
+            closeTimeoutMS={300}
+            id="modal"
+            onRequestClose={() => setOpen(false)}
+            isOpen={open}
+            className={`Modal mainModal settingsModal${isPeeking ? ' settings-peeking' : ''}`}
+            overlayClassName={`Overlay settingsOverlay${isPeeking ? ' settings-peeking' : ''}`}
+            ariaHideApp={false}
+          >
+            <Suspense
+              fallback={
+                <div className="settingsModalLoading">
+                  {variables.getMessage('modals.main.loading') || 'Loading...'}
+                </div>
+              }
             >
-              <Suspense
-                fallback={
-                  <div className="settingsModalLoading">
-                    {variables.getMessage('modals.main.loading') || 'Loading...'}
-                  </div>
-                }
-              >
-                <MainModal modalClose={() => setOpen(false)} />
-              </Suspense>
-            </Modal>
-          </Suspense>
-        </>
+              <MainModal modalClose={() => setOpen(false)}>
+                <SettingsView />
+              </MainModal>
+            </Suspense>
+          </Modal>
+        </Suspense>
       ) : null}
     </>
   );

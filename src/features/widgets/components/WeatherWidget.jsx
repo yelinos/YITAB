@@ -71,7 +71,12 @@ const readWeatherCache = async () => {
   if (!localStorage.isAvailable()) return null;
   const sessionId = await resolveWeatherSessionId();
   const cached = localStorage.getObject(WEATHER_CACHE_KEY, null);
-  if (!cached || !sessionId || cached.sessionId !== sessionId) {
+  if (
+    !cached
+    || !sessionId
+    || cached.sessionId !== sessionId
+    || cached.languageCode !== variables.languagecode
+  ) {
     localStorage.remove(WEATHER_CACHE_KEY);
     return null;
   }
@@ -82,7 +87,11 @@ const writeWeatherCache = async (data) => {
   if (!localStorage.isAvailable()) return;
   const sessionId = await resolveWeatherSessionId();
   if (!sessionId) return;
-  localStorage.setObject(WEATHER_CACHE_KEY, { sessionId, data });
+  localStorage.setObject(WEATHER_CACHE_KEY, {
+    sessionId,
+    languageCode: variables.languagecode,
+    data,
+  });
 };
 
 const clearWeatherCache = () => {
@@ -167,18 +176,26 @@ const WeatherWidget = memo(function WeatherWidget() {
     };
   }, [runFetch]);
 
-  const locationLabel = useMemo(() => buildLocationLabel(state.data?.location), [state.data?.location]);
+  const weatherData = state.data;
+  const currentWeather = weatherData?.current;
+  const locationLabel = useMemo(
+    () => buildLocationLabel(weatherData?.location),
+    [weatherData?.location],
+  );
   const visual = useMemo(
-    () => getWeatherVisual(state.data?.current?.conditionText),
-    [state.data?.current?.conditionText],
+    () => getWeatherVisual(
+      currentWeather?.conditionText,
+      currentWeather?.weatherCode,
+    ),
+    [currentWeather],
   );
   const Icon = visual.Icon;
-  const temperature = state.data?.current?.temperature;
-  const humidity = state.data?.current?.humidity;
-  const windSpeed = state.data?.current?.windSpeed;
-  const windLabel = state.data?.current?.windLabel;
-  const highTemp = state.data?.daily?.[0]?.tempMax;
-  const lowTemp = state.data?.daily?.[0]?.tempMin;
+  const temperature = currentWeather?.temperature;
+  const humidity = currentWeather?.humidity;
+  const windSpeed = currentWeather?.windSpeed;
+  const windLabel = currentWeather?.windLabel;
+  const highTemp = weatherData?.daily?.[0]?.tempMax;
+  const lowTemp = weatherData?.daily?.[0]?.tempMin;
   const tempText = Number.isFinite(temperature) ? `${Math.round(temperature)}°` : '--';
   const highText = Number.isFinite(highTemp) ? `${Math.round(highTemp)}°` : '--';
   const lowText = Number.isFinite(lowTemp) ? `${Math.round(lowTemp)}°` : '--';
@@ -260,7 +277,7 @@ const WeatherWidget = memo(function WeatherWidget() {
         }}
         role="button"
         tabIndex={0}
-        aria-label={variables.getMessage('widgets.weather.detail.subtitle') || '打开天气详情'}
+        aria-label={variables.getMessage('widgets.weather.open_detail')}
         onClick={handleOpenDetail}
         onKeyDown={handleWidgetKeyDown}
       >

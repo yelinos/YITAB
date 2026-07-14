@@ -25,6 +25,7 @@ import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import ErrorBoundary from './app/ErrorBoundary';
 import variables from './config/variables';
+import ToastHost from './features/settings/ToastHost';
 import { applyBootSettings } from './utils/settings';
 
 import 'react-toastify/dist/ReactToastify.css';
@@ -41,6 +42,7 @@ if (container) {
   const root = createRoot(container);
   root.render(
     <ErrorBoundary>
+      <ToastHost />
       <App />
     </ErrorBoundary>,
   );

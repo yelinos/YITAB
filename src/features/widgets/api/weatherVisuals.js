@@ -7,6 +7,7 @@ import {
   WiSnowflakeCold,
   WiThunderstorm,
 } from 'react-icons/wi';
+import variables from 'config/variables';
 
 const THEMES = {
   sunny: {
@@ -60,23 +61,48 @@ const build = (label, Icon, themeKey) => ({
   ...THEMES[themeKey],
 });
 
-const getWeatherVisual = (conditionText) => {
+const getThemeFromCode = (weatherCode) => {
+  const code = Number(weatherCode);
+  if (!Number.isFinite(code)) return '';
+  if ([95, 96, 99].includes(code)) return 'thunder';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snowy';
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'rainy';
+  if ([45, 48].includes(code)) return 'foggy';
+  if ([1, 2].includes(code)) return 'cloudy';
+  if (code === 3) return 'cloudy';
+  if (code === 0) return 'sunny';
+  return '';
+};
+
+const getWeatherVisual = (conditionText, weatherCode) => {
   const raw = typeof conditionText === 'string' ? conditionText.trim() : '';
-  const text = raw.replace(/\s+/g, '');
+  const text = raw.replace(/\s+/g, '').toLowerCase();
+  const codeTheme = getThemeFromCode(weatherCode);
+  const label = raw || variables.getMessage('widgets.weather.conditions.unknown');
 
-  if (text.includes('雷')) return build(raw || '雷雨', WiThunderstorm, 'thunder');
-  if (text.includes('雪')) return build(raw || '下雪', WiSnowflakeCold, 'snowy');
-  if (text.includes('雨')) return build(raw || '下雨', WiRain, 'rainy');
-  if (text.includes('雾') || text.includes('霾')) return build(raw || '雾霾', WiFog, 'foggy');
+  if (codeTheme === 'thunder') return build(label, WiThunderstorm, codeTheme);
+  if (codeTheme === 'snowy') return build(label, WiSnowflakeCold, codeTheme);
+  if (codeTheme === 'rainy') return build(label, WiRain, codeTheme);
+  if (codeTheme === 'foggy') return build(label, WiFog, codeTheme);
+  if (codeTheme === 'cloudy') {
+    return build(label, weatherCode === 3 ? WiCloudy : WiDayCloudy, codeTheme);
+  }
+  if (codeTheme === 'sunny') return build(label, WiDaySunny, codeTheme);
 
-  const hasSun = text.includes('晴');
-  const hasCloud = text.includes('多云') || text.includes('云') || text.includes('阴');
+  if (text.includes('雷') || text.includes('thunder')) return build(label, WiThunderstorm, 'thunder');
+  if (text.includes('雪') || text.includes('snow')) return build(label, WiSnowflakeCold, 'snowy');
+  if (text.includes('雨') || text.includes('rain') || text.includes('drizzle')) return build(label, WiRain, 'rainy');
+  if (text.includes('雾') || text.includes('霾') || text.includes('fog')) return build(label, WiFog, 'foggy');
 
-  if (hasSun && hasCloud) return build(raw || '多云', WiDayCloudy, 'cloudy');
-  if (hasCloud) return build(raw || '多云', WiCloudy, 'cloudy');
-  if (hasSun) return build(raw || '晴', WiDaySunny, 'sunny');
+  const hasSun = text.includes('晴') || text.includes('clear') || text.includes('sun');
+  const hasCloud = text.includes('多云') || text.includes('云') || text.includes('阴')
+    || text.includes('cloud') || text.includes('overcast');
 
-  return build(raw || '天气', WiCloudy, 'fallback');
+  if (hasSun && hasCloud) return build(label, WiDayCloudy, 'cloudy');
+  if (hasCloud) return build(label, WiCloudy, 'cloudy');
+  if (hasSun) return build(label, WiDaySunny, 'sunny');
+
+  return build(label, WiCloudy, 'fallback');
 };
 
 export { getWeatherVisual };

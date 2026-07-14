@@ -1,12 +1,11 @@
 import { memo, useState, useRef, useEffect, useCallback } from 'react';
 import './scss/index.scss';
 import ModalTopBar from './components/ModalTopBar';
-import Settings from 'features/settings/views/Settings';
 
 const MIN_WIDTH = 500;
 const MAX_WIDTH = 900;
 
-function MainModal({ modalClose }) {
+function MainModal({ modalClose, children }) {
   // Initial width
   const [width, setWidth] = useState(600);
   const isResizing = useRef(false);
@@ -98,7 +97,7 @@ function MainModal({ modalClose }) {
       />
       <div className="modal-content-wrapper" style={{ width: `${width}px` }}>
         <ModalTopBar onClose={modalClose} />
-        <Settings />
+        {children}
       </div>
     </div>
   );

@@ -1,61 +1,31 @@
-import variables from 'config/variables';
 import { memo, useEffect } from 'react';
-import { toast } from 'react-toastify';
-import { compressAccurately, filetoDataURL } from 'image-conversion';
-import videoCheck from 'features/background/api/videoCheck';
 import { logger } from 'utils/logger';
 
-const FileUpload = memo(({ id, type, accept, loadFunction }) => {
+const readAsText = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
+  reader.onabort = () => reject(new Error('File reading was cancelled'));
+  reader.readAsText(file, 'UTF-8');
+});
+
+const FileUpload = memo(({ id, type, accept, loadFunction, onError }) => {
   useEffect(() => {
     const fileInput = document.getElementById(id);
     if (!fileInput) return;
 
-    const handleChange = (e) => {
+    const handleChange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
 
-      const reader = new FileReader();
-
-      if (type === 'settings') {
-        reader.readAsText(file, 'UTF-8');
-        reader.onload = (e) => {
-          return loadFunction(e.target.result);
-        };
-      } else {
-        // background upload
-        const settingsSize = new TextEncoder().encode(
-          JSON.stringify(localStorage.keys().reduce((acc, key) => {
-            acc[key] = localStorage.get(key);
-            return acc;
-          }, {}))
-        ).length;
-        if (videoCheck(file.type) === true) {
-          if (settingsSize + file.size > 4850000) {
-            return toast(variables.getMessage('toasts.no_storage'));
-          }
-
-          return loadFunction(file);
-        }
-
-        compressAccurately(file, {
-          size: 450,
-          accuracy: 0.9,
-        })
-          .then(async (res) => {
-            if (settingsSize + res.size > 4850000) {
-              return toast(variables.getMessage('toasts.no_storage'));
-            }
-
-            loadFunction({
-              target: {
-                result: await filetoDataURL(res),
-              },
-            });
-          })
-          .catch((error) => {
-            logger.error('Failed to compress background image', error);
-            toast(variables.getMessage('toasts.no_storage') || 'Image processing failed');
-          });
+      try {
+        const payload = type === 'settings' ? await readAsText(file) : file;
+        await loadFunction(payload);
+      } catch (error) {
+        logger.error('Failed to load selected file', error);
+        onError?.(error, file);
+      } finally {
+        e.target.value = '';
       }
     };
 
@@ -66,7 +36,7 @@ const FileUpload = memo(({ id, type, accept, loadFunction }) => {
         fileInput.onchange = null;
       }
     };
-  }, [id, type, loadFunction]);
+  }, [id, type, loadFunction, onError]);
 
   return (
     <input

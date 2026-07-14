@@ -1,4 +1,3 @@
-/* global chrome, browser */
 import { startTransition, useEffect, useRef, useState } from 'react';
 
 const useIconsBookmarks = () => {
@@ -55,4 +54,3 @@ const useIconsBookmarks = () => {
 };
 
 export { useIconsBookmarks as default, useIconsBookmarks };
-

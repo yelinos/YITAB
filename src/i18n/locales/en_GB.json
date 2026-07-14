@@ -481,6 +481,16 @@
   "toasts": {
     "error": "Something went wrong",
     "imported": "Successfully imported",
+    "import_failed": {
+      "read_failed": "Import failed: the file could not be read",
+      "invalid_json": "Import failed: the file is not valid JSON",
+      "invalid_format": "Import failed: invalid backup format",
+      "empty_settings": "Import failed: the backup contains no settings",
+      "unsupported_version": "Import failed: unsupported backup version",
+      "unknown_key": "Import failed: unsupported setting {key}",
+      "invalid_value": "Import failed: invalid value for {key}",
+      "storage_failed": "Import failed: browser storage could not be updated"
+    },
     "no_storage": "Not enough storage",
     "reset": "Reset successfully"
   },
@@ -490,7 +500,13 @@
       "favorites_loading": "Loading favorites…",
       "add_icon": "Add icon",
       "add_bookmark_title": "Add bookmark",
+      "bookmark_url_prompt": "Enter the bookmark URL",
+      "bookmark_title_prompt": "Enter the bookmark title",
+      "bookmark_created": "Bookmark created",
+      "bookmark_create_failed": "Could not create the bookmark. Check the URL.",
       "folder": "Folder",
+      "desktop": "Desktop",
+      "directory": "Directory",
       "link": "Link",
       "unnamed": "Untitled",
       "back": "Back",
@@ -501,11 +517,20 @@
       "folder_expand": "Expand",
       "folder_collapse": "Collapse",
       "folder_open_menu": "Open folder menu",
-      "folder_close_menu": "Close folder menu"
+      "folder_close_menu": "Close folder menu",
+      "page_label": "Page {page}"
     },
     "time": {
       "card_label": "Current time",
-      "clock_label": "Live clock"
+      "clock_label": "Live clock",
+      "periods": {
+        "late_night": "Late night",
+        "early_morning": "Early morning",
+        "morning": "Morning",
+        "noon": "Noon",
+        "afternoon": "Afternoon",
+        "evening": "Evening"
+      }
     },
     "settings": {
       "time_title": "Time widget",
@@ -546,6 +571,42 @@
       "locationing": "Locating",
       "source_cma": "Source: CMA",
       "source_openmeteo": "Source: Open-Meteo",
+      "open_detail": "Open weather details",
+      "wind_label": "{direction} wind {speed}m/s",
+      "wind_speed": "{speed}m/s",
+      "wind_directions": {
+        "n": "N",
+        "ne": "NE",
+        "e": "E",
+        "se": "SE",
+        "s": "S",
+        "sw": "SW",
+        "w": "W",
+        "nw": "NW"
+      },
+      "conditions": {
+        "clear": "Clear",
+        "mainly_clear": "Mainly clear",
+        "partly_cloudy": "Partly cloudy",
+        "overcast": "Overcast",
+        "fog": "Fog",
+        "rime_fog": "Rime fog",
+        "drizzle": "Drizzle",
+        "rain_light": "Light rain",
+        "rain_moderate": "Moderate rain",
+        "rain_heavy": "Heavy rain",
+        "freezing_rain": "Freezing rain",
+        "snow_light": "Light snow",
+        "snow_moderate": "Moderate snow",
+        "snow_heavy": "Heavy snow",
+        "snow_grains": "Snow grains",
+        "rain_showers": "Rain showers",
+        "rain_showers_heavy": "Heavy rain showers",
+        "snow_showers": "Snow showers",
+        "thunderstorm": "Thunderstorm",
+        "thunderstorm_hail": "Thunderstorm with hail",
+        "unknown": "Weather"
+      },
       "detail": {
         "close": "Close",
         "subtitle": "Live weather",

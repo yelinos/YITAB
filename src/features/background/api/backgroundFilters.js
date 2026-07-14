@@ -2,7 +2,6 @@ import { local as localStorage } from 'utils/storage';
 import {
   FILTER_DEFAULTS,
   parseFilterList,
-  resolveEffectiveTheme,
   resolveBrightnessValue,
 } from './backgroundUtils';
 

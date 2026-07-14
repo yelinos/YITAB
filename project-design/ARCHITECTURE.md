@@ -7,7 +7,8 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 ## 技术栈
 
 - Vite 7 + React 19: 前端构建与 UI 渲染
-- Bun/Node: 依赖安装与开发构建
+- Bun 1.3+/Node 20.19+: 依赖安装、测试与开发构建;`bun.lock` 是唯一依赖锁文件
+- ESLint + Bun Test + GitHub Actions: 静态检查、单元测试与持续集成
 - SCSS: 组件与模块样式管理
 - 浏览器扩展 Manifest v3: Chrome/Edge/Firefox 打包规范
 - localStorage: 持久化用户设置与天气会话缓存
@@ -30,16 +31,17 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
   - `scss/`: 全局样式与变量
 - `manifest/`: 浏览器扩展清单与后台脚本
 - `public/`: 静态资源(离线图片与图标)
-- `dist/`: Vite 构建产物
-- `build/`: 浏览器扩展打包产物
+- `dist/`: Vite 构建产物(忽略且不纳入 Git)
+- `build/`: 浏览器扩展打包产物(忽略且不纳入 Git)
 - `project-design/`: 架构、模块设计文档与 `references/` 设计参考图
 - `work-requirements/`: 任务清单与工作日志
 
 ## 运行时架构
 
-- 入口 `src/index.jsx` 设置页面语言,执行启动设置,并渲染 `src/app/App.jsx`。
+- 入口 `src/index.jsx` 设置页面语言,执行启动设置,并渲染全局 `ToastHost` 与 `src/app/App.jsx`。
 - `src/app/App.jsx` 负责懒加载核心功能模块(背景、图标、小组件)并挂载设置入口。
-- 设置系统从 localStorage 读取配置,应用到 CSS 变量与 DOM class。
+- 设置系统从 localStorage 读取配置,应用到 CSS 变量与 DOM class;首次启动只补齐缺失默认项,显式重置才清空设置。
+- 设置备份采用带版本的白名单格式,导入前完成类型/范围校验,写入失败时回滚本次变更。
 - 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置。
 - 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取；Chrome/Edge 通过 Manifest V3 `background.service_worker` 注册，Firefox 通过 `background.scripts` 注册为非持久后台脚本。
 
@@ -55,10 +57,11 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 
 ## 模块关系
 
-- 设置面板写入 localStorage 后,通过 EventBus 触发 `refresh` 事件。
+- 设置面板写入 localStorage 后,通过 EventBus 触发 `refresh` 事件;全局 ToastHost 监听 `toast` 事件。
 - 各功能模块监听 `refresh` 后重新读取设置并更新 UI。
 - 搜索与图标模块通过后台脚本访问浏览器原生搜索/书签 API。
 - 背景与动画模块统一使用 CSS 变量与 class 来控制样式。
+- 跨 feature 使用的 DOM 选择器与布局事件由 `src/config/domContracts.js` 统一定义,避免依赖散落的 class/event 字符串。
 
 ## 数据流与控制流
 
@@ -74,14 +77,16 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 
 ## 构建与打包
 
-- `vite build` 生成 `dist/` 静态资源。
+- Vite 以 ES2022 为语法目标,`vite build` 生成 `dist/` 静态资源。
 - `vite.config.mjs` 内置 `prepareBuilds` 插件,将产物复制到:
   - `build/chrome/` (包含 `manifest/chrome.json` 与本地化文案)
   - `build/firefox/` (包含 `manifest/firefox.json`)
 - `public/` 静态资源会自动合并进 `dist/` 并进入扩展包。
+- `bun run lint`、`bun run test` 与 `bun run build` 构成提交前验证;CI 使用冻结的 `bun.lock` 重复执行三项检查。
 
 ## 约束与规范
 
 - 样式文件按模块拆分,避免单文件过长。
 - `dist/` 与 `build/` 为构建产物,不要手动修改。
 - `dist/` 与 `build/` 已加入 `.gitignore`,默认不纳入版本控制。
+- `node_modules/` 不纳入版本控制,依赖只能通过 `bun.lock` 还原。

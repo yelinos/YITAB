@@ -10,7 +10,12 @@ import values from 'utils/data/slider_values.json';
 import './searchStyleOptions.scss';
 
 import { SEARCH_SECTION } from '../constants';
-import { getMaxSearchLength, SEARCH_SIZE_DEFAULT, SEARCH_SIZE_MIN, SEARCH_SIZE_MAX, SEARCH_LENGTH_MIN, SEARCH_LENGTH_MAX_FALLBACK } from '../layout/utils';
+import {
+  getMaxSearchLength,
+  SEARCH_SIZE_DEFAULT,
+  SEARCH_SIZE_MIN,
+  SEARCH_SIZE_MAX,
+} from '../layout/utils';
 
 // 搜索栏预设样式 - 每个预设都有独特的视觉风格
 // 包含：基础样式、动画效果、边框效果、文字效果、选中指示器样式

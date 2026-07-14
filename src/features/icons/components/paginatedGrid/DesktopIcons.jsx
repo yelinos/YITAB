@@ -3,6 +3,7 @@ import { MdAdd, MdArrowBack, MdBookmarks, MdFolder, MdLink } from 'react-icons/m
 
 import variables from 'config/variables';
 import { GOOGLE_FAVICON_URL_TEMPLATE } from 'config/urls';
+import EventBus from 'utils/eventbus';
 
 const getFaviconUrl = (url) => {
   try {
@@ -21,6 +22,79 @@ const getIconBackgroundColor = (url) => {
   }
   const hue = Math.abs(hash) % 360;
   return `hsl(${hue}, 60%, 94%)`;
+};
+
+const isFirefoxExtension = () => {
+  try {
+    const extensionUrl = globalThis.browser?.runtime?.getURL?.('')
+      || globalThis.chrome?.runtime?.getURL?.('')
+      || '';
+    return extensionUrl.startsWith('moz-extension://');
+  } catch {
+    return false;
+  }
+};
+
+const emitBookmarkToast = (message, type = 'error') => {
+  EventBus.emit('toast', { message, type });
+};
+
+const createFirefoxBookmark = async () => {
+  const rawUrl = window.prompt(
+    variables.getMessage('widgets.desktop.bookmark_url_prompt') || 'Bookmark URL',
+    'https://',
+  );
+  if (!rawUrl?.trim()) return;
+
+  try {
+    const value = rawUrl.trim();
+    const normalizedUrl = /^[a-z][a-z\d+.-]*:/i.test(value) ? value : `https://${value}`;
+    const parsed = new URL(normalizedUrl);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Unsupported URL protocol');
+
+    const title = window.prompt(
+      variables.getMessage('widgets.desktop.bookmark_title_prompt') || 'Bookmark title',
+      parsed.hostname,
+    );
+    if (title === null) return;
+
+    await globalThis.browser.bookmarks.create({
+      title: title.trim() || parsed.hostname,
+      url: parsed.href,
+    });
+    emitBookmarkToast(
+      variables.getMessage('widgets.desktop.bookmark_created') || 'Bookmark created',
+      'success',
+    );
+  } catch {
+    emitBookmarkToast(
+      variables.getMessage('widgets.desktop.bookmark_create_failed') || 'Failed to create bookmark',
+    );
+  }
+};
+
+const openBookmarksManager = async () => {
+  if (isFirefoxExtension() && globalThis.browser?.bookmarks?.create) {
+    await createFirefoxBookmark();
+    return;
+  }
+
+  const url = 'chrome://bookmarks/';
+  const extensionApi = globalThis.browser || globalThis.chrome;
+
+  if (extensionApi?.tabs?.create) {
+    try {
+      const result = extensionApi.tabs.create({ url });
+      if (result && typeof result.then === 'function') {
+        await result;
+      }
+      return;
+    } catch {
+      // Fall through to window.open when the browser rejects an internal URL.
+    }
+  }
+
+  window.open(url, '_blank', 'noopener,noreferrer');
 };
 
 const AppIcon = memo(({ item, size, onNavigate }) => {
@@ -94,7 +168,7 @@ AppIcon.displayName = 'AppIcon';
 const AddButton = memo(({ size }) => {
   const handleClick = useCallback((e) => {
     e.stopPropagation();
-    window.open('chrome://bookmarks/', '_blank');
+    void openBookmarksManager();
   }, []);
 
   const fontSize = Math.max(10, size * 0.18);
@@ -216,4 +290,3 @@ const BackButton = memo(({ size, onBack, label = variables.getMessage('widgets.d
 BackButton.displayName = 'BackButton';
 
 export { AddButton, AppIcon, BackButton, FavoritesIcon, FolderIcon };
-

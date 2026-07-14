@@ -5,6 +5,12 @@ import {
   OPEN_METEO_GEOCODING_BASE_URL,
 } from 'config/urls';
 import { local as localStorage } from 'utils/storage';
+import {
+  getWeatherConditionText,
+  getWeatherLocale,
+  getWindDirectionText,
+  getWindLabel,
+} from './weatherLocale';
 
 const MANUAL_LOCATION_KEY = 'weatherManualLocation';
 const GEOLOCATION_OPTIONS = {
@@ -13,43 +19,10 @@ const GEOLOCATION_OPTIONS = {
   maximumAge: 30 * 60 * 1000,
 };
 
-const OPEN_METEO_WEATHER_CODE_MAP = new Map([
-  [0, '晴'],
-  [1, '晴间多云'],
-  [2, '多云'],
-  [3, '阴'],
-  [45, '雾'],
-  [48, '冻雾'],
-  [51, '毛毛雨'],
-  [53, '小雨'],
-  [55, '中雨'],
-  [56, '冻雨'],
-  [57, '冻雨'],
-  [61, '小雨'],
-  [63, '中雨'],
-  [65, '大雨'],
-  [66, '冻雨'],
-  [67, '冻雨'],
-  [71, '小雪'],
-  [73, '中雪'],
-  [75, '大雪'],
-  [77, '雪粒'],
-  [80, '阵雨'],
-  [81, '阵雨'],
-  [82, '暴雨'],
-  [85, '阵雪'],
-  [86, '阵雪'],
-  [95, '雷暴'],
-  [96, '雷暴伴雹'],
-  [99, '强雷暴'],
-]);
-
 const toNumber = (value) => {
   const num = Number(value);
   return Number.isFinite(num) ? num : null;
 };
-
-const clampNumber = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const isValidCoordinate = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 
@@ -186,10 +159,11 @@ const mergeReverseResults = (primary, fallback) => {
 };
 
 const fetchOpenMeteoReverse = async ({ latitude, longitude, signal }) => {
+  const { apiLanguage } = getWeatherLocale();
   const url = new URL(`${OPEN_METEO_GEOCODING_BASE_URL}/reverse`);
   url.searchParams.set('latitude', latitude);
   url.searchParams.set('longitude', longitude);
-  url.searchParams.set('language', 'zh');
+  url.searchParams.set('language', apiLanguage);
   url.searchParams.set('timezone', 'auto');
   const data = await fetchJson(url, { signal });
   if (!Array.isArray(data?.results) || data.results.length === 0) {
@@ -199,15 +173,16 @@ const fetchOpenMeteoReverse = async ({ latitude, longitude, signal }) => {
 };
 
 const fetchNominatimReverse = async ({ latitude, longitude, signal }) => {
+  const { browserLocale } = getWeatherLocale();
   const url = new URL(NOMINATIM_REVERSE_BASE_URL);
   url.searchParams.set('lat', latitude);
   url.searchParams.set('lon', longitude);
   url.searchParams.set('format', 'jsonv2');
   url.searchParams.set('zoom', '18');
-  url.searchParams.set('accept-language', 'zh-CN');
+  url.searchParams.set('accept-language', browserLocale);
   const data = await fetchJson(url, {
     signal,
-    headers: { 'Accept-Language': 'zh-CN' },
+    headers: { 'Accept-Language': browserLocale },
   });
   return normalizeNominatimReverse(data);
 };
@@ -219,7 +194,7 @@ const fetchReverseGeocode = async ({ latitude, longitude, signal }) => {
   try {
     openMeteo = await fetchOpenMeteoReverse({ latitude, longitude, signal });
   } catch {
-    openMeteo = null;
+    // Nominatim below provides the fallback location.
   }
 
   if (!openMeteo || !openMeteo.admin3) {
@@ -392,20 +367,6 @@ const resolveAutoLocation = async ({ signal }) => {
   return normalized;
 };
 
-const resolveWindDirection = (degrees) => {
-  const deg = toNumber(degrees);
-  if (!Number.isFinite(deg)) return '';
-  const directions = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
-  const index = Math.round(clampNumber(deg, 0, 360) / 45) % directions.length;
-  return directions[index];
-};
-
-const resolveOpenMeteoCondition = (code) => {
-  const numeric = toNumber(code);
-  if (!Number.isFinite(numeric)) return '';
-  return OPEN_METEO_WEATHER_CODE_MAP.get(numeric) || '多云';
-};
-
 const buildOpenMeteoUrl = ({ latitude, longitude, timezone }, { model } = {}) => {
   const url = new URL(OPEN_METEO_FORECAST_BASE_URL);
   url.searchParams.set('latitude', latitude);
@@ -458,7 +419,7 @@ const pickHourlyForecast = (hourly, nowTime, limit = 8) => {
       time,
       temperature: toNumber(hourly?.temperature_2m?.[idx]),
       weatherCode: toNumber(hourly?.weather_code?.[idx]),
-      conditionText: resolveOpenMeteoCondition(hourly?.weather_code?.[idx]),
+      conditionText: getWeatherConditionText(hourly?.weather_code?.[idx]),
       precipitationProbability: toNumber(hourly?.precipitation_probability?.[idx]),
     };
   });
@@ -471,7 +432,7 @@ const parseDailyForecast = (daily) => {
     tempMax: toNumber(daily?.temperature_2m_max?.[index]),
     tempMin: toNumber(daily?.temperature_2m_min?.[index]),
     weatherCode: toNumber(daily?.weather_code?.[index]),
-    conditionText: resolveOpenMeteoCondition(daily?.weather_code?.[index]),
+    conditionText: getWeatherConditionText(daily?.weather_code?.[index]),
     sunrise: daily?.sunrise?.[index],
     sunset: daily?.sunset?.[index],
     precipitationProbability: toNumber(daily?.precipitation_probability_max?.[index]),
@@ -480,8 +441,8 @@ const parseDailyForecast = (daily) => {
 
 const normalizeWeatherData = ({ payload, location, source }) => {
   const current = payload?.current || {};
-  const conditionText = resolveOpenMeteoCondition(current.weather_code);
-  const windDirectionText = resolveWindDirection(current.wind_direction_10m);
+  const conditionText = getWeatherConditionText(current.weather_code);
+  const windDirectionText = getWindDirectionText(current.wind_direction_10m);
   const windSpeed = toNumber(current.wind_speed_10m);
 
   return {
@@ -499,9 +460,10 @@ const normalizeWeatherData = ({ payload, location, source }) => {
       windSpeed,
       windDirection: toNumber(current.wind_direction_10m),
       windDirectionText,
-      windLabel: windSpeed != null
-        ? `${windDirectionText ? `${windDirectionText}风 ` : ''}${windSpeed}m/s`
-        : '',
+      windLabel: getWindLabel({
+        degrees: current.wind_direction_10m,
+        speed: windSpeed,
+      }),
     },
     hourly: pickHourlyForecast(payload?.hourly, current.time || ''),
     daily: parseDailyForecast(payload?.daily),
@@ -566,7 +528,7 @@ export const fetchWeatherBundle = async ({ signal, manualLocation }) => {
         model: 'cma_grapes_global',
         signal,
       });
-    } catch (error) {
+    } catch {
       return fetchOpenMeteoWeather({ location, signal });
     }
   }

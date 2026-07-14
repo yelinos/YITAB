@@ -32,11 +32,8 @@ const resolveInitialBackgroundType = () => {
   return storedType;
 };
 
-const BackgroundOptions = memo(({ onBack, pushToNav }) => {
+const BackgroundOptions = memo(({ pushToNav }) => {
   const [backgroundType, setBackgroundType] = useState(resolveInitialBackgroundType);
-  const [backgroundFilter, setBackgroundFilter] = useState(
-    localStorage.get('backgroundFilter') || 'none',
-  );
 
   // Expand Modal Width for ALL Background Options
   useEffect(() => {
@@ -65,7 +62,6 @@ const BackgroundOptions = memo(({ onBack, pushToNav }) => {
 
   const usingImage = backgroundType === 'custom';
 
-  const showSecondaryHeader = typeof onBack === 'function';
   /* Segmented Control Header via Portal */
   const HeaderPortal = document.getElementById('modal-header-center');
 

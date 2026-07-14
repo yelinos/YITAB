@@ -1,3 +1,7 @@
-node_modules
+node_modules/
 dist/
 build/
+
+# Local Claude Code state and generated workflow drafts
+.claude/settings.local.json
+.claude/workflows/

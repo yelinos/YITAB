@@ -186,7 +186,7 @@ const BackgroundEntry = ({ onOpenBackground = () => {}, final = false }) => (
   </Row>
 );
 
-function AppearanceOptions({ focus = null, showHeader = true, onOpenBackground = () => {} }) {
+function AppearanceOptions({ showHeader = true, onOpenBackground = () => {} }) {
   return (
     <>
       {showHeader ? (

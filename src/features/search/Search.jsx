@@ -1,4 +1,3 @@
-/* global chrome, browser */
 import variables from 'config/variables';
 import { memo, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -26,6 +25,7 @@ import {
   getGoogleImageSearchUrl,
   getGoogleWebSearchUrl,
 } from 'config/urls';
+import { SEARCH_COMPONENTS_CLASS } from 'config/domContracts';
 
 function Search() {
   const [classList] = useState(
@@ -96,7 +96,7 @@ function Search() {
     // 根据设置选择打开方式
     const navigateTo = (url) => {
       if (openInNewTab) {
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
       } else {
         window.location.href = url;
       }
@@ -132,7 +132,7 @@ function Search() {
           }
         });
         return;
-      } catch (error) {
+      } catch {
         navigateTo(buildFallbackUrl());
         return;
       }
@@ -196,7 +196,7 @@ function Search() {
     ? { '--dropdown-max-height': `${dropdownMaxHeight}px` }
     : undefined;
   const searchComponentClass = [
-    'searchComponents',
+    SEARCH_COMPONENTS_CLASS,
     isPositionEditing ? 'searchComponentsEditable' : '',
     isDragging ? 'searchComponentsDragging' : '',
     !isPositionReady ? 'searchComponentsInitializing' : '',

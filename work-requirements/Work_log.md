@@ -647,3 +647,29 @@ commit 信息:
 
 commit 信息:
 - fix: 2026-06-28 修复扩展加载与设置功能
+
+完成时间: 2026-07-06
+完成任务:
+P0 设计语言身份定锚——终末地主题 accent 统一为黄色 #f5c400、全局字体系统分工、时钟 orb 冲突修复
+
+主要变更:
+- src/features/settings/sections/stylePresets/constants.js（预设卡预览渐变/accent 从橙色 #f26419 修正为黄色 #f5c400）
+- project-design/终末地风格前端设计规范.md（accent 令牌从终末地橙 #f26419 修正为终末地琥珀 #f5c400，对齐游戏本体与参考图）
+- src/scss/index.scss（移除 * 选择器的 font-family !important 与 outline:none，恢复主题级字体分工与焦点可访问性）
+- src/features/settings/sections/stylePresets/endfield/widgets-detail.css（.widget-time-orb 从 140px 大装饰球改为右上 6px 状态点，解决终末地禁圆角与圆球冲突）
+
+备注: 已运行 bun run build 通过；dev 环境逐项验证：终末地预设卡预览渐变/accent 现为黄色 rgb(245,196,0)；终末地搜索栏渲染为锐角矩形 + 3px 黄左条 + 网格底纹 + 切角 + --endfield-accent #f5c400；占位符用 SF Mono 等宽字体 11px/2.5px 字间距/大写，输入用系统无衬线 14px/0.5px，字体分工落地。截图工具超时，改用 computed style 逐项核验。
+
+完成时间: 2026-07-14 22:25
+完成任务:
+1. 查看子代理完成的仓库扫描结果，整理当前源码与仓库跟踪状态并初始化提交。
+
+主要变更:
+- 清理历史误跟踪的 `dist/` 与 `node_modules/` 构建/依赖产物。
+- 保留并提交当前 `src/`、`manifest/`、测试、CI、Bun 锁文件、设计文档与配置改动。
+- 将本地 Claude 权限状态与生成的工作流草稿排除出版本控制。
+
+备注: 提交前执行 diff whitespace 检查；待完成 lint、test、build 验证后提交。
+
+commit 信息:
+- chore: 2026-07-14 初始化仓库并整理当前代码

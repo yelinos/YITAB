@@ -1,11 +1,18 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { local as localStorage } from 'utils/storage';
+import EventBus from 'utils/eventbus';
+
+const readPlaybackSettings = () => ({
+  muted: localStorage.get('backgroundVideoMute') === 'true',
+  loop: localStorage.get('backgroundVideoLoop') === 'true',
+});
 
 /**
  * BackgroundVideo component for rendering video backgrounds
  */
 function BackgroundVideo({ url, filterStyle }) {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [playbackSettings, setPlaybackSettings] = useState(readPlaybackSettings);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -29,14 +36,22 @@ function BackgroundVideo({ url, filterStyle }) {
     };
   }, []);
 
-  const isMuted = useMemo(() => localStorage.get('backgroundVideoMute') === 'true', []);
-  const shouldLoop = useMemo(() => localStorage.get('backgroundVideoLoop') === 'true', []);
+  useEffect(() => {
+    const updatePlaybackSettings = (category) => {
+      if (category === 'backgroundvideo' || category === 'other') {
+        setPlaybackSettings(readPlaybackSettings());
+      }
+    };
+
+    EventBus.on('refresh', updatePlaybackSettings);
+    return () => EventBus.off('refresh', updatePlaybackSettings);
+  }, []);
 
   return (
     <video
       autoPlay={!prefersReducedMotion}
-      muted={isMuted}
-      loop={shouldLoop}
+      muted={playbackSettings.muted}
+      loop={playbackSettings.loop}
       style={filterStyle}
       id="backgroundVideo"
       aria-label="Background video"

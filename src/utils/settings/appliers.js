@@ -11,7 +11,7 @@ import {
 import { applyAnimationSettings } from './animations';
 import { runAllMigrations } from './migrations';
 import { settingsStorage } from './settingsStorage';
-import { normalizeScaleSettings, parseBool } from './normalize';
+import { normalizeScaleSettings } from './normalize';
 
 let pendingNonCriticalHandle = null;
 let pendingFontHandle = null;

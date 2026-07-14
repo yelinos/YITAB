@@ -4,6 +4,7 @@
 
 - 模块职责:
   - 设置页面语言与启动配置,统一渲染入口。
+  - 在应用根部常驻挂载 `ToastHost`,保证设置弹窗未打开时也能展示异步错误。
   - 负责核心功能模块的懒加载与展示顺序。
   - 捕获渲染错误并提供降级提示。
 - 输入输出:
@@ -19,14 +20,16 @@
 - 模块职责:
   - 读取与写入 localStorage 中的用户设置。
   - 将设置应用到 DOM class 与 CSS 变量。
-  - 支持导入/导出设置与默认设置初始化。
+  - 支持带版本、白名单和类型校验的设置导入/导出与默认设置初始化。
 - 输入输出:
   - 输入: localStorage 中的配置值、默认配置 JSON。
   - 输出: DOM 上的样式状态、主题与动画开关。
 - 对外接口:
   - `applyBootSettings`, `loadSettings`, `applyAnimationSettings`.
-  - `setDefaultSettings`, `importSettings`, `exportSettings`.
-  - `settingsStorage` 提供安全的 `get`、`set`、`remove`、`clear` 与对象读写接口；首次初始化通过 `clear` 清理旧配置后写入默认设置。
+  - `setDefaultSettings`, `initializeDefaultSettings`, `importSettings`, `exportSettings`.
+  - `settingsStorage` 提供安全的 `get`、`set`、`remove`、`clear`、`keys` 与对象读写接口。
+  - `defaultsModel.js` 生成默认项并计算缺失项;首次初始化只补缺失设置,显式重置才清空并重建。
+  - `schema.js` 定义备份版本、允许键、类型/范围与 JSON 结构;导入采用先校验后事务写入,失败时回滚。
 - 依赖关系:
   - `src/utils/settings/*.js` 与 `src/utils/data/*.json`.
 
@@ -48,7 +51,7 @@
 - 模块职责:
   - 渲染搜索栏 UI 与模式切换(网页/图片/翻译)。
   - 管理搜索引擎配置、尺寸、位置与样式设置。
-  - 支持图片上传与搜索引擎下拉。
+  - 支持图片上传与搜索引擎下拉;上传流程在成功、失败和卸载路径统一清理状态,错误通过全局 Toast 事件反馈。
 - 输入输出:
   - 输入: localStorage 设置、搜索引擎定义(`search_engines.json`)。
   - 输出: 搜索跳转或通过后台脚本调用浏览器搜索 API。
@@ -75,6 +78,8 @@
   - 输出: 背景 DOM 与滤镜样式。
 - 关键组件/Hook:
   - `Background.jsx`、`useBackgroundState`、`useBackgroundLoader`。
+  - `api/backgroundUpload.js` 负责媒体类型识别、统一 Data URL 读取、列表替换和配额估算;共享 `FileUpload` 不依赖背景 feature。
+  - `BackgroundVideo.jsx` 监听设置刷新事件,实时同步静音与循环选项。
 
 ### 在线背景方案（仅 Bing）
 
@@ -84,7 +89,7 @@
 - 数据获取与展示:
   - `onlineBackgroundSources.js` 仅负责拉取 Bing feed 并转换为统一候选结构:
     - `id`、`provider`、`url`、`thumbUrl`、`credit`、`sourceUrl`。
-  - `onlineBackground.js` 负责预览列表与随机背景选择，并维护 `onlineBackgroundBuffer` 作为 3 张缓冲。
+  - `onlineBackground.js` 负责预览列表与随机背景选择,维护 `onlineBackgroundBuffer` 作为 3 张缓冲,并用 `Image` 对新补入项进行内存预热。
 - 设置交互:
   - `Online.jsx` 仅展示固定图源 `Bing` 和预览刷新按钮。
   - 不再写入 `backgroundOnlineProvider`、`backgroundOnlineStyle`、`backgroundOnlineMinResolution` 等设置项。
@@ -105,8 +110,14 @@
 - 输入输出:
   - 输入: localStorage 布局设置、后台脚本书签数据。
   - 输出: 图标网格与点击跳转行为。
+- 跨浏览器行为:
+  - Chromium 的“添加书签”入口打开浏览器书签管理页。
+  - Firefox 禁止 WebExtension 打开特权 `about:` 页面,因此入口通过 `bookmarks.create` 在确认 URL/标题后直接创建书签。
 - 关键组件/Hook:
   - `Icons.jsx`、`useIconsBookmarks`、`useIconsLayout`。
+  - `useIconsLayoutInteraction.js` 承担拖拽、缩放与编辑态交互;`useIconsLayout.js` 保留状态装配和对外接口。
+  - `PaginatedGridPage.jsx` 负责单页图标渲染,`folderModel.js` 负责文件夹树与路径纯函数。
+  - 搜索栏障碍区域选择器及桌面小组件布局事件来自 `config/domContracts.js`。
 
 ## 小组件模块(`src/features/widgets/`)
 
@@ -128,6 +139,7 @@
 - 关键组件/Hook:
   - `DesktopWidgets.jsx`、`TimeWidget.jsx`、`WeatherWidget.jsx`、`WeatherDetailPanel.jsx`。
   - `api/weatherService.js` 负责定位解析与天气数据获取,`api/weatherLocationSearch.js` 负责双源城市搜索与结果归一化。
+  - `api/weatherLocale.js` 统一把当前 UI 语言映射为天气 API、日期与展示文案使用的 locale;天气缓存按语言隔离。
   - `api/weatherVisuals.js` 负责天气图标与文案映射,`weatherDetail.scss` 负责详情面板样式。
 
 ## 设置界面(`src/features/settings/`)
@@ -141,7 +153,7 @@
   - 输入: localStorage 当前配置。
   - 输出: 新配置写入与刷新事件通知。
 - 关键组件:
-  - `SettingsLauncher.jsx`、`ToastHost.jsx`、`views/Settings.jsx`、`MainModal`。
+  - `SettingsLauncher.jsx`、`ToastHost.jsx`、`views/Settings.jsx`、`MainModal`;其中 `ToastHost` 由应用入口常驻挂载。
 
 ## 样式预设(`src/features/settings/sections/StylePresets.jsx`, `src/features/settings/sections/stylePresets/`)
 
@@ -198,11 +210,12 @@
   - 存放默认设置、常量与配置数据。
   - 为设置加载与 UI 渲染提供基础数据。
 - 关键文件:
-  - `src/config/urls.js`:集中管理外部服务地址(Bing feed、Google 搜索/翻译/以图搜图、Yandex 上传、天气 API、IP 定位等),业务代码中不再硬编码第三方 URL。
+- `src/config/urls.js`:集中管理外部服务地址(Bing feed、Google 搜索/翻译/以图搜图、Yandex 上传、天气 API、IP 定位等),业务代码中不再硬编码第三方 URL。
+  - `src/config/domContracts.js`:集中维护跨 feature 的 DOM class/selector 与布局事件名。
 
-## 本轮重构补充(2026-06)
+## 支撑模块与健壮性约束
 
-为落实硬性约束与健壮性改进,第二批代码改动新增/调整了以下关键文件:
+以下模块属于当前稳定设计的一部分,不是临时迁移层:
 
 ### 通用工具
 
@@ -226,7 +239,7 @@
 ### 体验与健壮性
 
 - 搜索: `Search.jsx` 增加 `aria-describedby`; `useImageUpload.js` 以图搜图失败通过 `EventBus` 给用户 Toast 反馈,并增加卸载防护。
-- 背景: `onlineBackground.js` 取消旧预加载 `Image` 请求; `BackgroundVideo.jsx` 尊重 `prefers-reduced-motion`;相关 hooks 增加 `mountedRef` 避免卸载后 setState。
-- 图标: `useIconsLayout.js` 拆分出 `useIconsLayoutHelpers.js`,文件长度合规;取消未完成的 `requestAnimationFrame`。
+- 背景: `onlineBackground.js` 仅对 3 张缓冲中的新项执行 `Image` 内存预热;`BackgroundVideo.jsx` 尊重 `prefers-reduced-motion`;相关 hooks 增加 `mountedRef` 避免卸载后 setState。
+- 图标: `useIconsLayout.js` 将纯辅助函数放在 `useIconsLayoutHelpers.js`,将交互状态机放在 `useIconsLayoutInteraction.js`;分页渲染和文件夹模型分别位于 `PaginatedGridPage.jsx`、`folderModel.js`。
 - 小组件: `WeatherWidget.jsx` 增加 `AbortController` 与挂载守卫; `widgets/api/weatherLocationPreference.js` 与 `widgets/layout/storage.js` 改用 storage wrapper。
 - 组件: `Settings/views/Settings.jsx`、`DesktopWidgets.jsx`、`DesktopWidgetsOptions.jsx` 等剩余 raw Storage 调用迁移到 wrapper。

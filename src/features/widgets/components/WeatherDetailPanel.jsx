@@ -147,7 +147,7 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
 
   if (!open) return null;
 
-  const visual = getWeatherVisual(current?.conditionText);
+  const visual = getWeatherVisual(current?.conditionText, current?.weatherCode);
   const VisualIcon = visual.Icon;
   const hasData = Boolean(current);
   const isLoading = weatherState?.status === 'loading' && !hasData;
@@ -303,7 +303,7 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                 <h3>{variables.getMessage('widgets.weather.detail.hourly') || '逐小时'}</h3>
                 <div className="weather-detail-hourly">
                   {hourly.map((item) => {
-                    const hourVisual = getWeatherVisual(item.conditionText);
+                    const hourVisual = getWeatherVisual(item.conditionText, item.weatherCode);
                     const HourIcon = hourVisual.Icon;
                     return (
                       <div className="weather-detail-hour" key={item.time}>
@@ -321,7 +321,7 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                 <h3>{variables.getMessage('widgets.weather.detail.daily') || '未来 5 天'}</h3>
                 <div className="weather-detail-daily">
                   {daily.map((item) => {
-                    const dayVisual = getWeatherVisual(item.conditionText);
+                    const dayVisual = getWeatherVisual(item.conditionText, item.weatherCode);
                     const DayIcon = dayVisual.Icon;
                     return (
                       <div className="weather-detail-day" key={item.date}>

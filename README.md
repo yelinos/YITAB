@@ -13,12 +13,29 @@
 
 ## 开发与构建
 
-- 环境要求: Node.js >= 20, Bun >= 1.3
-- 安装依赖: `bun install`
+- 环境要求: Node.js >= 20.19, Bun >= 1.3
+- 依赖与锁文件统一由 Bun 管理: `bun install --frozen-lockfile`
 - 开发调试: `bun run dev`
+- 代码检查: `bun run lint`
+- 单元测试: `bun run test`
+- 完整验证: `bun run check`
 - 生产构建: `bun run build`
   - 产物输出到 `dist/`
   - 自动准备扩展包到 `build/chrome/` 与 `build/firefox/`
+
+## 加载扩展
+
+- Chrome/Edge: 打开扩展管理页并启用开发者模式,选择“加载已解压的扩展”,目录为 `build/chrome/`。
+- Firefox: 打开 `about:debugging#/runtime/this-firefox`,选择“临时载入附加组件”,加载 `build/firefox/manifest.json`。
+
+## 权限与外部服务
+
+- `search`: 调用浏览器默认搜索引擎。
+- `bookmarks`: 读取书签树并生成桌面图标。
+- `geolocation`: 为天气小组件获取当前位置。
+- `storage`: 在浏览器会话内复用天气缓存标记。
+- 天气、在线背景和以图搜图会访问清单中声明的第三方服务。
+- 书签图标当前会按书签域名请求 Google favicon 服务;不会发送书签完整路径,但会向该服务披露域名。
 
 ## 目录结构
 
@@ -32,7 +49,7 @@
 - `public/` 静态资源(图标、离线图片)
 - `project-design/` 架构、模块设计文档与设计参考图
 - `work-requirements/` 任务清单与工作日志
-- `dist/` 与 `build/` 为构建产物,不要手动修改
+- `dist/` 与 `build/` 为构建产物,不要手动修改或纳入版本控制
 
 ## 设计文档
 

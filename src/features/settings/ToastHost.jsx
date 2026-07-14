@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { ToastContainer, cssTransition } from 'react-toastify';
+import { ToastContainer, cssTransition, toast } from 'react-toastify';
 import EventBus from 'utils/eventbus';
 import { local as localStorage } from 'utils/storage';
 
@@ -24,11 +24,20 @@ function ToastHost() {
 
   useEffect(() => {
     const refreshHandler = () => setToastDisplayTime(readToastDisplayTime());
+    const toastHandler = ({ message, title, type = 'error' } = {}) => {
+      const content = [title, message].filter(Boolean).join('：');
+      if (!content) return;
+
+      const notify = typeof toast[type] === 'function' ? toast[type] : toast;
+      notify(content);
+    };
     EventBus.on('refresh', refreshHandler);
     EventBus.on('toggle', refreshHandler);
+    EventBus.on('toast', toastHandler);
     return () => {
       EventBus.off('refresh', refreshHandler);
       EventBus.off('toggle', refreshHandler);
+      EventBus.off('toast', toastHandler);
     };
   }, []);
 

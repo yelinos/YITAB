@@ -18,6 +18,7 @@
  * - React.PureComponent
  */
 import { PureComponent } from 'react';
+import { logger } from 'utils/logger';
 
 /**
  * 错误边界组件,用于包裹主界面。
@@ -37,7 +38,7 @@ class ErrorBoundary extends PureComponent {
    */
   componentDidCatch(error, errorInfo) {
     this.setState({ error: true });
-    // 错误边界不再输出 console；如需排错可在 localStorage.yitab_debug = 'true' 后查看。
+    logger.error('Uncaught render error', error, errorInfo);
   }
 
   /**

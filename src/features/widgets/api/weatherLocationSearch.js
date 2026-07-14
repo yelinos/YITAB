@@ -3,6 +3,7 @@ import {
   NOMINATIM_SEARCH_BASE_URL,
   OPEN_METEO_GEOCODING_BASE_URL,
 } from 'config/urls';
+import { getWeatherLocale } from './weatherLocale';
 
 const SEARCH_RESULT_LIMIT = 8;
 const CJK_PATTERN = /[\u3400-\u9fff]/u;
@@ -114,12 +115,13 @@ const scoreSearchResult = (location, keyword) => {
 };
 
 const sortSearchResults = (results, keyword) => {
+  const { browserLocale } = getWeatherLocale();
   return [...results].sort((left, right) => {
     const scoreDiff = scoreSearchResult(right, keyword) - scoreSearchResult(left, keyword);
     if (scoreDiff !== 0) return scoreDiff;
     const leftPrimary = normalizeText(left.display?.primary || left.name);
     const rightPrimary = normalizeText(right.display?.primary || right.name);
-    return leftPrimary.localeCompare(rightPrimary, 'zh-Hans-CN');
+    return leftPrimary.localeCompare(rightPrimary, browserLocale);
   });
 };
 
@@ -137,10 +139,11 @@ const mergeSearchResults = (results, keyword) => {
 };
 
 const fetchOpenMeteoSearch = async ({ keyword, signal, preferChina }) => {
+  const { apiLanguage } = getWeatherLocale();
   const url = new URL(`${OPEN_METEO_GEOCODING_BASE_URL}/search`);
   url.searchParams.set('name', keyword);
   url.searchParams.set('count', '20');
-  url.searchParams.set('language', 'zh');
+  url.searchParams.set('language', apiLanguage);
   url.searchParams.set('format', 'json');
   if (preferChina) {
     url.searchParams.set('countryCode', 'CN');
@@ -196,18 +199,19 @@ const normalizeNominatimSearchResult = (payload) => {
 };
 
 const fetchNominatimSearch = async ({ keyword, signal, preferChina }) => {
+  const { browserLocale } = getWeatherLocale();
   const url = new URL(NOMINATIM_SEARCH_BASE_URL);
   url.searchParams.set('q', keyword);
   url.searchParams.set('format', 'jsonv2');
   url.searchParams.set('addressdetails', '1');
   url.searchParams.set('limit', '12');
-  url.searchParams.set('accept-language', 'zh-CN');
+  url.searchParams.set('accept-language', browserLocale);
   if (preferChina) {
     url.searchParams.set('countrycodes', 'cn');
   }
   const payload = await fetchJson(url, {
     signal,
-    headers: { 'Accept-Language': 'zh-CN' },
+    headers: { 'Accept-Language': browserLocale },
   });
   if (!Array.isArray(payload)) return [];
   return payload

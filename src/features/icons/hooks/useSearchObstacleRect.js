@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { SEARCH_COMPONENTS_SELECTOR } from 'config/domContracts';
 import { local as localStorage } from 'utils/storage';
 
 import { getCenterMetrics, screenRectToUnscaledRect } from '../layout/metrics';
@@ -30,7 +31,7 @@ const useSearchObstacleRect = () => {
     if (localStorage.get('searchBar') === 'false') {
       return null;
     }
-    const el = document.querySelector('.searchComponents');
+    const el = document.querySelector(SEARCH_COMPONENTS_SELECTOR);
     if (!el) return null;
     const metrics = getCenterMetrics();
     if (!metrics) return null;
@@ -88,4 +89,3 @@ const useSearchObstacleRect = () => {
 };
 
 export { useSearchObstacleRect as default, useSearchObstacleRect };
-

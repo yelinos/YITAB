@@ -1,27 +1,61 @@
-import defaultSettings from 'utils/data/default_settings.json';
-import languages from 'i18n/languages.json';
 import { settingsStorage } from './settingsStorage';
+import { buildDefaultEntries, findMissingDefaultEntries } from './defaultsModel';
+
+const getBrowserLanguages = () => {
+  if (typeof navigator === 'undefined') return [];
+  const candidates = Array.isArray(navigator.languages) ? [...navigator.languages] : [];
+  if (navigator.language && !candidates.includes(navigator.language)) {
+    candidates.push(navigator.language);
+  }
+  return candidates;
+};
+
+const writeEntries = (entries) => {
+  for (const [key, value] of entries) {
+    if (!settingsStorage.set(key, value)) return false;
+  }
+  return true;
+};
+
+const readAllEntries = () =>
+  settingsStorage.keys().map((key) => [key, settingsStorage.get(key)]);
+
+const restoreEntries = (entries) => {
+  settingsStorage.clear();
+  return writeEntries(entries);
+};
 
 /**
- * It sets the default settings for the extension
+ * 显式恢复默认设置。返回是否完整写入，调用方只应在成功时刷新页面。
  */
 export function setDefaultSettings() {
-  settingsStorage.clear();
-  defaultSettings.forEach((element) => settingsStorage.set(element.name, element.value));
+  if (!settingsStorage.isAvailable()) return false;
 
-  // Languages
-  const languageCodes = languages.map(({ value }) => value);
-  const browserLanguage =
-    (navigator.languages &&
-      navigator.languages.find((lang) => lang.replace('-', '_') && languageCodes.includes(lang))) ||
-    navigator.language.replace('-', '_');
+  const previousEntries = readAllEntries();
+  const defaultEntries = [
+    ...buildDefaultEntries(getBrowserLanguages()),
+    ['firstRun', 'true'],
+  ];
 
-  if (languageCodes.includes(browserLanguage)) {
-    settingsStorage.set('language', browserLanguage);
-  } else {
-    settingsStorage.set('language', 'en_GB');
-  }
+  if (!settingsStorage.clear()) return false;
+  if (writeEntries(defaultEntries)) return true;
 
-  // finally we set this to true so it doesn't run the function on every load
-  settingsStorage.set('firstRun', true);
+  restoreEntries(previousEntries);
+  return false;
+}
+
+/**
+ * 首次启动或 firstRun 标记缺失时补齐默认项，不删除任何已有用户数据。
+ */
+export function initializeDefaultSettings() {
+  if (!settingsStorage.isAvailable()) return false;
+
+  const currentSettings = {};
+  buildDefaultEntries(getBrowserLanguages()).forEach(([key]) => {
+    currentSettings[key] = settingsStorage.get(key);
+  });
+
+  const missingEntries = findMissingDefaultEntries(currentSettings, getBrowserLanguages());
+  if (!writeEntries(missingEntries)) return false;
+  return settingsStorage.set('firstRun', 'true');
 }

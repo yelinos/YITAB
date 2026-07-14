@@ -481,6 +481,16 @@
   "toasts": {
     "error": "发生错误",
     "imported": "导入成功",
+    "import_failed": {
+      "read_failed": "导入失败：无法读取文件",
+      "invalid_json": "导入失败：文件不是有效的 JSON",
+      "invalid_format": "导入失败：备份格式无效",
+      "empty_settings": "导入失败：备份中没有设置",
+      "unsupported_version": "导入失败：备份版本不受支持",
+      "unknown_key": "导入失败：包含不支持的设置项 {key}",
+      "invalid_value": "导入失败：设置项 {key} 的值无效",
+      "storage_failed": "导入失败：无法写入浏览器存储"
+    },
     "no_storage": "存储空间不足",
     "reset": "重置成功"
   },
@@ -490,7 +500,13 @@
       "favorites_loading": "正在加载收藏夹…",
       "add_icon": "添加图标",
       "add_bookmark_title": "添加书签",
+      "bookmark_url_prompt": "请输入书签网址",
+      "bookmark_title_prompt": "请输入书签标题",
+      "bookmark_created": "书签已创建",
+      "bookmark_create_failed": "书签创建失败，请检查网址",
       "folder": "文件夹",
+      "desktop": "桌面",
+      "directory": "目录",
       "link": "链接",
       "unnamed": "未命名",
       "back": "返回",
@@ -501,11 +517,20 @@
       "folder_expand": "展开",
       "folder_collapse": "收起",
       "folder_open_menu": "打开目录菜单",
-      "folder_close_menu": "关闭目录菜单"
+      "folder_close_menu": "关闭目录菜单",
+      "page_label": "第 {page} 页"
     },
     "time": {
       "card_label": "当前时间",
-      "clock_label": "灵动时钟"
+      "clock_label": "灵动时钟",
+      "periods": {
+        "late_night": "凌晨",
+        "early_morning": "清晨",
+        "morning": "上午",
+        "noon": "中午",
+        "afternoon": "下午",
+        "evening": "晚上"
+      }
     },
     "settings": {
       "time_title": "时间小组件",
@@ -546,6 +571,42 @@
       "locationing": "定位中",
       "source_cma": "数据源：气象局",
       "source_openmeteo": "数据源：Open-Meteo",
+      "open_detail": "打开天气详情",
+      "wind_label": "{direction}风 {speed}m/s",
+      "wind_speed": "{speed}m/s",
+      "wind_directions": {
+        "n": "北",
+        "ne": "东北",
+        "e": "东",
+        "se": "东南",
+        "s": "南",
+        "sw": "西南",
+        "w": "西",
+        "nw": "西北"
+      },
+      "conditions": {
+        "clear": "晴",
+        "mainly_clear": "晴间多云",
+        "partly_cloudy": "多云",
+        "overcast": "阴",
+        "fog": "雾",
+        "rime_fog": "冻雾",
+        "drizzle": "毛毛雨",
+        "rain_light": "小雨",
+        "rain_moderate": "中雨",
+        "rain_heavy": "大雨",
+        "freezing_rain": "冻雨",
+        "snow_light": "小雪",
+        "snow_moderate": "中雪",
+        "snow_heavy": "大雪",
+        "snow_grains": "雪粒",
+        "rain_showers": "阵雨",
+        "rain_showers_heavy": "暴雨",
+        "snow_showers": "阵雪",
+        "thunderstorm": "雷暴",
+        "thunderstorm_hail": "雷暴伴雹",
+        "unknown": "天气"
+      },
       "detail": {
         "close": "关闭",
         "subtitle": "实时天气",

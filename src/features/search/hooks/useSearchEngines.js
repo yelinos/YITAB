@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import EventBus from 'utils/eventbus';
 import { local as localStorage } from 'utils/storage';
 
-import searchEngines from '../search_engines.json';
 import { readScreenScale, getEnginesForMode } from '../layout/utils';
 
 const getEngineStorageKey = (mode) => {

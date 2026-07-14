@@ -1,5 +1,6 @@
 import { saveFile } from 'utils/saveFile';
 import { settingsStorage } from './settingsStorage';
+import { createSettingsBackup } from './schema';
 
 /**
  * It takes all the settings from localStorage and saves them to a file
@@ -7,7 +8,7 @@ import { settingsStorage } from './settingsStorage';
 export function exportSettings() {
   const settings = {};
 
-  const keys = settingsStorage.available ? Object.keys(localStorage) : [];
+  const keys = settingsStorage.available ? settingsStorage.keys() : [];
   keys.forEach((key) => {
     settings[key] = settingsStorage.get(key);
   });
@@ -16,5 +17,5 @@ export function exportSettings() {
   // Format the date as YYYY-MM-DD_HH-MM-SS
   const formattedDate = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}_${date.getHours().toString().padStart(2, '0')}-${date.getMinutes().toString().padStart(2, '0')}-${date.getSeconds().toString().padStart(2, '0')}`;
   const filename = `yitab_settings_backup_${formattedDate}.json`;
-  saveFile(settings, filename);
+  saveFile(createSettingsBackup(settings), filename);
 }

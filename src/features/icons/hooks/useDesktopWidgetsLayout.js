@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import EventBus from 'utils/eventbus';
 import { local as localStorage } from 'utils/storage';
+import { DESKTOP_WIDGETS_LAYOUT_EVENT } from 'config/domContracts';
 
 const readLayoutFromStorage = () => {
   const parsed = localStorage.getObject('desktopWidgetsLayout', {});
@@ -19,8 +20,8 @@ const useDesktopWidgetsLayout = () => {
       setDesktopWidgetsLayout(readLayoutFromStorage());
     };
 
-    EventBus.on('desktop-widgets-layout', handleWidgetsLayout);
-    return () => EventBus.off('desktop-widgets-layout', handleWidgetsLayout);
+    EventBus.on(DESKTOP_WIDGETS_LAYOUT_EVENT, handleWidgetsLayout);
+    return () => EventBus.off(DESKTOP_WIDGETS_LAYOUT_EVENT, handleWidgetsLayout);
   }, []);
 
   useEffect(() => {
@@ -37,4 +38,3 @@ const useDesktopWidgetsLayout = () => {
 };
 
 export { useDesktopWidgetsLayout as default, useDesktopWidgetsLayout };
-

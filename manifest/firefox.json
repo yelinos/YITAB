@@ -6,11 +6,11 @@
   "permissions": [
     "search",
     "bookmarks",
-    "geolocation"
+    "geolocation",
+    "storage"
   ],
   "host_permissions": [
     "https://yandex.ru/*",
-    "https://query.asilu.com/*",
     "https://api.open-meteo.com/*",
     "https://geocoding-api.open-meteo.com/*",
     "https://ipapi.co/*",

@@ -1,7 +1,17 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import variables from 'config/variables';
 import FolderMenu from './paginatedGrid/FolderMenu';
-import { AddButton, AppIcon, BackButton, FavoritesIcon, FolderIcon } from './paginatedGrid/DesktopIcons';
-import { DESKTOP_ID, buildBookmarkIndex, isSeparatorNode } from './paginatedGrid/bookmarks';
+import PaginatedGridPage from './paginatedGrid/PaginatedGridPage';
+import { DESKTOP_ID, buildBookmarkIndex } from './paginatedGrid/bookmarks';
+import {
+  buildActivePathIds,
+  buildFolderItems,
+  buildFolderTree,
+  buildInitialExpandedFolderIds,
+  collectFolderIds,
+  resolveFolderPath,
+  resolveFolderTitle,
+} from './paginatedGrid/folderModel';
 import { INDICATOR_RESERVE_HEIGHT, normalizeObstacles, resolvePagedLayout } from './paginatedGrid/layout';
 const PaginatedGrid = memo(({
   bookmarks,
@@ -18,15 +28,9 @@ const PaginatedGrid = memo(({
   const bookmarkIndex = useMemo(() => buildBookmarkIndex(bookmarks), [bookmarks]);
   const [currentFolderId, setCurrentFolderId] = useState(() => DESKTOP_ID);
   const [folderMenuOpen, setFolderMenuOpen] = useState(false);
-  const [expandedFolderIds, setExpandedFolderIds] = useState(() => {
-    const initial = new Set();
-    for (const [id, node] of bookmarkIndex.nodesById) {
-      if (Array.isArray(node?.children) && !isSeparatorNode(node)) {
-        initial.add(id);
-      }
-    }
-    return initial;
-  });
+  const [expandedFolderIds, setExpandedFolderIds] = useState(
+    () => buildInitialExpandedFolderIds(bookmarkIndex),
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const containerRef = useRef(null);
@@ -77,90 +81,20 @@ const PaginatedGrid = memo(({
       effectiveFolderId === bookmarkIndex.rootId,
   );
 
-  const folderTree = useMemo(() => {
-    const rootId = bookmarkIndex.rootId;
-    if (!rootId) return null;
-    const rootNode = bookmarkIndex.nodesById.get(rootId);
-    if (!rootNode || !Array.isArray(rootNode.children)) return null;
-
-    const build = (node) => {
-      if (!node?.id || !Array.isArray(node.children) || isSeparatorNode(node)) {
-        return null;
-      }
-      const id = node.id;
-      const title = id === rootId ? '收藏夹' : node.title || '文件夹';
-      const children = node.children
-        .filter((child) => child?.id && Array.isArray(child.children) && !isSeparatorNode(child))
-        .map((child) => build(child))
-        .filter(Boolean);
-      return { id, title, children };
-    };
-
-    return build(rootNode);
-  }, [bookmarkIndex]);
-
-  const allFolderIds = useMemo(() => {
-    const ids = [];
-    for (const [id, node] of bookmarkIndex.nodesById) {
-      if (Array.isArray(node?.children) && !isSeparatorNode(node)) {
-        ids.push(id);
-      }
-    }
-    return ids;
-  }, [bookmarkIndex.nodesById]);
-
-  const currentFolderTitle = useMemo(() => {
-    if (isDesktop) {
-      return '桌面';
-    }
-    if (!effectiveFolderId || !bookmarkIndex.rootId) {
-      return '目录';
-    }
-    if (effectiveFolderId === bookmarkIndex.rootId) {
-      return '收藏夹';
-    }
-    const node = bookmarkIndex.nodesById.get(effectiveFolderId);
-    return node?.title || '文件夹';
-  }, [bookmarkIndex.nodesById, bookmarkIndex.rootId, effectiveFolderId, isDesktop]);
-
-  const currentFolderPath = useMemo(() => {
-    if (isDesktop) {
-      return '桌面';
-    }
-    const rootId = bookmarkIndex.rootId;
-    if (!rootId) {
-      return '';
-    }
-    if (!effectiveFolderId || effectiveFolderId === rootId) {
-      return '收藏夹';
-    }
-
-    const parts = [];
-    let currentId = effectiveFolderId;
-    while (currentId && currentId !== rootId) {
-      const node = bookmarkIndex.nodesById.get(currentId);
-      if (!node) break;
-      parts.push(node.title || '文件夹');
-      currentId = bookmarkIndex.parentById.get(currentId);
-    }
-    parts.reverse();
-    return ['收藏夹', ...parts].join(' / ');
-  }, [bookmarkIndex.nodesById, bookmarkIndex.parentById, bookmarkIndex.rootId, effectiveFolderId, isDesktop]);
-
-  const activePathIds = useMemo(() => {
-    const rootId = bookmarkIndex.rootId;
-    if (!rootId) return new Set();
-    const set = new Set([rootId]);
-    let currentId = effectiveFolderId;
-    while (currentId && currentId !== rootId) {
-      set.add(currentId);
-      currentId = bookmarkIndex.parentById.get(currentId);
-    }
-    if (effectiveFolderId) {
-      set.add(effectiveFolderId);
-    }
-    return set;
-  }, [bookmarkIndex.parentById, bookmarkIndex.rootId, effectiveFolderId]);
+  const folderTree = useMemo(() => buildFolderTree(bookmarkIndex), [bookmarkIndex]);
+  const allFolderIds = useMemo(() => collectFolderIds(bookmarkIndex), [bookmarkIndex]);
+  const currentFolderTitle = useMemo(
+    () => resolveFolderTitle({ bookmarkIndex, effectiveFolderId, isDesktop }),
+    [bookmarkIndex, effectiveFolderId, isDesktop],
+  );
+  const currentFolderPath = useMemo(
+    () => resolveFolderPath({ bookmarkIndex, effectiveFolderId, isDesktop }),
+    [bookmarkIndex, effectiveFolderId, isDesktop],
+  );
+  const activePathIds = useMemo(
+    () => buildActivePathIds(bookmarkIndex, effectiveFolderId),
+    [bookmarkIndex, effectiveFolderId],
+  );
 
   useEffect(() => {
     if (!folderMenuOpen) return;
@@ -181,26 +115,10 @@ const PaginatedGrid = memo(({
     });
   }, [allFolderIds, folderMenuOpen]);
 
-  const allItems = useMemo(() => {
-    if (isDesktop) {
-      return [{ id: '__favorites__', isFavorites: true }];
-    }
-    const items = [];
-    items.push({ id: '__back__', isBackButton: true });
-
-    const children = Array.isArray(effectiveFolderNode?.children) ? effectiveFolderNode.children : [];
-    for (const child of children) {
-      if (!child?.id || isSeparatorNode(child)) continue;
-      if (child.url) {
-        items.push(child);
-      } else if (Array.isArray(child.children)) {
-        items.push(child);
-      }
-    }
-
-    items.push({ id: '__add__', isAddButton: true });
-    return items;
-  }, [effectiveFolderNode, isDesktop]);
+  const allItems = useMemo(
+    () => buildFolderItems({ effectiveFolderNode, isDesktop }),
+    [effectiveFolderNode, isDesktop],
+  );
 
   const { layout, blockedSlots, availableSlots: availableSlotsPerPage, totalPages } = useMemo(
     () =>
@@ -415,7 +333,7 @@ const PaginatedGrid = memo(({
       if (element && event.pointerId != null && typeof element.setPointerCapture === 'function') {
         try {
           element.setPointerCapture(event.pointerId);
-        } catch {}
+        } catch { /* Document listeners still handle dragging without pointer capture. */ }
       }
 
       window.addEventListener('pointermove', handleDragMove);
@@ -475,103 +393,27 @@ const PaginatedGrid = memo(({
         }}
       >
         {pages.map((pageItems, pageIndex) => (
-          <div
+          <PaginatedGridPage
             key={pageIndex}
-            className="desktop-page"
-            style={{
-              width: containerWidth,
-              columnGap: `${gridGap}px`,
-              rowGap: `${rowGap}px`,
-              alignContent,
-              gridTemplateColumns: `repeat(${cols}, ${itemWidth}px)`,
-            }}
-          >
-            {(() => {
-              const nodes = [];
-              let itemIndex = 0;
-
-              const renderItem = (item) => {
-                if (item.isBackButton) {
-                  const label = isAtBookmarkRoot ? '桌面' : '返回';
-                  return <BackButton key="__back__" size={iconSize} onBack={goBack} label={label} />;
-                }
-
-                if (item.isFavorites) {
-                  return (
-                    <FavoritesIcon
-                      key="__favorites__"
-                      size={iconSize}
-                      onOpenFavorites={openFavorites}
-                      disabled={!bookmarkIndex.rootId}
-                    />
-                  );
-                }
-
-                if (item.isAddButton) {
-                  return <AddButton key="add" size={iconSize} />;
-                }
-
-                if (Array.isArray(item.children)) {
-                  return (
-                    <FolderIcon
-                      key={item.id}
-                      item={item}
-                      size={iconSize}
-                      onOpenFolder={openFolder}
-                    />
-                  );
-                }
-
-                if (!item.url) {
-                  return null;
-                }
-
-                return <AppIcon key={item.id} item={item} size={iconSize} onNavigate={onNavigate} />;
-              };
-
-              for (let slotIndex = 0; slotIndex < slotsTotal; slotIndex++) {
-                if (blockedSlots.has(slotIndex)) {
-                  nodes.push(
-                    <div
-                      key={`spacer-${pageIndex}-${slotIndex}`}
-                      className="desktop-slot-spacer is-blocked"
-                      style={{ width: itemWidth, height: itemHeight }}
-                      aria-hidden="true"
-                    />,
-                  );
-                  continue;
-                }
-
-                const item = pageItems[itemIndex];
-                if (!item) {
-                  nodes.push(
-                    <div
-                      key={`spacer-${pageIndex}-${slotIndex}`}
-                      className="desktop-slot-spacer"
-                      style={{ width: itemWidth, height: itemHeight }}
-                      aria-hidden="true"
-                    />,
-                  );
-                  continue;
-                }
-
-                const node = renderItem(item);
-                nodes.push(
-                  node || (
-                    <div
-                      key={`spacer-${pageIndex}-${slotIndex}`}
-                      className="desktop-slot-spacer"
-                      style={{ width: itemWidth, height: itemHeight }}
-                      aria-hidden="true"
-                    />
-                  ),
-                );
-                itemIndex += 1;
-              }
-
-              return nodes;
-            })()}
-          </div>
+            alignContent={alignContent}
+            blockedSlots={blockedSlots}
+            cols={cols}
+            containerWidth={containerWidth}
+            goBack={goBack}
+            gridGap={gridGap}
+            hasBookmarkRoot={Boolean(bookmarkIndex.rootId)}
+            iconSize={iconSize}
+            isAtBookmarkRoot={isAtBookmarkRoot}
+            itemHeight={itemHeight}
+            itemWidth={itemWidth}
+            onNavigate={onNavigate}
+            openFavorites={openFavorites}
+            openFolder={openFolder}
+            pageIndex={pageIndex}
+            pageItems={pageItems}
+            rowGap={rowGap}
+            slotsTotal={slotsTotal}
+          />
         ))}
       </div>
 
@@ -586,7 +428,7 @@ const PaginatedGrid = memo(({
                 cancelDrag();
                 setCurrentPage(index);
               }}
-              aria-label={`第 ${index + 1} 页`}
+              aria-label={variables.getMessage('widgets.desktop.page_label', { page: index + 1 })}
             />
           ))}
         </div>

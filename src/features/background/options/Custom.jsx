@@ -9,10 +9,14 @@ import {
   MdOutlineFileUpload,
   MdCloudUpload,
 } from 'react-icons/md';
-import { compressAccurately, filetoDataURL } from 'image-conversion';
 import { logger } from 'utils/logger';
 import { local as localStorage } from 'utils/storage';
 import videoCheck from '../api/videoCheck';
+import {
+  hasStorageCapacity,
+  processBackgroundFile,
+  upsertBackground,
+} from '../api/backgroundUpload';
 import { getOfflineImageIds, getHiddenOfflineImageIds, OFFLINE_IMAGE_HIDDEN_KEY } from '../api/offlineImage';
 
 import { Checkbox, FileUpload } from 'components/Form/Settings';
@@ -49,9 +53,9 @@ const CustomSettings = memo(() => {
   const [hiddenOffline, setHiddenOffline] = useState(getHiddenOfflineImageIds);
   const [customURLModal, setCustomURLModal] = useState(false);
   const [urlError, setUrlError] = useState('');
-  const [currentBackgroundIndex, setCurrentBackgroundIndex] = useState(0);
   const [headerActionsTarget, setHeaderActionsTarget] = useState(null);
   const customDnd = useRef(null);
+  const uploadTargetIndex = useRef(0);
   const offlineImageIds = useMemo(() => getOfflineImageIds(), []);
 
   const offlineBackgrounds = useMemo(() => {
@@ -78,17 +82,36 @@ const CustomSettings = memo(() => {
     [customBackground, offlineBackgrounds],
   );
 
-  const handleCustomBackground = useCallback((e, index) => {
-    const result = e.target.result;
-
-    setCustomBackground((prev) => {
-      const updated = [...prev];
-      updated[index || updated.length] = result;
-      localStorage.setObject('customBackground', updated);
-      showReminder();
-      return updated;
-    });
+  const showStorageError = useCallback(() => {
+    toast(variables.getMessage('toasts.no_storage') || 'Not enough storage');
   }, []);
+
+  const saveCustomBackground = useCallback((dataUrl, index = customBackground.length) => {
+    const updated = upsertBackground(customBackground, dataUrl, index);
+    const serialized = JSON.stringify(updated);
+    if (!hasStorageCapacity(localStorage, 'customBackground', serialized)) {
+      showStorageError();
+      return false;
+    }
+    if (!localStorage.set('customBackground', serialized)) {
+      showStorageError();
+      return false;
+    }
+
+    setCustomBackground(updated);
+    showReminder();
+    return true;
+  }, [customBackground, showStorageError]);
+
+  const handleBackgroundFile = useCallback(async (file, index) => {
+    try {
+      const { dataUrl } = await processBackgroundFile(file);
+      saveCustomBackground(dataUrl, index);
+    } catch (error) {
+      logger.error('Failed to process background file', error);
+      toast(variables.getMessage('toasts.error') || 'Failed to process background file');
+    }
+  }, [saveCustomBackground]);
 
   const modifyCustomBackground = useCallback((type, index) => {
     setCustomBackground((prev) => {
@@ -117,12 +140,10 @@ const CustomSettings = memo(() => {
   }, []);
 
   const uploadCustomBackground = useCallback(() => {
-    const newIndex = customBackground.length;
     const input = document.getElementById('bg-input');
     if (!input) return;
-    input.setAttribute('index', newIndex);
+    uploadTargetIndex.current = customBackground.length;
     input.click();
-    setCurrentBackgroundIndex(newIndex);
   }, [customBackground.length]);
 
   const addCustomURL = useCallback((e) => {
@@ -135,9 +156,8 @@ const CustomSettings = memo(() => {
 
     const newIndex = customBackground.length;
     setCustomURLModal(false);
-    setCurrentBackgroundIndex(newIndex);
-    handleCustomBackground({ target: { result: e } }, newIndex);
-  }, [customBackground.length, handleCustomBackground]);
+    saveCustomBackground(e, newIndex);
+  }, [customBackground.length, saveCustomBackground]);
 
   useLayoutEffect(() => {
     if (typeof document === 'undefined') return;
@@ -156,51 +176,7 @@ const CustomSettings = memo(() => {
       e.preventDefault();
       const file = e.dataTransfer.files?.[0];
       if (!file) return;
-
-      const settingsSize = new TextEncoder().encode(
-        JSON.stringify(localStorage.keys().reduce((acc, key) => {
-          acc[key] = localStorage.get(key);
-          return acc;
-        }, {}))
-      ).length;
-
-      if (videoCheck(file.type) === true) {
-        if (settingsSize + file.size > 4850000) {
-          return toast(variables.getMessage('toasts.no_storage'));
-        }
-
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          handleCustomBackground({ target: { result: reader.result } }, currentBackgroundIndex);
-        };
-        reader.onerror = () => {
-          logger.error('Failed to read video background');
-          toast(variables.getMessage('toasts.no_storage') || 'Failed to read file');
-        };
-        reader.readAsDataURL(file);
-        return;
-      }
-
-      compressAccurately(file, {
-        size: 450,
-        accuracy: 0.9,
-      }).then(async (res) => {
-        if (settingsSize + res.size > 4850000) {
-          return toast(variables.getMessage('toasts.no_storage'));
-        }
-
-        handleCustomBackground(
-          {
-            target: {
-              result: await filetoDataURL(res),
-            },
-          },
-          currentBackgroundIndex,
-        );
-      }).catch((error) => {
-        logger.error('Failed to compress dropped background image', error);
-        toast(variables.getMessage('toasts.no_storage') || 'Image processing failed');
-      });
+      handleBackgroundFile(file, customBackground.length);
     };
 
     dnd.ondragover = handleDragOver;
@@ -214,7 +190,7 @@ const CustomSettings = memo(() => {
         dnd.ondrop = null;
       }
     };
-  }, [currentBackgroundIndex, handleCustomBackground]);
+  }, [customBackground.length, handleBackgroundFile]);
 
   const hasVideo = customBackground.filter((bg) => videoCheck(bg)).length > 0;
   const actionButtons = (
@@ -298,19 +274,25 @@ const CustomSettings = memo(() => {
       </div>
       <FileUpload
         id="bg-input"
-        accept="image/jpeg, image/png, image/webp, image/webm, image/gif, video/mp4, video/webm, video/ogg"
-        loadFunction={(e) => handleCustomBackground(e, currentBackgroundIndex)}
+        accept="image/jpeg, image/png, image/webp, image/gif, video/mp4, video/webm, video/ogg"
+        loadFunction={(file) => handleBackgroundFile(file, uploadTargetIndex.current)}
+        onError={(error) => {
+          logger.error('Failed to load selected background file', error);
+          toast(variables.getMessage('toasts.error') || 'Failed to load background file');
+        }}
       />
       {hasVideo && (
         <>
           <Checkbox
             name="backgroundVideoLoop"
+            category="backgroundvideo"
             text={variables.getMessage(
               'modals.main.settings.sections.background.source.loop_video',
             )}
           />
           <Checkbox
             name="backgroundVideoMute"
+            category="backgroundvideo"
             text={variables.getMessage(
               'modals.main.settings.sections.background.source.mute_video',
             )}

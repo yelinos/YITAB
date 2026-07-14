@@ -22,7 +22,7 @@
 import { Suspense, lazy, startTransition, useEffect, useState } from 'react';
 import Search from 'features/search/Search';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
-import { applyAnimationSettings, loadSettings, setDefaultSettings } from 'utils/settings';
+import { applyAnimationSettings, initializeDefaultSettings, loadSettings } from 'utils/settings';
 import EventBus from 'utils/eventbus';
 import { local as localStorage } from 'utils/storage';
 
@@ -67,9 +67,11 @@ const useAppSetup = () => {
   useEffect(() => {
     const firstRun = localStorage.get('firstRun') === 'true';
     if (!firstRun) {
-      setDefaultSettings();
-      window.location.reload();
-      return;
+      const initialized = initializeDefaultSettings();
+      if (initialized) {
+        window.location.reload();
+        return;
+      }
     }
     const idleHandle = loadSettings(false, { defer: true });
 

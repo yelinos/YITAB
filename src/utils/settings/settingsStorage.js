@@ -7,6 +7,7 @@ export const settingsStorage = {
   set: (key, value) => local.set(key, value),
   remove: (key) => local.remove(key),
   clear: () => local.clear(),
+  keys: () => local.keys(),
   getObject: (key, fallback = null) => local.getObject(key, fallback),
   setObject: (key, value) => local.setObject(key, value),
 };

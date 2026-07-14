@@ -6,8 +6,9 @@ import { Tooltip, Button } from 'components/Elements';
 
 function ResetModal({ modalClose }) {
   const reset = () => {
-    setDefaultSettings();
-    window.location.reload();
+    if (setDefaultSettings()) {
+      window.location.reload();
+    }
   };
 
   return (
