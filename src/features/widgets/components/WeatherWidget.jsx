@@ -158,6 +158,11 @@ const WeatherWidget = memo(function WeatherWidget() {
     }
   }, [locationMode, manualLocation]);
 
+  const runFetchRef = useRef(runFetch);
+  useEffect(() => {
+    runFetchRef.current = runFetch;
+  }, [runFetch]);
+
   useEffect(() => {
     mountedRef.current = true;
     const loadCache = async () => {
@@ -167,14 +172,14 @@ const WeatherWidget = memo(function WeatherWidget() {
         setState({ status: 'ready', data: cached, error: null });
         return;
       }
-      runFetch();
+      runFetchRef.current();
     };
     loadCache();
     return () => {
       mountedRef.current = false;
       if (abortRef.current) abortRef.current.abort();
     };
-  }, [runFetch]);
+  }, []);
 
   const weatherData = state.data;
   const currentWeather = weatherData?.current;

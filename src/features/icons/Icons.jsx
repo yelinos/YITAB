@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo, useRef } from 'react';
 
 import PaginatedGrid from './components/PaginatedGrid';
 import IconsDesktopPortal from './components/IconsDesktopPortal';
@@ -70,12 +70,14 @@ function Icons() {
     [openIconsInNewTab],
   );
 
-  const showIcons = localStorage.get('iconBookmarks') !== 'false';
-  if (!showIcons) {
-    return null;
-  }
+  const layoutObstaclesCacheRef = useRef([]);
+  const layoutObstacles = useMemo(() => {
+    // 编辑拖拽/缩放期间 position 每帧变化，但无需每帧重算网格避让；
+    // 保持上一份 obstacles 引用稳定，避免级联触发 PaginatedGrid 全量重排。
+    if (isDragging || isResizing) {
+      return layoutObstaclesCacheRef.current;
+    }
 
-  const layoutObstacles = (() => {
     const iconRect = { left: position.left, top: position.top, width: actualWidth, height: actualHeight };
     const result = [];
 
@@ -105,8 +107,22 @@ function Icons() {
       });
     }
 
+    layoutObstaclesCacheRef.current = result;
     return result;
-  })();
+  }, [
+    position,
+    actualWidth,
+    actualHeight,
+    desktopWidgetsLayout,
+    searchObstacleRect,
+    isDragging,
+    isResizing,
+  ]);
+
+  const showIcons = localStorage.get('iconBookmarks') !== 'false';
+  if (!showIcons) {
+    return null;
+  }
 
   const content = isLoading ? (
     <div className="desktop-loading">

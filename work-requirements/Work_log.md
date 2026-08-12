@@ -673,3 +673,17 @@ P0 设计语言身份定锚——终末地主题 accent 统一为黄色 #f5c400�
 
 commit 信息:
 - chore: 2026-07-14 初始化仓库并整理当前代码
+
+完成时间: 2026-08-13
+完成任务:
+1. 修复背景刷新竞态、天气组件冗余请求与图标拖拽全量重排（从代码审查报告中选定并修复的三项）。
+
+主要变更:
+- src/features/background/hooks/useBackgroundLoader.js: 用请求序号取代 isLoadingRef 的静默丢弃，避免刷新后背景空白或旧数据覆盖；顺带修复 mountedRef 未在挂载 effect 重置的 StrictMode 隐患。
+- src/features/widgets/components/WeatherWidget.jsx: 挂载 effect 改用 runFetchRef + 一次性依赖，消除位置切换时被 abort 的冗余 open-meteo 请求。
+- src/features/icons/Icons.jsx: layoutObstacles 用 useMemo 缓存，拖拽/缩放中返回稳定引用，避免 PaginatedGrid 每帧全量重排。
+
+备注: bun run lint 0 警告、build 成功、test 16/16 通过。图标拖拽/缩放过程中网格不再每帧实时避让（松手后重算），属性能优化预期的行为变化。
+
+commit 信息:
+- fix: 修复背景刷新竞态、天气组件冗余请求与图标拖拽全量重排
