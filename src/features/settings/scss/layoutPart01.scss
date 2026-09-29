@@ -9,7 +9,7 @@
   --settings-surface: #f1f4f9;
   --settings-border: rgba(16, 18, 22, 0.08);
   --settings-muted: rgba(25, 25, 25, 0.62);
-  --settings-accent: #0A59F7;
+  --settings-accent: #0FB9B1;
   --settings-shadow-sm: 0 6px 16px rgba(15, 22, 38, 0.08);
   --settings-shadow-md: 0 12px 28px rgba(15, 22, 38, 0.14);
 
@@ -105,7 +105,7 @@
       &.active {
         background: var(--settings-accent);
         color: #ffffff;
-        box-shadow: 0 6px 16px rgba(10, 89, 247, 0.28);
+        box-shadow: 0 6px 16px rgba(15, 185, 177, 0.28);
 
         svg {
           opacity: 1;
@@ -209,7 +209,7 @@
     border-radius: 14px;
     display: grid;
     place-items: center;
-    background: rgba(10, 89, 247, 0.12);
+    background: rgba(15, 185, 177, 0.12);
     color: var(--settings-accent);
     flex-shrink: 0;
   }
@@ -243,7 +243,7 @@
 .dark {
   .settings-menu-card {
     .menu-card-icon {
-      background: rgba(10, 89, 247, 0.2);
+      background: rgba(15, 185, 177, 0.2);
     }
   }
 }

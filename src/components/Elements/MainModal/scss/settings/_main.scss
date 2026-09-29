@@ -103,7 +103,7 @@ select {
     background: white;
     border-color: $harmony-blue;
     outline: 0;
-    box-shadow: 0 0 0 4px rgba(10, 89, 247, 0.1);
+    box-shadow: 0 0 0 4px rgba(15, 185, 177, 0.1);
   }
 }
 
@@ -389,10 +389,10 @@ h4 {
 
 .presetCard--active {
   border-color: $harmony-blue;
-  background: rgba(10, 89, 247, 0.02);
+  background: rgba(15, 185, 177, 0.02);
 
   .dark & {
-    background: rgba(10, 89, 247, 0.1);
+    background: rgba(15, 185, 177, 0.1);
   }
 }
 
@@ -417,7 +417,7 @@ h4 {
   color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 8px rgba(10, 89, 247, 0.4);
+  box-shadow: 0 2px 8px rgba(15, 185, 177, 0.4);
 
   &::after {
     content: '✓';
@@ -525,7 +525,7 @@ h4 {
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(10, 89, 247, 0.3);
+    box-shadow: 0 2px 8px rgba(15, 185, 177, 0.3);
 
     svg {
       font-size: 1rem;
@@ -535,7 +535,7 @@ h4 {
 
     &:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(10, 89, 247, 0.4);
+      box-shadow: 0 4px 12px rgba(15, 185, 177, 0.4);
 
       svg {
         animation-play-state: running;

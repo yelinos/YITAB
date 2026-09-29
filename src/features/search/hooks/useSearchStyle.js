@@ -8,7 +8,7 @@ const DEFAULT_STYLE = {
   radius: 100,
   blur: 40,
   preset: 'default',
-  accent: '#0A59F7',
+  accent: '#0FB9B1',
 };
 
 const readNumber = (key, fallback) => {

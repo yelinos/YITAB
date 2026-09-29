@@ -35,7 +35,7 @@ const IcibaIcon = (props) => (
 );
 
 export const ENGINE_STYLES = {
-  default: { Icon: MdPublic, accent: '#0A59F7' },
+  default: { Icon: MdPublic, accent: '#0FB9B1' },
   google: { Icon: SiGoogle, accent: '#4285f4' },
   duckduckgo: { Icon: SiDuckduckgo, accent: '#de5833' },
   bing: { Icon: TbBrandBing, accent: '#008373' },

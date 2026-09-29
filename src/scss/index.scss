@@ -26,8 +26,13 @@ body {
  *   时渲染主题焦点环(玉青)。非键盘导航不额外显示。
  */
 :root {
-  // 焦点环主题色,批次 1 鸿蒙玉青令牌进入后会替换为具名 token
-  --focus-ring: #0fb9b1;
+  // 焦点环主题色,与主交互色 $harmony-blue 同步(鸿蒙玉青)
+  --focus-ring: #{$harmony-blue};
+}
+
+.dark {
+  // 深色主题焦点环用更亮的深态玉青,确保对比度
+  --focus-ring: #{$harmony-blue-dark};
 }
 
 :focus-visible {

@@ -112,12 +112,12 @@
 
   &.editing {
     background: transparent;
-    box-shadow: 0 0 0 2px rgba(10, 89, 247, 0.22);
+    box-shadow: 0 0 0 2px rgba(15, 185, 177, 0.22);
   }
 
   &.dragging {
     background: transparent;
-    box-shadow: 0 12px 28px rgba(10, 89, 247, 0.16);
+    box-shadow: 0 12px 28px rgba(15, 185, 177, 0.16);
   }
 }
 

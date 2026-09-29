@@ -31,7 +31,7 @@ const SEARCH_PRESETS = [
     radius: 100,
     description: '经典毛玻璃风格',
     // 扩展样式属性
-    accentColor: '#0A59F7',
+    accentColor: '#0FB9B1',
     borderStyle: 'glass', // glass, solid, gradient, glow
     animation: 'float', // float, bounce, pulse, shake, none
     textEffect: 'normal', // normal, glow, shadow, gradient
@@ -174,7 +174,7 @@ const SearchStyleOptions = memo(() => {
     localStorage.set('searchBlur', String(preset.blur));
     localStorage.set('searchRadius', String(preset.radius));
     // 保存扩展样式属性
-    localStorage.set('searchAccentColor', preset.accentColor || '#0A59F7');
+    localStorage.set('searchAccentColor', preset.accentColor || '#0FB9B1');
     localStorage.set('searchBorderStyle', preset.borderStyle || 'glass');
     localStorage.set('searchAnimation', preset.animation || 'float');
     localStorage.set('searchTextEffect', preset.textEffect || 'normal');

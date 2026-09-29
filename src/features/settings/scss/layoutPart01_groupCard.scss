@@ -177,7 +177,7 @@
       &.active .widget-shape-preview {
         border-color: var(--settings-accent);
         box-shadow:
-          0 0 0 2px rgba(10, 89, 247, 0.14),
+          0 0 0 2px rgba(15, 185, 177, 0.14),
           0 14px 28px rgba(15, 22, 38, 0.12);
       }
     }
@@ -199,7 +199,7 @@
         content: '';
         position: absolute;
         inset: 0;
-        background: radial-gradient(circle at 16% 0%, rgba(10, 89, 247, 0.12), transparent 52%);
+        background: radial-gradient(circle at 16% 0%, rgba(15, 185, 177, 0.12), transparent 52%);
         pointer-events: none;
       }
     }
@@ -253,7 +253,7 @@
       &.active {
         border-color: var(--settings-accent);
         box-shadow:
-          0 0 0 2px rgba(10, 89, 247, 0.14),
+          0 0 0 2px rgba(15, 185, 177, 0.14),
           0 10px 20px rgba(15, 22, 38, 0.1);
         color: var(--settings-accent);
       }
@@ -380,7 +380,7 @@
 
   .animations-group {
     --group-accent: var(--settings-accent);
-    --group-accent-soft: rgba(10, 89, 247, 0.14);
+    --group-accent-soft: rgba(15, 185, 177, 0.14);
     content-visibility: auto;
     contain-intrinsic-size: 1px 280px;
     display: flex;
@@ -452,8 +452,8 @@
   }
 
   .animations-group.is-global {
-    --group-accent: #0A59F7;
-    --group-accent-soft: rgba(10, 89, 247, 0.16);
+    --group-accent: #0FB9B1;
+    --group-accent-soft: rgba(15, 185, 177, 0.16);
   }
 
   .animations-group.is-background {

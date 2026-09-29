@@ -41,10 +41,10 @@
 
     &.active {
         border-color: $harmony-blue;
-        background: rgba(10, 89, 247, 0.05);
+        background: rgba(15, 185, 177, 0.05);
 
         .dark & {
-            background: rgba(10, 89, 247, 0.15);
+            background: rgba(15, 185, 177, 0.15);
         }
 
         .icon-wrapper {
@@ -115,10 +115,10 @@
 
     &:hover {
         border-color: $harmony-blue;
-        background: rgba(10, 89, 247, 0.02);
+        background: rgba(15, 185, 177, 0.02);
 
         .dark & {
-            background: rgba(10, 89, 247, 0.05);
+            background: rgba(15, 185, 177, 0.05);
         }
 
         .upload-icon {
@@ -350,7 +350,7 @@
     &.active {
         background: $harmony-blue;
         color: #fff;
-        box-shadow: 0 4px 12px rgba(10, 89, 247, 0.2);
+        box-shadow: 0 4px 12px rgba(15, 185, 177, 0.2);
 
         .dark & {
             background: color.adjust($harmony-blue, $lightness: 5%);

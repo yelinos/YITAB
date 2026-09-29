@@ -30,7 +30,7 @@ const COLOUR_MODE_OPTIONS = [
 ];
 
 const COLOUR_SWATCHES = [
-  '#0A59F7',
+  '#0FB9B1',
   '#00D1C1',
   '#41D35D',
   '#F7B500',

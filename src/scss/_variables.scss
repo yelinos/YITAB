@@ -1,12 +1,15 @@
 // HarmonyOS Design System Variables
+// 玉青主题批次 1(2026-09-29):主色从经典蓝 #0A59F7 换为鸿蒙玉青,
+// 保留变量名 $harmony-blue 以保持对下游 12+ 处引用的兼容性。
 @use 'sass:map';
 @use 'sass:color';
 @use 'mixins' as *;
 
 // --- HarmonyOS Core Tokens ---
 // Colors
-$harmony-blue: #0A59F7;
-$harmony-cyan: #00D1C1;
+$harmony-blue: #0FB9B1;      // 鸿蒙玉青(浅态):主交互/链接/accent
+$harmony-blue-dark: #4ECDC4; // 鸿蒙玉青(深态):对比提升版,供深色主题主动引用
+$harmony-cyan: #0FB9B1;      // 玉青别名,与主色同源,避免新建变量
 $harmony-green: #41D35D;
 $harmony-red: #E84026;
 $harmony-gold: #F7B500;
@@ -50,7 +53,8 @@ $modal-secondary-colour: 'modal-secondaryColour';
 $slight-gradient: 'slightGradient';
 
 $theme-colours: (
-  'gradient': linear-gradient(135deg, $harmony-blue 0%, $harmony-cyan 100%),
+  // 玉青单色渐变(主色到主色,深色端下沉保持玻璃质感)
+  'gradient': linear-gradient(135deg, $harmony-blue 0%, color.scale($harmony-blue, $lightness: -8%) 100%),
   'main': #F2F3F5,
   'secondary': #000000,
   'main-text-color': #1A1A1A,
@@ -74,7 +78,7 @@ $themes: (
     'modal-sidebar': rgba(245, 245, 245, 0.5),
     'modal-sidebarActive': rgba(230, 230, 230, 0.8),
     'modal-secondaryColour': #fafafa,
-    'link': $harmony-blue,
+    'link': $harmony-blue,                  // 鸿蒙玉青#0FB9B1,链接/focus ring/交互高亮同调
     'slightGradient': linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.1) 100%),
   ),
   dark: ('background': rgba(0, 0, 0, 0.45),
@@ -91,7 +95,7 @@ $themes: (
     'modal-sidebar': rgba(0, 0, 0, 0.2),
     'modal-sidebarActive': rgba(255, 255, 255, 0.1),
     'modal-secondaryColour': #111,
-    'link': color.scale($harmony-blue, $lightness: 10%),
+    'link': $harmony-blue-dark,             // 深色主题主动切换更高亮玉青#4ECDC4
     'slightGradient': linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%),
   ),
 );
