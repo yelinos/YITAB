@@ -687,3 +687,40 @@ commit 信息:
 
 commit 信息:
 - fix: 修复背景刷新竞态、天气组件冗余请求与图标拖拽全量重排
+
+完成时间: 2026-09-29
+完成任务:
+继续并收尾上次中断的设置面板/设置链路大型重构,按"每小改动一提交"分 11 个 commit 落地。
+
+主要变更:
+- fix: 移除 Layout/Settings barrel 中重复的 ./SettingsItem 导出(build 断点)
+- refactor(lib,config): 新增 config/events.js 事件契约 + lib/{extensionApi,http,fileReader}.js 统一封装 + hooks 路径别名
+- refactor(settings): 收敛 write/readers/editMode/theme 与 useSetting/useSettingsSync hook
+- refactor(settings-ui): 新增 SectionShell/SettingsEntryRow/SettingsCardList/PositionEditRow/SegmentedControlPortal 布局组件族
+- refactor(form): 六个设置控件统一走 writeSetting/useSetting
+- refactor(settings-sections): 各 section 迁移到新布局组件;附带修复 Advanced.jsx 未使用的 Action 导入(lint 断点)
+- refactor(search): search feature 迁移;附带修复 SearchOptions.jsx 误删的 Header 导入(lint 断点)
+- refactor(icons): 删除 icons/layout/metrics.js 并入 utils/layout
+- refactor(widgets): 删除 widgets/layout/{geometry,metrics}.js 并入 utils/layout,天气走 lib/http
+- refactor(background): 背景设置迁移规则统一到 migrations.js,删除 blobUrl.js
+- refactor(core): 新增 utils/layout/{geometry,screenMetrics}.js,App 启动与设置 boot 走统一链路
+
+备注:
+- 验证:eslint --max-warnings=0 通过(0 错 0 警);vite build 成功。
+- 测试无法验证:本环境未安装 bun,三个测试文件均依赖 bun:test,需在有 bun 的环境补跑 bun test。
+- 本机 node_modules 部分二进制丢执行权限,已为 esbuild chmod +x。
+- 仓库根目录有 467MB 未跟踪的 clash-verge-rev-bin/,与项目无关,未提交,建议移出或加入 .gitignore。
+- 设计文档 ARCHITECTURE.md / MODULE_DESIGN.md 需按新模块结构同步,待确认重构稳定后统一更新。
+
+commit 信息:
+- c5e22c5 fix: remove duplicate SettingsItem export from Layout/Settings barrel
+- a59c566 refactor(lib,config): 新增扩展 API/HTTP/文件读取统一封装与事件契约
+- c8f2b7b refactor(settings): 收敛设置写入/读取/edit-mode 到统一链路
+- a56bb5a refactor(settings-ui): 新增设置面板布局组件族
+- 4a4c2ba refactor(form): 六个设置控件统一走 writeSetting/useSetting 链路
+- c1aebee refactor(settings-sections): 设置各 section 迁移到新布局组件与统一链路
+- d78ffc8 refactor(search): search feature 迁移到统一设置链路与布局组件
+- 80f4d63 refactor(icons): icons feature 迁移到共享 layout 工具与统一事件契约
+- 9935822 refactor(widgets): widgets 迁移到共享 layout 工具,天气服务走统一 http
+- a124016 refactor(background): 背景设置迁移规则统一到 migrations,加载链路简化
+- 249a4cd refactor(core): 落地共享 layout 工具,App 启动与设置 boot 走统一链路
