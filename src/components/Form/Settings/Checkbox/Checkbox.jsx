@@ -1,28 +1,23 @@
-import { memo, useState, useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import { Checkbox as CheckboxUI, FormControlLabel } from '@mui/material';
 
-import EventBus from 'utils/eventbus';
-import { showReminderIfMissing } from 'utils/reminder';
 import { local as localStorage } from 'utils/storage';
+import { useSetting } from 'hooks/useSetting';
 
 const Checkbox = memo((props) => {
-  const [checked, setChecked] = useState(localStorage.get(props.name) === 'true');
+  const [checked, updateChecked] = useSetting(
+    props.name,
+    () => localStorage.get(props.name) === 'true',
+    {
+      category: props.category,
+      element: props.element,
+      onChange: props.onChange,
+    },
+  );
 
   const handleChange = useCallback(() => {
-    const value = !checked;
-    localStorage.set(props.name, value);
-    setChecked(value);
-
-    if (props.onChange) {
-      props.onChange(value);
-    }
-
-    if (showReminderIfMissing(props.element)) {
-      return;
-    }
-
-    EventBus.emitBuffered('refresh', props.category);
-  }, [checked, props]);
+    updateChecked(!checked);
+  }, [checked, updateChecked]);
 
   return (
     <FormControlLabel

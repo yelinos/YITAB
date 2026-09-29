@@ -3,7 +3,8 @@ import { memo, useEffect, useState, useCallback, useRef } from 'react';
 import { InputLabel, MenuItem, FormControl, Select } from '@mui/material';
 
 import EventBus from 'utils/eventbus';
-import { showReminderIfMissing } from 'utils/reminder';
+import { EVENT } from 'config/events';
+import { writeSetting } from 'utils/settings/write';
 import { local as localStorage } from 'utils/storage';
 
 const Dropdown = memo((props) => {
@@ -46,8 +47,8 @@ const Dropdown = memo((props) => {
       setValue((prev) => (prev === nextValue ? prev : nextValue));
     };
 
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
+    EventBus.on(EVENT.REFRESH, handleRefresh);
+    return () => EventBus.off(EVENT.REFRESH, handleRefresh);
   }, [category, resolveValue]);
 
   const onChange = useCallback((event) => {
@@ -60,21 +61,13 @@ const Dropdown = memo((props) => {
     setValue(newValue);
 
     if (!noSetting) {
-      localStorage.set(name, newValue);
       if (name2 !== undefined && name2 !== null) {
         localStorage.set(name2, value2);
       }
-    }
-
-    if (onChangeProp) {
+      writeSetting(name, newValue, { category, element, onChange: onChangeProp });
+    } else if (onChangeProp) {
       onChangeProp(newValue);
     }
-
-    if (showReminderIfMissing(element)) {
-      return;
-    }
-
-    EventBus.emitBuffered('refresh', category);
   }, [name, name2, value2, noSetting, onChangeProp, element, category]);
 
   const id = 'dropdown' + name;

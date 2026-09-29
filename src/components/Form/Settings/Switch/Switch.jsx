@@ -1,9 +1,8 @@
-import { memo, useState, useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import { Switch as SwitchUI } from '@mui/material';
 
-import EventBus from 'utils/eventbus';
-import { showReminderIfMissing } from 'utils/reminder';
 import { local as localStorage } from 'utils/storage';
+import { useSetting } from 'hooks/useSetting';
 
 const Switch = memo((props) => {
   const getInitialValue = () => {
@@ -15,23 +14,15 @@ const Switch = memo((props) => {
     return stored === 'true';
   };
 
-  const [checked, setChecked] = useState(getInitialValue);
+  const [checked, updateChecked] = useSetting(props.name, getInitialValue, {
+    category: props.category,
+    element: props.element,
+    onChange: props.onChange,
+  });
 
   const handleChange = useCallback(() => {
-    const value = !checked;
-    localStorage.set(props.name, value);
-    setChecked(value);
-
-    if (props.onChange) {
-      props.onChange(value);
-    }
-
-    if (showReminderIfMissing(props.element)) {
-      return;
-    }
-
-    EventBus.emitBuffered('refresh', props.category);
-  }, [checked, props]);
+    updateChecked(!checked);
+  }, [checked, updateChecked]);
 
   return (
     <div className="switch-container">

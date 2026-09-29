@@ -1,13 +1,6 @@
 import { memo, useEffect } from 'react';
 import { logger } from 'utils/logger';
-
-const readAsText = (file) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(reader.result);
-  reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
-  reader.onabort = () => reject(new Error('File reading was cancelled'));
-  reader.readAsText(file, 'UTF-8');
-});
+import { readFileAsText } from 'lib/fileReader';
 
 const FileUpload = memo(({ id, type, accept, loadFunction, onError }) => {
   useEffect(() => {
@@ -19,7 +12,7 @@ const FileUpload = memo(({ id, type, accept, loadFunction, onError }) => {
       if (!file) return;
 
       try {
-        const payload = type === 'settings' ? await readAsText(file) : file;
+        const payload = type === 'settings' ? await readFileAsText(file, 'UTF-8') : file;
         await loadFunction(payload);
       } catch (error) {
         logger.error('Failed to load selected file', error);

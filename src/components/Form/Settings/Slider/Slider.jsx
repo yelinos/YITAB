@@ -5,7 +5,8 @@ import { Slider } from '@mui/material';
 import { MdRefresh } from 'react-icons/md';
 
 import EventBus from 'utils/eventbus';
-import { showReminderIfMissing } from 'utils/reminder';
+import { EVENT } from 'config/events';
+import { writeSetting } from 'utils/settings/write';
 import { local as localStorage } from 'utils/storage';
 
 const SliderComponent = memo((props) => {
@@ -103,11 +104,7 @@ const SliderComponent = memo((props) => {
     if (Number.isFinite(numericValue)) {
       lastEmittedRef.current = numericValue;
     }
-    localStorage.set(props.name, nextValue);
-    if (showReminderIfMissing(props.element)) {
-      return;
-    }
-    EventBus.emitBuffered('refresh', props.category);
+    writeSetting(props.name, nextValue, { category: props.category, element: props.element });
   }, [props.category, props.element, props.name]);
 
   const applyValue = useCallback((rawValue, commit) => {
@@ -188,7 +185,7 @@ const SliderComponent = memo((props) => {
     emitValue(nextValue);
     if (props.autoHideSettings) {
       setIsPeeking(false);
-      EventBus.emit('settings-peek', false);
+      EventBus.emit(EVENT.SETTINGS_PEEK, false);
     }
   }, [applyLiveScale, clampValue, emitValue, props.autoHideSettings]);
 
@@ -206,7 +203,7 @@ const SliderComponent = memo((props) => {
     }
     if (props.autoHideSettings) {
       setIsPeeking(false);
-      EventBus.emit('settings-peek', false);
+      EventBus.emit(EVENT.SETTINGS_PEEK, false);
     }
   }, [props.autoHideSettings]);
 
@@ -221,7 +218,7 @@ const SliderComponent = memo((props) => {
       return;
     }
     setIsPeeking(true);
-    EventBus.emit('settings-peek', true);
+    EventBus.emit(EVENT.SETTINGS_PEEK, true);
   }, [isDisabled, props.autoHideSettings]);
 
   const stopSettingsPeek = useCallback(() => {
@@ -229,7 +226,7 @@ const SliderComponent = memo((props) => {
       return;
     }
     setIsPeeking(false);
-    EventBus.emit('settings-peek', false);
+    EventBus.emit(EVENT.SETTINGS_PEEK, false);
   }, [isDisabled, props.autoHideSettings]);
 
   const selectLabel = isSelected
