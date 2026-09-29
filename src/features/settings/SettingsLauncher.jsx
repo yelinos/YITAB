@@ -4,6 +4,7 @@ import { MdSettings } from 'react-icons/md';
 import { Tooltip } from 'components/Elements/Tooltip';
 import variables from 'config/variables';
 import EventBus from 'utils/eventbus';
+import { EVENT } from 'config/events';
 
 import './settingsLauncher.scss';
 
@@ -26,20 +27,20 @@ export default function SettingsLauncher() {
 
   useEffect(() => {
     const handlePositionEdit = () => setOpen(false);
-    EventBus.on('search-position-edit', handlePositionEdit);
-    EventBus.on('icon-position-edit', handlePositionEdit);
-    EventBus.on('desktop-widgets-edit', handlePositionEdit);
+    EventBus.on(EVENT.SEARCH_POSITION_EDIT, handlePositionEdit);
+    EventBus.on(EVENT.ICON_POSITION_EDIT, handlePositionEdit);
+    EventBus.on(EVENT.DESKTOP_WIDGETS_EDIT, handlePositionEdit);
     return () => {
-      EventBus.off('search-position-edit', handlePositionEdit);
-      EventBus.off('icon-position-edit', handlePositionEdit);
-      EventBus.off('desktop-widgets-edit', handlePositionEdit);
+      EventBus.off(EVENT.SEARCH_POSITION_EDIT, handlePositionEdit);
+      EventBus.off(EVENT.ICON_POSITION_EDIT, handlePositionEdit);
+      EventBus.off(EVENT.DESKTOP_WIDGETS_EDIT, handlePositionEdit);
     };
   }, []);
 
   useEffect(() => {
     const handleSettingsPeek = (active) => setIsPeeking(Boolean(active));
-    EventBus.on('settings-peek', handleSettingsPeek);
-    return () => EventBus.off('settings-peek', handleSettingsPeek);
+    EventBus.on(EVENT.SETTINGS_PEEK, handleSettingsPeek);
+    return () => EventBus.off(EVENT.SETTINGS_PEEK, handleSettingsPeek);
   }, []);
 
   useEffect(() => {

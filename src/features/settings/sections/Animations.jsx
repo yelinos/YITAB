@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import variables from 'config/variables';
 
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import defaultSettings from 'utils/data/default_settings.json';
 import { local as localStorage } from 'utils/storage';
 
@@ -150,7 +151,7 @@ function AnimationsOptions() {
       }
     });
 
-    EventBus.emitBuffered('refresh', 'animation');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.ANIMATION);
     setResetTick((prev) => prev + 1);
     toast(getMessage(`${ANIMATIONS_SECTION}.reset_toast`, 'Animations restored to defaults'));
   }, []);

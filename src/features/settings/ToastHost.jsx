@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { ToastContainer, cssTransition, toast } from 'react-toastify';
 import EventBus from 'utils/eventbus';
+import { EVENT } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 
 
@@ -31,13 +32,13 @@ function ToastHost() {
       const notify = typeof toast[type] === 'function' ? toast[type] : toast;
       notify(content);
     };
-    EventBus.on('refresh', refreshHandler);
-    EventBus.on('toggle', refreshHandler);
-    EventBus.on('toast', toastHandler);
+    EventBus.on(EVENT.REFRESH, refreshHandler);
+    EventBus.on(EVENT.TOGGLE, refreshHandler);
+    EventBus.on(EVENT.TOAST, toastHandler);
     return () => {
-      EventBus.off('refresh', refreshHandler);
-      EventBus.off('toggle', refreshHandler);
-      EventBus.off('toast', toastHandler);
+      EventBus.off(EVENT.REFRESH, refreshHandler);
+      EventBus.off(EVENT.TOGGLE, refreshHandler);
+      EventBus.off(EVENT.TOAST, toastHandler);
     };
   }, []);
 

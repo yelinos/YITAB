@@ -14,7 +14,7 @@ import { local as localStorage } from 'utils/storage';
 import { FileUpload } from 'components/Form/Settings';
 import { ResetModal, Button } from 'components/Elements';
 
-import { Header, Row, Content, Action } from 'components/Layout/Settings';
+import { Row, Content, SectionShell, SettingsEntryRow } from 'components/Layout/Settings';
 
 const ADVANCED_SECTION = 'modals.main.settings.sections.advanced';
 
@@ -73,74 +73,28 @@ const DataSection = ({ onOpenResetModal, final = true }) =>
     </div>
   );
 
-const StylePresetsEntry = ({ onOpenStylePresets = () => {}, final = false }) => (
-  <Row final={final}>
-    <Content title={variables.getMessage('modals.main.settings.sections.advanced.style_presets')} />
-    <Action>
-      <Button
-        type="settings"
-        label={variables.getMessage(
-          'modals.main.settings.sections.advanced.style_presets_action',
-        )}
-        onClick={onOpenStylePresets}
-      />
-    </Action>
-  </Row>
-);
-
-const AnimationsEntry = ({ onOpenAnimations = () => {}, final = false }) => (
-  <Row final={final}>
-    <Content
-      title={variables.getMessage('modals.main.settings.sections.advanced.animations')}
-      subtitle={variables.getMessage(
-        'modals.main.settings.sections.advanced.animations_description',
-      )}
-    />
-    <Action>
-      <Button
-        type="settings"
-        label={variables.getMessage(
-          'modals.main.settings.sections.advanced.animations_action',
-        )}
-        onClick={onOpenAnimations}
-      />
-    </Action>
-  </Row>
-);
-
-function AdvancedDataOptions({ showHeader = true }) {
-  const [resetModal, setResetModal] = useState(false);
-
-  return (
-    <>
-      {showHeader ? (
-        <Header title={variables.getMessage(`${ADVANCED_SECTION}.title`)} report={false} />
-      ) : null}
-      <DataSection onOpenResetModal={() => setResetModal(true)} final={true} />
-      <Modal
-        closeTimeoutMS={100}
-        onRequestClose={() => setResetModal(false)}
-        isOpen={resetModal}
-        className="Modal resetmodal mainModal"
-        overlayClassName="Overlay resetoverlay"
-        ariaHideApp={false}
-      >
-        <ResetModal modalClose={() => setResetModal(false)} />
-      </Modal>
-    </>
-  );
-}
-
 function AdvancedOptions({ onOpenStylePresets = () => {}, onOpenAnimations = () => {}, showHeader = true }) {
   const [resetModal, setResetModal] = useState(false);
 
   return (
-    <>
-      {showHeader ? (
-        <Header title={variables.getMessage(`${ADVANCED_SECTION}.title`)} report={false} />
-      ) : null}
-      <StylePresetsEntry onOpenStylePresets={onOpenStylePresets} />
-      <AnimationsEntry onOpenAnimations={onOpenAnimations} />
+    <SectionShell showHeader={showHeader} title={variables.getMessage(`${ADVANCED_SECTION}.title`)}>
+      <SettingsEntryRow
+        title={variables.getMessage('modals.main.settings.sections.advanced.style_presets')}
+        actionLabel={variables.getMessage(
+          'modals.main.settings.sections.advanced.style_presets_action',
+        )}
+        onOpen={onOpenStylePresets}
+      />
+      <SettingsEntryRow
+        title={variables.getMessage('modals.main.settings.sections.advanced.animations')}
+        subtitle={variables.getMessage(
+          'modals.main.settings.sections.advanced.animations_description',
+        )}
+        actionLabel={variables.getMessage(
+          'modals.main.settings.sections.advanced.animations_action',
+        )}
+        onOpen={onOpenAnimations}
+      />
       <DataSection onOpenResetModal={() => setResetModal(true)} final={true} />
       <Modal
         closeTimeoutMS={100}
@@ -152,14 +106,12 @@ function AdvancedOptions({ onOpenStylePresets = () => {}, onOpenAnimations = () 
       >
         <ResetModal modalClose={() => setResetModal(false)} />
       </Modal>
-    </>
+    </SectionShell>
   );
 }
 
 export {
   AdvancedOptions as default,
   AdvancedOptions,
-  AdvancedDataOptions,
   DataSection,
-  StylePresetsEntry,
 };

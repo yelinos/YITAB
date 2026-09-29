@@ -3,9 +3,9 @@ import { memo, useEffect, useState } from 'react';
 import variables from 'config/variables';
 
 import { Dropdown, Slider, Switch } from 'components/Form/Settings';
-import { Header, Row, Content, Action } from 'components/Layout/Settings';
-import { Button } from 'components/Elements';
+import { Row, Content, Action, SectionShell, SettingsEntryRow } from 'components/Layout/Settings';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import values from 'utils/data/slider_values.json';
 import { local as localStorage } from 'utils/storage';
 
@@ -88,7 +88,7 @@ const FontOptions = ({ final = false }) => {
 
     if (localStorage.get('fontweight') === '300') {
       localStorage.set('fontweight', '400');
-      EventBus.emitBuffered('refresh', 'other');
+      EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.OTHER);
       setWeightKey((value) => value + 1);
     }
   }, [supportsLightWeight]);
@@ -170,35 +170,22 @@ const ScaleOptions = ({ final = false }) => (
   </Row>
 );
 
-const BackgroundEntry = ({ onOpenBackground = () => {}, final = false }) => (
-  <Row final={final}>
-    <Content
-      title={variables.getMessage('modals.main.settings.sections.background.manage_title')}
-      subtitle={variables.getMessage('modals.main.settings.sections.background.manage_subtitle')}
-    />
-    <Action>
-      <Button
-        type="settings"
-        label={variables.getMessage('modals.main.settings.sections.background.manage_action')}
-        onClick={onOpenBackground}
-      />
-    </Action>
-  </Row>
-);
-
 function AppearanceOptions({ showHeader = true, onOpenBackground = () => {} }) {
   return (
-    <>
-      {showHeader ? (
-        <Header
-          title={variables.getMessage('modals.main.settings.sections.appearance.title')}
-          report={false}
-        />
-      ) : null}
+    <SectionShell
+      showHeader={showHeader}
+      title={variables.getMessage('modals.main.settings.sections.appearance.title')}
+    >
       <FontOptions />
       <ScaleOptions />
-      <BackgroundEntry onOpenBackground={onOpenBackground} final={true} />
-    </>
+      <SettingsEntryRow
+        title={variables.getMessage('modals.main.settings.sections.background.manage_title')}
+        subtitle={variables.getMessage('modals.main.settings.sections.background.manage_subtitle')}
+        actionLabel={variables.getMessage('modals.main.settings.sections.background.manage_action')}
+        onOpen={onOpenBackground}
+        final={true}
+      />
+    </SectionShell>
   );
 }
 

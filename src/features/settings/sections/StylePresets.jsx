@@ -4,6 +4,7 @@ import { MdAdd, MdDownload, MdUpload } from 'react-icons/md';
 
 import variables from 'config/variables';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { saveFile } from 'utils/saveFile';
 import { local as localStorage } from 'utils/storage';
 import { Header } from 'components/Layout/Settings';
@@ -109,7 +110,7 @@ function StylePresets({ onBack, compactHeader = false }) {
     }
     localStorage.set(ACTIVE_PRESET_KEY, preset.id);
     setActivePresetId(preset.id);
-    EventBus.emitBuffered('refresh', 'other');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.OTHER);
   }, []);
 
   const openEditor = useCallback((preset, mode) => {
