@@ -19,11 +19,30 @@ body {
   }
 }
 
-* {
-  font-family: 'Lexend Deca', Montserrat, sans-serif !important;
+/*
+ * 全局反锯齿与焦点策略。
+ * - font: 字体由 body / 各组件自行决定,不再用 * !important 一刀切。
+ * - outline: 默认保留浏览器原生 :focus 环;键盘导航进入 :focus-visible
+ *   时渲染主题焦点环(玉青)。非键盘导航不额外显示。
+ */
+:root {
+  // 焦点环主题色,批次 1 鸿蒙玉青令牌进入后会替换为具名 token
+  --focus-ring: #0fb9b1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+body,
+button,
+input,
+select,
+textarea {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  outline: none;
 }
 
 #center {
