@@ -23,6 +23,7 @@ import {
 } from '../api/weatherLocationPreference';
 import { searchWeatherLocations } from '../api/weatherLocationSearch';
 import { getWeatherVisual } from '../api/weatherVisuals';
+import { getSessionStorageArea } from 'lib/extensionApi';
 import WeatherDetailPanel from './WeatherDetailPanel';
 import useWidgetDisplayMode from './useWidgetDisplayMode';
 
@@ -30,15 +31,9 @@ const WEATHER_CACHE_KEY = 'weatherCache';
 const WEATHER_SESSION_KEY = 'weatherSessionId';
 let cachedSessionId = null;
 
-const resolveSessionStorageArea = () => {
-  if (globalThis?.chrome?.storage?.session) return globalThis.chrome.storage.session;
-  if (globalThis?.browser?.storage?.session) return globalThis.browser.storage.session;
-  return null;
-};
-
 const resolveWeatherSessionId = async () => {
   if (cachedSessionId) return cachedSessionId;
-  const storageArea = resolveSessionStorageArea();
+  const storageArea = getSessionStorageArea();
   if (storageArea) {
     try {
       const result = await storageArea.get(WEATHER_SESSION_KEY);

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
-import { clampRectToBounds, rectsIntersect } from '../layout/geometry';
-import { getCenterMetrics, getViewportBounds, toUnscaledPoint } from '../layout/metrics';
+import { clampRectToBounds, rectsIntersect } from 'utils/layout/geometry';
+import { getCenterMetrics, getViewportBounds, toUnscaledPoint } from 'utils/layout/screenMetrics';
 
 const applyBodyInteractionStyles = (cursor, cursorRef, userSelectRef) => {
   if (typeof document === 'undefined') {

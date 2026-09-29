@@ -1,4 +1,4 @@
-import { normalizeRect } from './geometry';
+import { normalizeRect, normalizeRatio } from 'utils/layout/geometry';
 import { local as localStorage } from 'utils/storage';
 
 const LAYOUT_KEY = 'desktopWidgetsLayout';
@@ -62,15 +62,6 @@ const PRESET_SIZES = {
       xl: { width: 508, height: 220 },
     },
   },
-};
-
-const normalizeRatio = (ratio) => {
-  const x = Number(ratio?.x);
-  const y = Number(ratio?.y);
-  if (!Number.isFinite(x) || !Number.isFinite(y)) {
-    return null;
-  }
-  return { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) };
 };
 
 export const resolveWidgetEnabled = (type) => {

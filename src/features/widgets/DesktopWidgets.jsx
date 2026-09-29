@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { MdCheck, MdDragIndicator } from 'react-icons/md';
 
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
+import { useSettingsSync } from 'hooks/useSettingsSync';
 import variables from 'config/variables';
 import { DESKTOP_WIDGETS_LAYOUT_EVENT, SEARCH_COMPONENTS_SELECTOR } from 'config/domContracts';
 import { local as localStorage } from 'utils/storage';
@@ -10,8 +12,8 @@ import { local as localStorage } from 'utils/storage';
 import DesktopWidgetFrame from './components/DesktopWidgetFrame';
 import TimeWidget from './components/TimeWidget';
 import WeatherWidget from './components/WeatherWidget';
-import { clampRectToBounds, clampValue, rectsIntersect } from './layout/geometry';
-import { getCenterMetrics, getViewportBounds, screenRectToUnscaledRect } from './layout/metrics';
+import { clampRectToBounds, clampValue, rectsIntersect } from 'utils/layout/geometry';
+import { getCenterMetrics, getViewportBounds, screenRectToUnscaledRect } from 'utils/layout/screenMetrics';
 import {
   getWidgetPresetSize,
   WIDGET_TYPES,
@@ -191,15 +193,9 @@ const DesktopWidgets = memo(function DesktopWidgets() {
     ensureLayout();
   }, [ensureLayout]);
 
-  useEffect(() => {
-    const handleRefresh = (category) => {
-      if (category === 'widgets' || category === 'search') {
-        requestAnimationFrame(() => ensureLayout());
-      }
-    };
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
-  }, [ensureLayout]);
+  useSettingsSync([REFRESH_CATEGORY.WIDGETS, REFRESH_CATEGORY.SEARCH], () => {
+    requestAnimationFrame(() => ensureLayout());
+  });
 
   useEffect(() => {
     const handleResize = () => ensureLayout();
@@ -225,7 +221,7 @@ const DesktopWidgets = memo(function DesktopWidgets() {
           writeWidgetsRatios(storedRatios);
         }
         writeWidgetsLayout(next);
-        EventBus.emitBuffered('refresh', 'widgets');
+        EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
       }
       return next;
     });
@@ -234,7 +230,7 @@ const DesktopWidgets = memo(function DesktopWidgets() {
   const stopEditing = useCallback(() => {
     localStorage.set('desktopWidgetsEditing', 'false');
     setEditing(false);
-    EventBus.emitBuffered('refresh', 'widgets');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
   }, []);
 
   useEffect(() => {

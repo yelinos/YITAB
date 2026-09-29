@@ -6,6 +6,7 @@ import { Row, Content, Action } from 'components/Layout/Settings';
 import { Slider, Switch } from 'components/Form/Settings';
 import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 import {
   TIME_WIDGET_VARIANTS,
@@ -20,13 +21,13 @@ const WIDGET_SIZES = ['xs', 's', 'm', 'l', 'xl'];
 
 const startWidgetsEdit = () => {
   localStorage.set('desktopWidgetsEditing', 'true');
-  EventBus.emitBuffered('refresh', 'widgets');
-  EventBus.emit('desktop-widgets-edit');
+  EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
+  EventBus.emit(EVENT.DESKTOP_WIDGETS_EDIT);
 };
 
 const resetWidgetsLayout = () => {
   localStorage.remove('desktopWidgetsLayout');
-  EventBus.emitBuffered('refresh', 'widgets');
+  EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
 };
 
 const DesktopWidgetsOptions = ({ final = true }) => {
@@ -39,21 +40,21 @@ const DesktopWidgetsOptions = ({ final = true }) => {
     writeWidgetPreset(type, { shape });
     clearWidgetLayoutRect(type);
     setPresets((prev) => ({ ...prev, [type]: { ...prev[type], shape } }));
-    EventBus.emitBuffered('refresh', 'widgets');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
   }, []);
 
   const handleSizeChange = useCallback((type, size) => {
     writeWidgetPreset(type, { size });
     clearWidgetLayoutRect(type);
     setPresets((prev) => ({ ...prev, [type]: { ...prev[type], size } }));
-    EventBus.emitBuffered('refresh', 'widgets');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
   }, []);
 
   const handleTimeVariantChange = useCallback((variant) => {
     writeWidgetPreset('time', { variant });
     clearWidgetLayoutRect('time');
     setPresets((prev) => ({ ...prev, time: { ...prev.time, variant } }));
-    EventBus.emitBuffered('refresh', 'widgets');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
   }, []);
 
   const renderShapeButtons = useCallback((type) => {

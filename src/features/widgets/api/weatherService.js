@@ -5,6 +5,7 @@ import {
   OPEN_METEO_GEOCODING_BASE_URL,
 } from 'config/urls';
 import { local as localStorage } from 'utils/storage';
+import { fetchJson } from 'lib/http';
 import {
   getWeatherConditionText,
   getWeatherLocale,
@@ -13,6 +14,7 @@ import {
 } from './weatherLocale';
 
 const MANUAL_LOCATION_KEY = 'weatherManualLocation';
+const IP_LOCATION_TIMEOUT_MS = 3500;
 const GEOLOCATION_OPTIONS = {
   enableHighAccuracy: true,
   timeout: 3500,
@@ -94,14 +96,6 @@ export const normalizeLocation = (raw) => {
   location.display = buildLocationDisplay(location);
   location.isChina = isChinaLocation(location);
   return location;
-};
-
-export const fetchJson = async (url, { signal, headers } = {}) => {
-  const resp = await fetch(url, { signal, headers });
-  if (!resp.ok) {
-    throw new Error(`REQUEST_FAILED_${resp.status}`);
-  }
-  return resp.json();
 };
 
 const normalizeOpenMeteoReverse = (payload) => {
@@ -255,7 +249,8 @@ const fetchIpLocation = async ({ signal }) => {
   let lastError = null;
   for (const provider of providers) {
     try {
-      const payload = await fetchJson(provider.url, { signal });
+      // 每个 provider 独立超时,避免单个挂起端点拖住整条定位链。
+      const payload = await fetchJson(provider.url, { signal, timeoutMs: IP_LOCATION_TIMEOUT_MS });
       const mapped = provider.map(payload);
       const normalized = normalizeLocation(mapped);
       if (normalized) return normalized;

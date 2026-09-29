@@ -1,4 +1,5 @@
-import { fetchJson, normalizeLocation, normalizeText } from './weatherService';
+import { normalizeLocation, normalizeText } from './weatherService';
+import { fetchJson } from 'lib/http';
 import {
   NOMINATIM_SEARCH_BASE_URL,
   OPEN_METEO_GEOCODING_BASE_URL,
