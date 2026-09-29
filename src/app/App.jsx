@@ -23,42 +23,15 @@ import { Suspense, lazy, startTransition, useEffect, useState } from 'react';
 import Search from 'features/search/Search';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
 import { applyAnimationSettings, initializeDefaultSettings, loadSettings } from 'utils/settings';
+import { readBoolSetting } from 'utils/settings/readers';
+import { requestIdle, cancelIdle } from 'utils/settings/domUtils';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 
 const Background = lazy(() => import('features/background/Background'));
 const Icons = lazy(() => import('features/icons/Icons'));
 const DesktopWidgets = lazy(() => import('features/widgets/DesktopWidgets'));
-
-/**
- * 在浏览器空闲时间执行回调,没有原生接口时用定时器兜底。
- * @param {Function} callback - 空闲时需要执行的逻辑
- * @param {{ timeout?: number }} options - 最长等待时间
- * @returns {{ __fallback: true, id: number } | number | null} 句柄,用于取消
- */
-const requestIdle = (callback, { timeout = 1500 } = {}) => {
-  if (typeof window === 'undefined') return null;
-  if (typeof window.requestIdleCallback === 'function') {
-    return window.requestIdleCallback(callback, { timeout });
-  }
-  const id = window.setTimeout(() => callback({ didTimeout: true, timeRemaining: () => 0 }), 0);
-  return { __fallback: true, id };
-};
-
-/**
- * 取消 requestIdle 创建的回调,兼容原生与兜底模式。
- * @param {{ __fallback?: boolean, id?: number } | number | null} handle - 任务句柄
- */
-const cancelIdle = (handle) => {
-  if (!handle || typeof window === 'undefined') return;
-  if (handle.__fallback) {
-    window.clearTimeout(handle.id);
-    return;
-  }
-  if (typeof window.cancelIdleCallback === 'function') {
-    window.cancelIdleCallback(handle);
-  }
-};
 
 /**
  * 初始化设置与主题监听,并注册刷新事件。
@@ -77,16 +50,16 @@ const useAppSetup = () => {
 
     const refreshHandler = (data) => {
       // "other" 表示主题/字体/自定义 CSS 等变化,部分控件不会传入分类。
-      if (data === 'animation') {
+      if (data === REFRESH_CATEGORY.ANIMATION) {
         applyAnimationSettings();
         return;
       }
-      if (data === 'other' || typeof data === 'undefined') {
+      if (data === REFRESH_CATEGORY.OTHER || typeof data === 'undefined') {
         loadSettings(true, { defer: true });
       }
     };
 
-    EventBus.on('refresh', refreshHandler);
+    EventBus.on(EVENT.REFRESH, refreshHandler);
 
     // 监听系统主题变化,用于 "auto" 模式。
     const darkModeMediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
@@ -94,7 +67,7 @@ const useAppSetup = () => {
       const storedTheme = localStorage.get('theme');
       if (storedTheme === 'auto') {
         loadSettings(true, { defer: true });
-        EventBus.emitBuffered('refresh', 'other');
+        EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.OTHER);
       }
     };
 
@@ -110,7 +83,7 @@ const useAppSetup = () => {
 
     return () => {
       cancelIdle(idleHandle);
-      EventBus.off('refresh', refreshHandler);
+      EventBus.off(EVENT.REFRESH, refreshHandler);
       if (darkModeMediaQuery) {
         if (darkModeMediaQuery.removeEventListener) {
           darkModeMediaQuery.removeEventListener('change', handleSystemThemeChange);
@@ -126,12 +99,11 @@ const useAppSetup = () => {
  * 新标签页主界面,按设置决定展示哪些模块。
  */
 const App = () => {
-  const [showBackground, setShowBackground] = useState(localStorage.get('background') === 'true');
-  const [showSearch, setShowSearch] = useState(localStorage.get('searchBar') !== 'false');
-  const [showIcons, setShowIcons] = useState(localStorage.get('iconBookmarks') !== 'false');
+  const [showBackground, setShowBackground] = useState(readBoolSetting('background'));
+  const [showSearch, setShowSearch] = useState(readBoolSetting('searchBar', { defaultTrue: true }));
+  const [showIcons, setShowIcons] = useState(readBoolSetting('iconBookmarks', { defaultTrue: true }));
   const [showDesktopWidgets, setShowDesktopWidgets] = useState(
-    localStorage.get('desktopWidgetTime') === 'true' ||
-    localStorage.get('desktopWidgetWeather') === 'true',
+    readBoolSetting('desktopWidgetTime') || readBoolSetting('desktopWidgetWeather'),
   );
   const [mountBackground, setMountBackground] = useState(false);
   const [mountIcons, setMountIcons] = useState(false);
@@ -222,20 +194,19 @@ const App = () => {
 
   useEffect(() => {
     const refreshHandler = () => {
-      setShowBackground(localStorage.get('background') === 'true');
-      setShowSearch(localStorage.get('searchBar') !== 'false');
-      setShowIcons(localStorage.get('iconBookmarks') !== 'false');
+      setShowBackground(readBoolSetting('background'));
+      setShowSearch(readBoolSetting('searchBar', { defaultTrue: true }));
+      setShowIcons(readBoolSetting('iconBookmarks', { defaultTrue: true }));
       setShowDesktopWidgets(
-        localStorage.get('desktopWidgetTime') === 'true' ||
-        localStorage.get('desktopWidgetWeather') === 'true',
+        readBoolSetting('desktopWidgetTime') || readBoolSetting('desktopWidgetWeather'),
       );
     };
 
-    EventBus.on('refresh', refreshHandler);
-    EventBus.on('toggle', refreshHandler);
+    EventBus.on(EVENT.REFRESH, refreshHandler);
+    EventBus.on(EVENT.TOGGLE, refreshHandler);
     return () => {
-      EventBus.off('refresh', refreshHandler);
-      EventBus.off('toggle', refreshHandler);
+      EventBus.off(EVENT.REFRESH, refreshHandler);
+      EventBus.off(EVENT.TOGGLE, refreshHandler);
     };
   }, []);
 

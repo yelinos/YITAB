@@ -4,7 +4,8 @@ import {
 } from 'react-icons/md';
 import { Switch as SwitchUI } from '@mui/material';
 import EventBus from 'utils/eventbus';
-import { showReminderIfMissing } from 'utils/reminder';
+import { EVENT } from 'config/events';
+import { writeSetting } from 'utils/settings/write';
 import { local as localStorage } from 'utils/storage';
 
 export const CustomActions = ({ children }) => {
@@ -45,16 +46,9 @@ function Header(props) {
     }
 
     const toggle = localStorage.get(settingKey) === 'true';
-    localStorage.set(settingKey, !toggle);
+    writeSetting(settingKey, !toggle, { category, element });
     forceRender();
-
-    EventBus.emit('toggle', settingKey);
-
-    if (showReminderIfMissing(element)) {
-      return;
-    }
-
-    EventBus.emitBuffered('refresh', category);
+    EventBus.emit(EVENT.TOGGLE, settingKey);
   };
 
   return (

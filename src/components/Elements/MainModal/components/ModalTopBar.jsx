@@ -3,6 +3,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { MdClose, MdRefresh, MdLanguage, MdLightMode, MdDarkMode, MdBrightness6 } from 'react-icons/md';
 import { Tooltip } from 'components/Elements';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { hideReminder, reminderEventName } from 'utils/reminder';
 import { local as localStorage, session as sessionStorage } from 'utils/storage';
 import languages from '@/i18n/languages.json';
@@ -81,7 +82,7 @@ function ModalTopBar({ onClose }) {
   const handleLanguageChange = useCallback((value) => {
     localStorage.set('language', value);
     setCurrentLang(value);
-    EventBus.emitBuffered('refresh', 'language');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.LANGUAGE);
     // 延迟刷新页面以应用语言
     setTimeout(() => window.location.reload(), 100);
   }, []);
@@ -89,7 +90,7 @@ function ModalTopBar({ onClose }) {
   const handleThemeChange = useCallback((value) => {
     localStorage.set('theme', value);
     setCurrentTheme(value);
-    EventBus.emitBuffered('refresh', 'other');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.OTHER);
   }, []);
 
   useEffect(() => {

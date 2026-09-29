@@ -1,4 +1,3 @@
-import variables from 'config/variables';
 import {
   upsertStyleTag,
   requestIdle,
@@ -7,17 +6,17 @@ import {
   buildFontCss,
   computeFontCandidates,
   safeFontSettings,
+  getDocumentTitle,
 } from './domUtils';
 import { applyAnimationSettings } from './animations';
 import { runAllMigrations } from './migrations';
 import { settingsStorage } from './settingsStorage';
 import { normalizeScaleSettings } from './normalize';
+import { applyThemeClasses } from './theme';
 
 let pendingNonCriticalHandle = null;
 let pendingFontHandle = null;
 let lastQuickFontSig = null;
-
-const getDocumentTitle = () => variables.getMessage('tabname');
 
 const buildFontSignature = (params) =>
   JSON.stringify({
@@ -104,22 +103,7 @@ const applyScale = () => {
   document.documentElement.style.setProperty('--settings-scale', `${settingsScale / 100}`);
 };
 
-const applyTheme = () => {
-  const storedTheme = settingsStorage.get('theme');
-  const prefersDark = Boolean(
-    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
-  const isDark = storedTheme === 'dark' || (storedTheme === 'auto' && prefersDark);
-
-  const applyThemeClasses = (el) => {
-    if (!el) return;
-    el.classList.toggle('dark', isDark);
-    el.classList.toggle('light', !isDark);
-  };
-
-  applyThemeClasses(document.documentElement);
-  applyThemeClasses(document.body);
-};
+const applyTheme = () => applyThemeClasses(settingsStorage);
 
 const applyAnimationToggle = () => {
   if (!document.body) return;

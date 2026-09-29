@@ -1,16 +1,12 @@
 import { toast } from 'react-toastify';
 import variables from 'config/variables';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
+import { readFileAsText } from 'lib/fileReader';
 import { settingsStorage } from './settingsStorage';
 import { normalizeSettingsBackup } from './schema';
 
-const readFileText = (file) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (event) => resolve(event.target?.result ?? '');
-    reader.onerror = () => reject(new Error('read_failed'));
-    reader.readAsText(file);
-  });
+const readFileText = (file) => readFileAsText(file);
 
 const getImportErrorMessage = (reason, key) => {
   const messageKey = {
@@ -60,7 +56,7 @@ const writeSettingsTransaction = (settings) => {
 };
 
 const applyImportedSettings = () => {
-  EventBus.emit('refresh', 'other');
+  EventBus.emit(EVENT.REFRESH, REFRESH_CATEGORY.OTHER);
   if (typeof window !== 'undefined' && window.location?.reload) {
     window.setTimeout(() => window.location.reload(), 500);
   }
