@@ -25,9 +25,11 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
   - `features/`: 核心功能模块(搜索/背景/图标/小组件/设置), 其中 `features/widgets/api/` 负责天气数据与定位解析, `features/widgets/weatherDetail.scss` 提供详情面板样式
     - `features/settings/`: 设置入口、弹窗页面、设置分区、样式预设与设置页样式
   - `components/`: 共享 UI 组件(表单、弹窗、布局)
-  - `utils/`: 工具与设置加载逻辑(事件总线、设置读写)
-  - `config/`: 全局配置与运行参数
-  - `i18n/` 与 `lib/`: 多语言与文案封装
+  - `hooks/`: 跨 feature 通用 React hook(`useSetting` 受控设置值、`useSettingsSync` 刷新订阅)
+  - `utils/`: 工具与设置加载逻辑(事件总线、设置读写、共享布局计算 `utils/layout/`)
+  - `config/`: 全局配置与运行参数,含 `events.js`(EventBus 事件名/refresh 分类契约)
+  - `lib/`: 底层平台封装(扩展 API `extensionApi.js`、HTTP `http.js`、文件读取 `fileReader.js`、文案 `translations.js`)
+  - `i18n/`: 多语言文案
   - `scss/`: 全局样式与变量
 - `manifest/`: 浏览器扩展清单与后台脚本
 - `public/`: 静态资源(离线图片与图标)
@@ -41,8 +43,10 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - 入口 `src/index.jsx` 设置页面语言,执行启动设置,并渲染全局 `ToastHost` 与 `src/app/App.jsx`。
 - `src/app/App.jsx` 负责懒加载核心功能模块(背景、图标、小组件)并挂载设置入口。
 - 设置系统从 localStorage 读取配置,应用到 CSS 变量与 DOM class;首次启动只补齐缺失默认项,显式重置才清空设置。
+- 设置写入统一走 `utils/settings/write.js:writeSetting`(持久化 + 回调 + 顶栏提醒 + refresh 广播);表单控件经 `hooks/useSetting` 接入,各 feature 的 handler 不再复制这套流程。
 - 设置备份采用带版本的白名单格式,导入前完成类型/范围校验,写入失败时回滚本次变更。
-- 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置。
+- 旧版设置迁移集中在 `utils/settings/migrations.js`(亮度、标签名、字体、背景类型),启动时统一执行;背景迁移把旧 `random_colour`/`random_gradient` 类型并入 `colour`,移除的 Marketplace 图源(`api`/`photo_pack`)回落 `custom`。
+- 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置;事件名与 refresh 分类由 `src/config/events.js` 统一定义(`EVENT`/`REFRESH_CATEGORY`),业务代码不再硬编码事件字符串。
 - 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取；Chrome/Edge 通过 Manifest V3 `background.service_worker` 注册，Firefox 通过 `background.scripts` 注册为非持久后台脚本。
 
 ## 核心模块
@@ -57,8 +61,11 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 
 ## 模块关系
 
-- 设置面板写入 localStorage 后,通过 EventBus 触发 `refresh` 事件;全局 ToastHost 监听 `toast` 事件。
-- 各功能模块监听 `refresh` 后重新读取设置并更新 UI。
+- 设置面板经 `writeSetting` 写入 localStorage 后,通过 EventBus 触发 `refresh` 事件;全局 ToastHost 监听 `toast` 事件。
+- 各功能模块监听 `refresh` 后重新读取设置并更新 UI;形态简单的订阅统一封装为 `hooks/useSettingsSync`,分类有差异化分支的仍手写监听。
+- 浏览器扩展 API(chrome/browser 命名空间)统一从 `src/lib/extensionApi.js` 获取;后台脚本 `manifest/background.js` 独立打包,消息协议常量 `RUNTIME_MESSAGE` 与其字符串约定需两侧同步。
+- 第三方 HTTP 请求统一经 `src/lib/http.js`(天气、Bing 背景、以图搜图上传);文件读取统一经 `src/lib/fileReader.js`。
+- 画布编辑涉及的矩形几何与屏幕缩放计算由 `src/utils/layout/` 提供,icons/widgets 共用。
 - 搜索与图标模块通过后台脚本访问浏览器原生搜索/书签 API。
 - 背景与动画模块统一使用 CSS 变量与 class 来控制样式。
 - 跨 feature 使用的 DOM 选择器与布局事件由 `src/config/domContracts.js` 统一定义,避免依赖散落的 class/event 字符串。
@@ -67,9 +74,9 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 
 1. 页面加载 -> `applyBootSettings` 应用主题/缩放等启动设置。
 2. `App` 渲染并挂载各功能模块。
-3. 用户在设置面板修改选项 -> localStorage 写入。
-4. EventBus 广播刷新事件 -> 模块重新读取设置并更新。
-5. 搜索/书签请求通过后台脚本调用浏览器 API。
+3. 用户在设置面板修改选项 -> 经 `useSetting`/`writeSetting` 统一写入 localStorage。
+4. EventBus 广播刷新事件 -> 模块(多经 `useSettingsSync`)重新读取设置并更新。
+5. 搜索/书签请求经 `lib/extensionApi.js` 通过后台脚本调用浏览器 API。
 6. 天气小组件使用会话缓存避免重复请求,仅在浏览器关闭后清理。
 7. 天气小组件优先使用浏览器定位,失败则使用 IP 定位,并通过 Open-Meteo/OSM 反查区级位置。
 8. 国内优先 CMA 模型数据,失败后回退 Open-Meteo; 详情页城市搜索使用 Open-Meteo + Nominatim 双源检索,并对中文地名做补搜与去重排序。

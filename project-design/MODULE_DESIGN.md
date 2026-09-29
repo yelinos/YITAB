@@ -78,8 +78,9 @@
   - 输出: 背景 DOM 与滤镜样式。
 - 关键组件/Hook:
   - `Background.jsx`、`useBackgroundState`、`useBackgroundLoader`。
-  - `api/backgroundUpload.js` 负责媒体类型识别、统一 Data URL 读取、列表替换和配额估算;共享 `FileUpload` 不依赖背景 feature。
+  - `api/backgroundUpload.js` 负责媒体类型识别、Data URL 读取(经 `lib/fileReader.js`)、列表替换和配额估算;共享 `FileUpload` 不依赖背景 feature。
   - `BackgroundVideo.jsx` 监听设置刷新事件,实时同步静音与循环选项。
+  - 旧版背景类型迁移不实现在本模块内,统一由 `utils/settings/migrations.js` 的 `migrateLegacyBackgroundSettings` 处理。
 
 ### 在线背景方案（仅 Bing）
 
@@ -117,6 +118,7 @@
   - `Icons.jsx`、`useIconsBookmarks`、`useIconsLayout`。
   - `useIconsLayoutInteraction.js` 承担拖拽、缩放与编辑态交互;`useIconsLayout.js` 保留状态装配和对外接口。
   - `PaginatedGridPage.jsx` 负责单页图标渲染,`folderModel.js` 负责文件夹树与路径纯函数。
+  - 矩形几何与屏幕缩放计算来自共享的 `utils/layout/`(原 `icons/layout/metrics.js` 已并入);feature 内 `layout/` 仅保留常量与存储键。
   - 搜索栏障碍区域选择器及桌面小组件布局事件来自 `config/domContracts.js`。
 
 ## 小组件模块(`src/features/widgets/`)
@@ -138,8 +140,9 @@
   - 输出: 小组件渲染与布局状态、天气详情浮层。
 - 关键组件/Hook:
   - `DesktopWidgets.jsx`、`TimeWidget.jsx`、`WeatherWidget.jsx`、`WeatherDetailPanel.jsx`。
-  - `api/weatherService.js` 负责定位解析与天气数据获取,`api/weatherLocationSearch.js` 负责双源城市搜索与结果归一化。
+  - `api/weatherService.js` 负责定位解析与天气数据获取,`api/weatherLocationSearch.js` 负责双源城市搜索与结果归一化;两者的 HTTP 请求统一经 `lib/http.js`。
   - `api/weatherLocale.js` 统一把当前 UI 语言映射为天气 API、日期与展示文案使用的 locale;天气缓存按语言隔离。
+  - 布局几何/度量计算复用 `utils/layout/`(原 `widgets/layout/geometry.js`、`metrics.js` 已并入);feature 内 `layout/` 仅保留存储键。
   - `api/weatherVisuals.js` 负责天气图标与文案映射,`weatherDetail.scss` 负责详情面板样式。
 
 ## 设置界面(`src/features/settings/`)
@@ -196,7 +199,24 @@
   - 提供统一的表单控件、弹窗、提示与布局组件。
   - 供各功能模块复用,避免重复实现。
 - 关键组件:
-  - `components/Layout/Settings` 提供 `Header` 与 `Item(Row/Content/Action)` 作为设置页面的布局骨架。
+  - `components/Layout/Settings` 提供设置页面的布局骨架:`Header` 与 `Item(Row/Content/Action)` 为基础件;`SectionShell`(分区外壳,按需渲染标题)替代各分区复制的 `showHeader ? <Header/> : null` 样板;`SettingsEntryRow`(标题/副标题 + settings 按钮的"进入子页面"入口行,此前同样 JSX 复制 8 份);`PositionEditRow`("编辑位置/重置布局"入口行,搜索/图标/小组件共用,编辑态经 `settings/editMode.js:startFeatureEdit` 处理);`SettingsCardList`(统一 `settingsCard settings-section` 容器与 `--card-index` 变量)。
+  - `components/Elements/SegmentedControlPortal` 将分段控件经 Portal 挂载到设置弹窗顶栏中央容器,避免弹层裁剪。
+- 表单控件链路:
+  - `components/Form/Settings` 的六个控件统一接入统一设置链路:Checkbox/Radio/Switch 使用 `hooks/useSetting`(受控值,写入即持久化并广播),Dropdown/Slider/FileUpload 直接调用 `settings/write.js:writeSetting`;控件不再各自手写 `localStorage.set + EventBus.emit + reminder` 流程。
+
+## 平台封装层(`src/lib/`, `src/hooks/`, `src/utils/layout/`, `src/config/events.js`)
+
+- 模块职责:
+  - 把浏览器平台 API、跨模块事件契约与通用 React 模式收敛为单一出处,消除各 feature 的手写复制品。
+- 对外接口:
+  - `lib/extensionApi.js`:`getExtensionApi`/`getRuntimeApi`/`isFirefoxExtension` 统一 chrome/browser 命名空间解析(此前 6 处 5 种写法);`RUNTIME_MESSAGE` 定义与 `manifest/background.js` 对应的消息协议常量(background.js 独立打包无法 import,改名需两侧同步);另提供 Promise 化的消息发送(`runtime.lastError` 转 reject)。使用方:搜索跳转、书签读取、图标桌面、天气小组件商店评分等。
+  - `lib/http.js`:`fetchJson` 统一 JSON 请求;使用方为天气服务、Bing 背景图源、以图搜图上传。
+  - `lib/fileReader.js`:`readFileAsText`/`readFileAsDataURL` 封装 FileReader;使用方为设置导入、背景上传、共享 FileUpload 控件。
+  - `hooks/useSetting(name, read, options)`:受控设置值,更新走 `writeSetting` 统一链路;`persist:false` 时仅更新内存态(对应 Dropdown 的 noSetting 模式)。
+  - `hooks/useSettingsSync(categories, resync)`:EventBus `refresh` 订阅的声明式封装,按分类精确匹配后回调;此前 15 处手写"on/off + 分类过滤 + 重读"样板,分类有差异化分支的逻辑仍保留手写。
+  - `utils/layout/geometry.js`:`clampValue`/`clampPercent`/`normalizeRect`/`rectsIntersect`/`clampRectToBounds` 等矩形几何纯函数,自 icons/widgets 各自的 `layout/metrics.js`、`layout/geometry.js`(已删除)收拢。
+  - `utils/layout/screenMetrics.js`:`readScreenScale`/`getCenterMetrics`/`toUnscaledPoint`/`screenRectToUnscaledRect`/`getViewportBounds`,处理全局缩放下的坐标换算,供画布编辑与拖拽共用。
+  - `config/events.js`:`EVENT`(EventBus 事件名)与 `REFRESH_CATEGORY`(refresh 分类负载)的统一契约,与 `domContracts.js`(DOM 选择器契约)互补。
 
 ## 国际化与文案(`src/i18n/`, `src/lib/translations.js`, `manifest/_locales/`)
 
@@ -229,12 +249,16 @@
 
 - `boot.js`:启动时应用初始设置。
 - `settingsStorage.js`:设置模块专用的 storage 读写。
-- `migrations.js`:旧版设置迁移。
+- `migrations.js`:旧版设置迁移,由 `runAllMigrations` 统一执行;背景迁移 `migrateLegacyBackgroundSettings` 把旧 `random_colour`/`random_gradient` 类型并入 `colour` + `backgroundColourMode`,已移除的 Marketplace 图源(`api`/`photo_pack`)回落 `custom`,替代 `backgroundLoader.js` 与 `BackgroundOptions.jsx` 曾各持一份且规则分叉的迁移逻辑。
 - `normalize.js`:默认值合并与类型归一化。
 - `appliers.js`:把设置应用到 DOM(CSS 变量、class、缩放等)。
 - `animations.js`:动画相关应用逻辑。
 - `domUtils.js`:DOM 操作辅助。
 - `load.js`:入口协调,职责保持简洁。
+- `write.js`:`writeSetting`(持久化 + onChange 回调 + 顶栏提醒 + refresh 广播)的统一写入链路,收口原 6 个表单控件与各 feature handler 的复制流程;写入必须先于回调,提醒命中时跳过 refresh。
+- `readers.js`:`readNumberSetting`(范围钳制)/`readBoolSetting`/`readEnumSetting` 三种常用读取形态,语义有差异的场景保留原实现不硬套。
+- `editMode.js`:`startFeatureEdit` 统一处理"进入画布编辑"的写入与广播,供搜索栏/图标/小组件的位置编辑入口复用。
+- `theme.js`:`resolveIsDarkTheme`/`resolveEffectiveTheme`/`applyThemeClasses`,主题判定与应用的单点。
 
 ### 体验与健壮性
 

@@ -724,3 +724,16 @@ commit 信息:
 - 9935822 refactor(widgets): widgets 迁移到共享 layout 工具,天气服务走统一 http
 - a124016 refactor(background): 背景设置迁移规则统一到 migrations,加载链路简化
 - 249a4cd refactor(core): 落地共享 layout 工具,App 启动与设置 boot 走统一链路
+
+完成时间: 2026-09-29
+完成任务:
+按 AGENTS.md 第 6 条,将重构收尾涉及的模块结构/职责/接口变化同步进设计文档。
+
+主要变更:
+- project-design/ARCHITECTURE.md: 项目结构补充 src/hooks、src/lib 平台封装、src/config/events.js、src/utils/layout;运行时架构补充 writeSetting 统一写入链路、migrations 背景迁移、事件契约;模块关系补充 extensionApi/http/fileReader/useSettingsSync 的使用约定;数据流改为经 useSetting/writeSetting 与 useSettingsSync。
+- project-design/MODULE_DESIGN.md: 设置系统拆分补 write/readers/editMode/theme 四个子模块职责;共享组件条目更新 Settings 布局组件族(SectionShell/SettingsEntryRow/SettingsCardList/PositionEditRow/SegmentedControlPortal)与表单控件统一链路;新增"平台封装层"条目(lib 三件套、两个 hook、utils/layout、config/events);背景/图标/小组件条目同步迁移单点化与 utils/layout 收拢。
+
+备注: README 仅描述功能与构建方式,本次内部重构不影响,未改动。
+
+commit 信息:
+- (随本记录一并提交)
