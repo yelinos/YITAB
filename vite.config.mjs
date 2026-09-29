@@ -73,6 +73,7 @@ export default defineConfig(({ command, mode }) => {
         components: path.resolve(ROOT_DIR, './src/components'),
         config: path.resolve(ROOT_DIR, './src/config'),
         features: path.resolve(ROOT_DIR, './src/features'),
+        hooks: path.resolve(ROOT_DIR, './src/hooks'),
         lib: path.resolve(ROOT_DIR, './src/lib'),
         scss: path.resolve(ROOT_DIR, './src/scss'),
         translations: path.resolve(ROOT_DIR, './src/i18n/locales'),
