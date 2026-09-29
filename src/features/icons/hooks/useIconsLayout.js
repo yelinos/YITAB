@@ -1,5 +1,7 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
+import { useSettingsSync } from 'hooks/useSettingsSync';
 import { local as localStorage } from 'utils/storage';
 
 import {
@@ -9,7 +11,7 @@ import {
   ICON_POSITION_EDIT_KEY,
   ICON_POSITION_STORAGE_KEY,
 } from '../layout/constants';
-import { getViewportBounds, readScreenScale } from '../layout/metrics';
+import { getViewportBounds, readScreenScale } from 'utils/layout/screenMetrics';
 import {
   clampValue,
   normalizeOrDefaultRatio,
@@ -201,35 +203,31 @@ const useIconsLayout = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, [applyPositionFromRatio]);
 
-  useEffect(() => {
-    const handleRefresh = (category) => {
-      if (category === 'icons' || category === 'iconStyle' || category === 'widgets') {
-        startTransition(() => {
-          setContainerWidth(resolveContainerWidth());
-          setContainerHeight(resolveContainerHeight());
-          setIconItemSize(resolveIconItemSize());
-          setGridGap(resolveGridGap());
-          setShowIconLabels(resolveIconLabelVisible());
-          setIconLabelScale(resolveIconLabelScale() / 100);
-          setIconLabelOpacity(resolveIconLabelOpacity() / 100);
-          setIconLabelColor(resolveIconLabelColor());
-          setOpenIconsInNewTab(resolveIconOpenInNewTab());
-        });
-        requestAnimationFrame(() => applyPositionFromRatio());
-      }
-    };
-
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
-  }, [applyPositionFromRatio]);
+  useSettingsSync(
+    [REFRESH_CATEGORY.ICONS, REFRESH_CATEGORY.ICON_STYLE, REFRESH_CATEGORY.WIDGETS],
+    () => {
+      startTransition(() => {
+        setContainerWidth(resolveContainerWidth());
+        setContainerHeight(resolveContainerHeight());
+        setIconItemSize(resolveIconItemSize());
+        setGridGap(resolveGridGap());
+        setShowIconLabels(resolveIconLabelVisible());
+        setIconLabelScale(resolveIconLabelScale() / 100);
+        setIconLabelOpacity(resolveIconLabelOpacity() / 100);
+        setIconLabelColor(resolveIconLabelColor());
+        setOpenIconsInNewTab(resolveIconOpenInNewTab());
+      });
+      requestAnimationFrame(() => applyPositionFromRatio());
+    },
+  );
 
   useEffect(() => {
     const handlePositionEdit = () => {
       setIsPositionEditing(localStorage.get(ICON_POSITION_EDIT_KEY) === 'true');
     };
 
-    EventBus.on('icon-position-edit', handlePositionEdit);
-    return () => EventBus.off('icon-position-edit', handlePositionEdit);
+    EventBus.on(EVENT.ICON_POSITION_EDIT, handlePositionEdit);
+    return () => EventBus.off(EVENT.ICON_POSITION_EDIT, handlePositionEdit);
   }, []);
 
   const { width: actualWidth, height: actualHeight } = getActualDimensions();

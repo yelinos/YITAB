@@ -1,5 +1,7 @@
 import { startTransition, useEffect, useRef, useState } from 'react';
 
+import { RUNTIME_MESSAGE, sendRuntimeMessage } from 'lib/extensionApi';
+
 const useIconsBookmarks = () => {
   const [bookmarks, setBookmarks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -12,30 +14,24 @@ const useIconsBookmarks = () => {
       setIsLoading(true);
       setError(null);
 
-      const runtime = globalThis.chrome?.runtime || globalThis.browser?.runtime;
-      if (!runtime?.sendMessage) {
-        if (!mountedRef.current) return;
-        setError('浏览器 API 不可用');
-        setIsLoading(false);
-        return;
-      }
-
       try {
-        runtime.sendMessage({ type: 'getBookmarks' }, (response) => {
-          if (!mountedRef.current) return;
-          if (runtime.lastError) {
-            setError(runtime.lastError.message);
-            setIsLoading(false);
-            return;
+        const response = await sendRuntimeMessage({ type: RUNTIME_MESSAGE.GET_BOOKMARKS });
+        if (!mountedRef.current) return;
+
+        // null 表示非扩展环境,runtime API 不可用
+        if (response === null) {
+          setError('浏览器 API 不可用');
+          setIsLoading(false);
+          return;
+        }
+
+        startTransition(() => {
+          if (response?.success && response.bookmarks) {
+            setBookmarks(response.bookmarks);
+          } else {
+            setError(response?.error || '获取书签失败');
           }
-          startTransition(() => {
-            if (response?.success && response.bookmarks) {
-              setBookmarks(response.bookmarks);
-            } else {
-              setError(response?.error || '获取书签失败');
-            }
-            setIsLoading(false);
-          });
+          setIsLoading(false);
         });
       } catch (err) {
         if (!mountedRef.current) return;

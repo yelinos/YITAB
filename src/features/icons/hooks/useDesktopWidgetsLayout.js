@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { REFRESH_CATEGORY } from 'config/events';
+import { useSettingsSync } from 'hooks/useSettingsSync';
 import { local as localStorage } from 'utils/storage';
 import { DESKTOP_WIDGETS_LAYOUT_EVENT } from 'config/domContracts';
 
@@ -24,15 +26,9 @@ const useDesktopWidgetsLayout = () => {
     return () => EventBus.off(DESKTOP_WIDGETS_LAYOUT_EVENT, handleWidgetsLayout);
   }, []);
 
-  useEffect(() => {
-    const handleRefresh = (category) => {
-      if (category === 'widgets') {
-        setDesktopWidgetsLayout(readLayoutFromStorage());
-      }
-    };
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
-  }, []);
+  useSettingsSync(REFRESH_CATEGORY.WIDGETS, () => {
+    setDesktopWidgetsLayout(readLayoutFromStorage());
+  });
 
   return desktopWidgetsLayout;
 };

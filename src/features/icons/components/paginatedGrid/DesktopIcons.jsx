@@ -4,6 +4,8 @@ import { MdAdd, MdArrowBack, MdBookmarks, MdFolder, MdLink } from 'react-icons/m
 import variables from 'config/variables';
 import { GOOGLE_FAVICON_URL_TEMPLATE } from 'config/urls';
 import EventBus from 'utils/eventbus';
+import { EVENT } from 'config/events';
+import { getExtensionApi, isFirefoxExtension, openExtensionTab } from 'lib/extensionApi';
 
 const getFaviconUrl = (url) => {
   try {
@@ -24,19 +26,8 @@ const getIconBackgroundColor = (url) => {
   return `hsl(${hue}, 60%, 94%)`;
 };
 
-const isFirefoxExtension = () => {
-  try {
-    const extensionUrl = globalThis.browser?.runtime?.getURL?.('')
-      || globalThis.chrome?.runtime?.getURL?.('')
-      || '';
-    return extensionUrl.startsWith('moz-extension://');
-  } catch {
-    return false;
-  }
-};
-
 const emitBookmarkToast = (message, type = 'error') => {
-  EventBus.emit('toast', { message, type });
+  EventBus.emit(EVENT.TOAST, { message, type });
 };
 
 const createFirefoxBookmark = async () => {
@@ -58,7 +49,7 @@ const createFirefoxBookmark = async () => {
     );
     if (title === null) return;
 
-    await globalThis.browser.bookmarks.create({
+    await getExtensionApi().bookmarks.create({
       title: title.trim() || parsed.hostname,
       url: parsed.href,
     });
@@ -74,27 +65,12 @@ const createFirefoxBookmark = async () => {
 };
 
 const openBookmarksManager = async () => {
-  if (isFirefoxExtension() && globalThis.browser?.bookmarks?.create) {
+  if (isFirefoxExtension() && getExtensionApi()?.bookmarks?.create) {
     await createFirefoxBookmark();
     return;
   }
 
-  const url = 'chrome://bookmarks/';
-  const extensionApi = globalThis.browser || globalThis.chrome;
-
-  if (extensionApi?.tabs?.create) {
-    try {
-      const result = extensionApi.tabs.create({ url });
-      if (result && typeof result.then === 'function') {
-        await result;
-      }
-      return;
-    } catch {
-      // Fall through to window.open when the browser rejects an internal URL.
-    }
-  }
-
-  window.open(url, '_blank', 'noopener,noreferrer');
+  await openExtensionTab('chrome://bookmarks/');
 };
 
 const AppIcon = memo(({ item, size, onNavigate }) => {

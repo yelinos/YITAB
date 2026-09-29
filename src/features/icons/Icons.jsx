@@ -8,27 +8,8 @@ import useIconsLayout from './hooks/useIconsLayout';
 import useSearchObstacleRect from './hooks/useSearchObstacleRect';
 
 import './icons.scss';
-import { local as localStorage } from 'utils/storage';
-
-const normalizeRect = (rect) => {
-  const left = Number(rect?.left);
-  const top = Number(rect?.top);
-  const width = Number(rect?.width);
-  const height = Number(rect?.height);
-  if (![left, top, width, height].every(Number.isFinite)) {
-    return null;
-  }
-  if (width <= 0 || height <= 0) {
-    return null;
-  }
-  return { left, top, width, height };
-};
-
-const rectsIntersect = (a, b) =>
-  a.left < b.left + b.width &&
-  a.left + a.width > b.left &&
-  a.top < b.top + b.height &&
-  a.top + a.height > b.top;
+import { readBoolSetting } from 'utils/settings/readers';
+import { normalizeRect, rectsIntersect } from 'utils/layout/geometry';
 
 function Icons() {
   const { bookmarks, isLoading, error } = useIconsBookmarks();
@@ -81,8 +62,8 @@ function Icons() {
     const iconRect = { left: position.left, top: position.top, width: actualWidth, height: actualHeight };
     const result = [];
 
-    const enabledTime = localStorage.get('desktopWidgetTime') === 'true';
-    const enabledWeather = localStorage.get('desktopWidgetWeather') === 'true';
+    const enabledTime = readBoolSetting('desktopWidgetTime');
+    const enabledWeather = readBoolSetting('desktopWidgetWeather');
     const timeRect = enabledTime ? normalizeRect(desktopWidgetsLayout?.time) : null;
     const weatherRect = enabledWeather ? normalizeRect(desktopWidgetsLayout?.weather) : null;
 
@@ -119,7 +100,7 @@ function Icons() {
     isResizing,
   ]);
 
-  const showIcons = localStorage.get('iconBookmarks') !== 'false';
+  const showIcons = readBoolSetting('iconBookmarks', { defaultTrue: true });
   if (!showIcons) {
     return null;
   }

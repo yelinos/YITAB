@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import EventBus from 'utils/eventbus';
+import { useCallback, useLayoutEffect, useState } from 'react';
+import { REFRESH_CATEGORY } from 'config/events';
+import { useSettingsSync } from 'hooks/useSettingsSync';
 import { SEARCH_COMPONENTS_SELECTOR } from 'config/domContracts';
 import { local as localStorage } from 'utils/storage';
 
-import { getCenterMetrics, screenRectToUnscaledRect } from '../layout/metrics';
+import { getCenterMetrics, screenRectToUnscaledRect } from 'utils/layout/screenMetrics';
 
 const rectEqual = (a, b) => {
   if (!a && !b) return true;
@@ -11,21 +12,13 @@ const rectEqual = (a, b) => {
   return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 };
 
-const shouldMeasureOnRefresh = (category) => category === 'search' || category === 'widgets';
-
 const useSearchObstacleRect = () => {
   const [revision, setRevision] = useState(0);
   const [rect, setRect] = useState(null);
 
-  useEffect(() => {
-    const handleRefresh = (category) => {
-      if (shouldMeasureOnRefresh(category)) {
-        setRevision((prev) => prev + 1);
-      }
-    };
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
-  }, []);
+  useSettingsSync([REFRESH_CATEGORY.SEARCH, REFRESH_CATEGORY.WIDGETS], () => {
+    setRevision((prev) => prev + 1);
+  });
 
   const measureSearchRect = useCallback(() => {
     if (localStorage.get('searchBar') === 'false') {

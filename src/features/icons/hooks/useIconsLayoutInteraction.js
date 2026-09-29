@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 
 import {
@@ -11,7 +12,7 @@ import {
   ICON_CONTAINER_SCREEN_GUTTER_Y,
   ICON_POSITION_EDIT_KEY,
 } from '../layout/constants';
-import { getViewportBounds, readScreenScale, toUnscaledPoint } from '../layout/metrics';
+import { getViewportBounds, readScreenScale, toUnscaledPoint } from 'utils/layout/screenMetrics';
 import { clampValue } from '../layout/storage';
 import { cursorForResizeEdge } from './useIconsLayoutHelpers';
 
@@ -373,7 +374,7 @@ const useIconsLayoutInteraction = ({
         setIsResizing(false);
         persistDimensionsRef.current(rect.width, rect.height);
         persistPositionRatioRef.current(rect.width, rect.height);
-        EventBus.emitBuffered('refresh', 'icons');
+        EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.ICONS);
       } else {
         setIsDragging(false);
         persistPositionRatioRef.current();
@@ -408,7 +409,7 @@ const useIconsLayoutInteraction = ({
         setIsResizing(false);
         persistDimensionsRef.current(rect.width, rect.height);
         persistPositionRatioRef.current(rect.width, rect.height);
-        EventBus.emitBuffered('refresh', 'icons');
+        EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.ICONS);
       } else {
         setIsDragging(false);
         persistPositionRatioRef.current();
@@ -431,7 +432,7 @@ const useIconsLayoutInteraction = ({
     interactionRef.current = null;
     restoreInteractionStyles();
     cursorRef.current = '';
-    EventBus.emitBuffered('refresh', 'icons');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.ICONS);
   }, [
     flushPendingUpdate,
     persistDimensions,

@@ -3,6 +3,7 @@ import { memo, useState } from 'react';
 
 import { Slider, Switch } from 'components/Form/Settings';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 
 import values from 'utils/data/slider_values.json';
@@ -28,7 +29,7 @@ const IconsStyleOptions = memo(() => {
         if (!nextValue) return;
         setLabelColor(nextValue);
         localStorage.set('iconLabelColor', nextValue);
-        EventBus.emitBuffered('refresh', 'icons');
+        EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.ICONS);
     };
 
     return (

@@ -1,3 +1,5 @@
+import { normalizeRect, rectsIntersect } from 'utils/layout/geometry';
+
 const PAGE_PADDING = 8;
 const PAGE_PADDING_TOTAL = PAGE_PADDING * 2;
 export const INDICATOR_RESERVE_HEIGHT = 20;
@@ -10,29 +12,12 @@ export const normalizeObstacles = (obstacles) => {
   }
   const result = [];
   for (const obstacle of obstacles) {
-    const left = Number(obstacle?.left);
-    const top = Number(obstacle?.top);
-    const width = Number(obstacle?.width);
-    const height = Number(obstacle?.height);
-    if (![left, top, width, height].every(Number.isFinite)) {
-      continue;
+    const rect = normalizeRect(obstacle);
+    if (rect) {
+      result.push(rect);
     }
-    if (width <= 0 || height <= 0) {
-      continue;
-    }
-    result.push({ left, top, width, height });
   }
   return result;
-};
-
-const rectsIntersect = (a, b, margin = 0) => {
-  const m = Number.isFinite(margin) ? margin : 0;
-  return (
-    a.left < b.left + b.width + m &&
-    a.left + a.width > b.left - m &&
-    a.top < b.top + b.height + m &&
-    a.top + a.height > b.top - m
-  );
 };
 
 const computeLayout = ({

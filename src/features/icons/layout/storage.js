@@ -7,17 +7,9 @@ import {
   ICON_POSITION_STORAGE_KEY,
 } from './constants';
 import { local as localStorage } from 'utils/storage';
+import { clampValue, normalizeRatio } from 'utils/layout/geometry';
 
-export const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
-
-export const normalizeRatio = (ratio) => {
-  const x = Number(ratio?.x);
-  const y = Number(ratio?.y);
-  if (!Number.isFinite(x) || !Number.isFinite(y)) {
-    return null;
-  }
-  return { x: clampValue(x, 0, 1), y: clampValue(y, 0, 1) };
-};
+export { clampValue, normalizeRatio };
 
 export const readStoredRatio = () => {
   const raw = localStorage.getObject(ICON_POSITION_STORAGE_KEY, null);
