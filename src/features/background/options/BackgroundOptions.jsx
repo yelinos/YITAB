@@ -5,35 +5,15 @@ import { createPortal } from 'react-dom';
 import { showReminder } from 'utils/reminder';
 import { MdImage, MdFormatPaint, MdChevronRight } from 'react-icons/md';
 import { Row, Content, Action } from 'components/Layout/Settings/Item';
+import { resolveBackgroundType } from '../api/backgroundLoader';
 
 import ColourSettings from './Colour';
 import CustomSettings from './Custom';
 import OnlineSettings from './Online';
 import EffectsSettings from './sections/EffectsSettings';
 
-const resolveInitialBackgroundType = () => {
-  const storedType = localStorage.get('backgroundType');
-
-  if (storedType === 'random_colour' || storedType === 'random_gradient') {
-    localStorage.set('backgroundType', 'colour');
-    localStorage.set('backgroundColourMode', storedType);
-    return 'colour';
-  }
-
-  if (!storedType || storedType === 'api' || storedType === 'photo_pack') {
-    localStorage.set('backgroundType', 'custom');
-    return 'custom';
-  }
-
-  if (storedType === 'colour' && !localStorage.get('backgroundColourMode')) {
-    localStorage.set('backgroundColourMode', 'custom');
-  }
-
-  return storedType;
-};
-
 const BackgroundOptions = memo(({ pushToNav }) => {
-  const [backgroundType, setBackgroundType] = useState(resolveInitialBackgroundType);
+  const [backgroundType, setBackgroundType] = useState(resolveBackgroundType);
 
   // Expand Modal Width for ALL Background Options
   useEffect(() => {

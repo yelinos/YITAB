@@ -6,6 +6,7 @@
 
 import { logger } from 'utils/logger';
 import { BING_FEED_URL } from 'config/urls';
+import { fetchJson } from 'lib/http';
 
 const normalizeUrl = (url) => {
   if (!url) return '';
@@ -45,11 +46,7 @@ const shuffleArray = (items) => {
 
 const fetchBingCandidates = async (limit) => {
   try {
-    const response = await fetch(BING_FEED_URL);
-    if (!response.ok) {
-      return [];
-    }
-    const data = await response.json();
+    const data = await fetchJson(BING_FEED_URL);
     if (!Array.isArray(data)) {
       return [];
     }

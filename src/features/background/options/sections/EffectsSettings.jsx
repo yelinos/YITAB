@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Slider } from 'components/Form/Settings';
 import values from 'utils/data/slider_values.json';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { backgroundImageEffects } from '../optionTypes';
 import { FILTER_DEFAULTS, parseFilterList, resolveIsDarkTheme } from '../../api/backgroundUtils';
 
@@ -50,13 +51,13 @@ const EffectsSettings = () => {
 
   useEffect(() => {
     const handleRefresh = (category) => {
-      if (category === 'other' || typeof category === 'undefined') {
+      if (category === REFRESH_CATEGORY.OTHER || typeof category === 'undefined') {
         setIsDarkTheme(resolveIsDarkTheme());
       }
     };
 
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
+    EventBus.on(EVENT.REFRESH, handleRefresh);
+    return () => EventBus.off(EVENT.REFRESH, handleRefresh);
   }, []);
 
   const filters = backgroundImageEffects.filter((f) => f.value !== 'none');
@@ -68,7 +69,7 @@ const EffectsSettings = () => {
       const isSelected = prev.includes(value);
       const next = isSelected ? prev.filter((item) => item !== value) : [...prev, value];
       localStorage.setObject(FILTERS_STORAGE_KEY, next);
-      EventBus.emitBuffered('refresh', 'backgroundeffect');
+      EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.BACKGROUND_EFFECT);
       return next;
     });
   }, []);

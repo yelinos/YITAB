@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { local as localStorage } from 'utils/storage';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 
 const readPlaybackSettings = () => ({
   muted: localStorage.get('backgroundVideoMute') === 'true',
@@ -38,13 +39,13 @@ function BackgroundVideo({ url, filterStyle }) {
 
   useEffect(() => {
     const updatePlaybackSettings = (category) => {
-      if (category === 'backgroundvideo' || category === 'other') {
+      if (category === REFRESH_CATEGORY.BACKGROUND_VIDEO || category === REFRESH_CATEGORY.OTHER) {
         setPlaybackSettings(readPlaybackSettings());
       }
     };
 
-    EventBus.on('refresh', updatePlaybackSettings);
-    return () => EventBus.off('refresh', updatePlaybackSettings);
+    EventBus.on(EVENT.REFRESH, updatePlaybackSettings);
+    return () => EventBus.off(EVENT.REFRESH, updatePlaybackSettings);
   }, []);
 
   return (

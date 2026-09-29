@@ -7,6 +7,7 @@ import { Row, Content, Action } from 'components/Layout/Settings/Item';
 import { MdRefresh } from 'react-icons/md';
 import { showReminder } from 'utils/reminder';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 
 import '../scss/_colourpicker.scss';
 
@@ -80,7 +81,7 @@ const ColourOptions = () => {
     localStorage.set('backgroundColourMode', value);
     setColourMode(value);
     showReminder();
-    EventBus.emitBuffered('refresh', 'background');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.BACKGROUND);
   };
 
   const resetColour = () => {

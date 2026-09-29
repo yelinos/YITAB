@@ -1,6 +1,7 @@
 import { local as localStorage } from 'utils/storage';
 import { useEffect } from 'react';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { getBackgroundFilterStyle, getBackgroundImageFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
 
 /**
@@ -104,21 +105,21 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
     };
 
     const handleEvent = (event) => {
-      if (event === 'welcomeLanguage') {
+      if (event === REFRESH_CATEGORY.WELCOME_LANGUAGE) {
         localStorage.setObject('welcomeImage', backgroundData);
-      } else if (event === 'background') {
+      } else if (event === REFRESH_CATEGORY.BACKGROUND) {
         handleVisibilityToggle();
       } else if (['backgroundwelcome', 'backgroundrefresh'].includes(event)) {
         refreshBackground();
-      } else if (event === 'backgroundeffect' || event === 'other') {
+      } else if (event === REFRESH_CATEGORY.BACKGROUND_EFFECT || event === REFRESH_CATEGORY.OTHER) {
         scheduleApplyFilters();
       }
     };
 
-    EventBus.on('refresh', handleEvent);
+    EventBus.on(EVENT.REFRESH, handleEvent);
     applyFilters();
     return () => {
-      EventBus.off('refresh', handleEvent);
+      EventBus.off(EVENT.REFRESH, handleEvent);
       if (filterTimer) {
         clearTimeout(filterTimer);
         filterTimer = null;

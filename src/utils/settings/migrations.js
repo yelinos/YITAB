@@ -46,8 +46,36 @@ export const migrateLegacyFontSettings = (settingsStorage) => {
   }
 };
 
+const BACKGROUND_COLOUR_MODES = ['custom', 'random_colour', 'random_gradient'];
+
+/**
+ * 旧版背景设置迁移:
+ * - `random_colour` / `random_gradient` 曾是独立背景类型,现并入 `colour` + `backgroundColourMode`;
+ * - `api` / `photo_pack` 类型已随 Marketplace 移除,统一回落到 `custom`;
+ * - `backgroundType === 'colour'` 时 colourMode 必须在白名单内。
+ * 此前 backgroundLoader.js 与 BackgroundOptions.jsx 各持有一份且规则有分叉,现统一至此单点维护。
+ */
+export const migrateLegacyBackgroundSettings = (settingsStorage) => {
+  const storedType = settingsStorage.get('backgroundType');
+
+  if (storedType === 'random_colour' || storedType === 'random_gradient') {
+    settingsStorage.set('backgroundType', 'colour');
+    settingsStorage.set('backgroundColourMode', storedType);
+  } else if (!storedType || storedType === 'api' || storedType === 'photo_pack') {
+    settingsStorage.set('backgroundType', 'custom');
+  }
+
+  if (
+    settingsStorage.get('backgroundType') === 'colour' &&
+    !BACKGROUND_COLOUR_MODES.includes(settingsStorage.get('backgroundColourMode'))
+  ) {
+    settingsStorage.set('backgroundColourMode', 'custom');
+  }
+};
+
 export const runAllMigrations = (settingsStorage) => {
   migrateBrightnessDark(settingsStorage);
   migrateLegacyTabName(settingsStorage);
   migrateLegacyFontSettings(settingsStorage);
+  migrateLegacyBackgroundSettings(settingsStorage);
 };

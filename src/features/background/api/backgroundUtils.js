@@ -1,4 +1,7 @@
 import { local as localStorage } from 'utils/storage';
+import { resolveEffectiveTheme, resolveIsDarkTheme } from 'utils/settings/theme';
+
+export { resolveEffectiveTheme, resolveIsDarkTheme };
 
 export const FILTER_DEFAULTS = {
   grayscale: 0,
@@ -7,29 +10,6 @@ export const FILTER_DEFAULTS = {
   saturate: 100,
   contrast: 100,
 };
-
-export function resolveEffectiveTheme() {
-  const storedTheme = localStorage.get('theme');
-  if (storedTheme === 'dark') {
-    return 'dark';
-  }
-  if (storedTheme === 'light') {
-    return 'light';
-  }
-  const prefersDark = Boolean(
-    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
-  return prefersDark ? 'dark' : 'light';
-}
-
-export function resolveIsDarkTheme() {
-  const storedTheme = localStorage.get('theme');
-  if (storedTheme === 'dark') return true;
-  if (storedTheme === 'light') return false;
-  return Boolean(
-    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
-}
 
 export function resolveBrightnessValue() {
   const theme = resolveEffectiveTheme();

@@ -1,5 +1,9 @@
 import { compressAccurately, filetoDataURL } from 'image-conversion';
 
+// 相对路径而非 'lib/fileReader' alias:本模块被 bun test 直接加载,
+// 测试运行时不会应用 vite 的路径别名。
+import { readFileAsDataURL } from '../../../lib/fileReader';
+
 export const BACKGROUND_STORAGE_LIMIT_BYTES = 4_850_000;
 
 const IMAGE_EXTENSIONS = /\.(?:avif|gif|jpe?g|png|webp)$/i;
@@ -45,13 +49,7 @@ export const hasStorageCapacity = (
   limit = BACKGROUND_STORAGE_LIMIT_BYTES,
 ) => estimateStorageUsageWithOverride(storage, key, value) <= limit;
 
-const readAsDataURL = (file) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(reader.result);
-  reader.onerror = () => reject(reader.error || new Error('Failed to read background file'));
-  reader.onabort = () => reject(new Error('Background file reading was cancelled'));
-  reader.readAsDataURL(file);
-});
+const readAsDataURL = (file) => readFileAsDataURL(file);
 
 export const processBackgroundFile = async (file) => {
   const mediaKind = getBackgroundMediaKind(file);

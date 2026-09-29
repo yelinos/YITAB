@@ -5,9 +5,13 @@ import { local as localStorage } from 'utils/storage';
 
 const COLOUR_MODES = ['custom', 'random_colour', 'random_gradient'];
 
-const resolveBackgroundType = () => {
+/**
+ * 解析当前生效的背景类型;旧值的迁移由 settings/migrations 统一负责,
+ * 这里只做读取侧兜底,保证异常存量数据也能落到可用类型。
+ */
+export const resolveBackgroundType = () => {
   const storedType = localStorage.get('backgroundType');
-  if (!storedType || storedType === 'photo_pack') return 'custom';
+  if (!storedType || storedType === 'api' || storedType === 'photo_pack') return 'custom';
   if (storedType === 'random_colour' || storedType === 'random_gradient') return 'colour';
   return storedType;
 };
@@ -17,27 +21,6 @@ const getColourMode = () => {
   if (COLOUR_MODES.includes(storedMode)) return storedMode;
   return 'custom';
 };
-
-const migrateLegacyBackgroundSettings = () => {
-  const storedType = localStorage.get('backgroundType');
-
-  if (storedType === 'random_colour' || storedType === 'random_gradient') {
-    localStorage.set('backgroundType', 'colour');
-    localStorage.set('backgroundColourMode', storedType);
-  } else if (!storedType || storedType === 'photo_pack') {
-    localStorage.set('backgroundType', 'custom');
-  }
-
-  if (localStorage.get('backgroundType') === 'colour' && !COLOUR_MODES.includes(localStorage.get('backgroundColourMode'))) {
-    localStorage.set('backgroundColourMode', 'custom');
-  }
-
-  if (!COLOUR_MODES.includes(localStorage.get('backgroundColourMode'))) {
-    localStorage.set('backgroundColourMode', 'custom');
-  }
-};
-
-migrateLegacyBackgroundSettings();
 
 /**
  * Gets background data based on current configuration
