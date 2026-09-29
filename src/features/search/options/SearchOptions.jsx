@@ -1,10 +1,19 @@
 import variables from 'config/variables';
 
-import { Header, Row, Content, Action } from 'components/Layout/Settings';
+import {
+  Header,
+  Row,
+  Content,
+  Action,
+  SectionShell,
+  SettingsEntryRow,
+  PositionEditRow,
+} from 'components/Layout/Settings';
 import { Dropdown, Slider, Switch } from 'components/Form/Settings';
-import { Button } from 'components/Elements';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
+import { startFeatureEdit } from 'utils/settings/editMode';
 
 import { SEARCH_SECTION } from '../constants';
 import { getEnginesForMode } from '../layout/utils';
@@ -30,44 +39,6 @@ const resolveSearchEngineLayoutDefault = (mode) => {
   }
   return 'vertical';
 };
-
-const SearchEnginesEntry = ({ onOpenSearchEngines = () => {}, final = false }) => (
-  <Row final={final}>
-    <Content
-      title={variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'}
-      subtitle={
-        variables.getMessage(`${SEARCH_SECTION}.engines_subtitle`) ||
-        '选择网页、图片与翻译使用的搜索引擎'
-      }
-    />
-    <Action>
-      <Button
-        type="settings"
-        label={variables.getMessage(`${SEARCH_SECTION}.engines_action`) || 'Open'}
-        onClick={onOpenSearchEngines}
-      />
-    </Action>
-  </Row>
-);
-
-const SearchStyleEntry = ({ onOpenSearchStyle = () => {}, final = false }) => (
-  <Row final={final}>
-    <Content
-      title={variables.getMessage(`${SEARCH_SECTION}.style_title`) || '搜索栏样式'}
-      subtitle={
-        variables.getMessage(`${SEARCH_SECTION}.style_subtitle`) ||
-        '调整搜索栏的外观、透明度和圆角'
-      }
-    />
-    <Action>
-      <Button
-        type="settings"
-        label={variables.getMessage(`${SEARCH_SECTION}.style_action`) || 'Open'}
-        onClick={onOpenSearchStyle}
-      />
-    </Action>
-  </Row>
-);
 
 const SearchEngineLayoutOptions = ({ final = false, mode }) => (
   <SearchEngineLayoutOptionsInternal final={final} mode={mode} />
@@ -116,42 +87,32 @@ const SearchEngineLayoutOptionsInternal = ({ final = false, mode }) => {
 };
 
 const startPositionEdit = () => {
-  localStorage.set('searchPositionEditing', 'true');
-  EventBus.emitBuffered('refresh', 'search');
-  EventBus.emit('search-position-edit');
+  startFeatureEdit({
+    editingKey: 'searchPositionEditing',
+    event: EVENT.SEARCH_POSITION_EDIT,
+    category: REFRESH_CATEGORY.SEARCH,
+  });
 };
 
 const resetPositionToDefault = () => {
   localStorage.remove('searchPositionCustom');
   localStorage.set('searchSize', '100');
-  EventBus.emitBuffered('refresh', 'search');
+  EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.SEARCH);
 };
 
 const SearchPositionOptions = ({ final = false }) => (
-  <Row final={final}>
-    <Content
-      title={
-        variables.getMessage(`${SEARCH_SECTION}.settings_title`) ||
-        '搜索栏设置'
-      }
-      subtitle={
-        variables.getMessage(`${SEARCH_SECTION}.settings_subtitle`) ||
-        '调整搜索栏的位置和大小'
-      }
-    />
-    <Action>
-      <Button
-        type="settings"
-        label={variables.getMessage(`${SEARCH_SECTION}.position_action`) || 'Set position'}
-        onClick={startPositionEdit}
-      />
-      <Button
-        type="secondary"
-        label={variables.getMessage(`${SEARCH_SECTION}.position_reset`) || 'Reset'}
-        onClick={resetPositionToDefault}
-      />
-    </Action>
-  </Row>
+  <PositionEditRow
+    final={final}
+    title={variables.getMessage(`${SEARCH_SECTION}.settings_title`) || '搜索栏设置'}
+    subtitle={
+      variables.getMessage(`${SEARCH_SECTION}.settings_subtitle`) ||
+      '调整搜索栏的位置和大小'
+    }
+    editLabel={variables.getMessage(`${SEARCH_SECTION}.position_action`) || 'Set position'}
+    resetLabel={variables.getMessage(`${SEARCH_SECTION}.position_reset`) || 'Reset'}
+    onEdit={startPositionEdit}
+    onReset={resetPositionToDefault}
+  />
 );
 
 const SearchSizeOptions = ({ final = false }) => (
@@ -208,15 +169,9 @@ const SearchMultilineOptions = ({ final = true }) => (
 );
 
 const SearchBarShell = ({ children, showHeader = true, hideTitle = false }) => (
-  <>
-    {showHeader ? (
-      <Header
-        title={variables.getMessage(`${SEARCH_SECTION}.title`)}
-        hideTitle={hideTitle}
-      />
-    ) : null}
+  <SectionShell showHeader={showHeader} hideTitle={hideTitle} title={variables.getMessage(`${SEARCH_SECTION}.title`)}>
     {children}
-  </>
+  </SectionShell>
 );
 
 const SearchLayoutPage = ({ compact = false }) => (
@@ -240,8 +195,24 @@ const SearchSizePage = ({ compact = false }) => (
 const SearchOptions = ({ showHeader = true, hideTitle = false, onOpenSearchEngines = () => {}, onOpenSearchStyle = () => {} }) => {
   return (
     <SearchBarShell showHeader={showHeader} hideTitle={hideTitle}>
-      <SearchEnginesEntry onOpenSearchEngines={onOpenSearchEngines} />
-      <SearchStyleEntry onOpenSearchStyle={onOpenSearchStyle} />
+      <SettingsEntryRow
+        title={variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'}
+        subtitle={
+          variables.getMessage(`${SEARCH_SECTION}.engines_subtitle`) ||
+          '选择网页、图片与翻译使用的搜索引擎'
+        }
+        actionLabel={variables.getMessage(`${SEARCH_SECTION}.engines_action`) || 'Open'}
+        onOpen={onOpenSearchEngines}
+      />
+      <SettingsEntryRow
+        title={variables.getMessage(`${SEARCH_SECTION}.style_title`) || '搜索栏样式'}
+        subtitle={
+          variables.getMessage(`${SEARCH_SECTION}.style_subtitle`) ||
+          '调整搜索栏的外观、透明度和圆角'
+        }
+        actionLabel={variables.getMessage(`${SEARCH_SECTION}.style_action`) || 'Open'}
+        onOpen={onOpenSearchStyle}
+      />
       <SearchPositionOptions />
       <SearchMultilineOptions final={false} />
       <SearchVisibilityOptions final={true} />

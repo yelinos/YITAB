@@ -4,6 +4,7 @@ import { MdExpandMore, MdExpandLess, MdCheck } from 'react-icons/md';
 
 import { Slider } from 'components/Form/Settings';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 import values from 'utils/data/slider_values.json';
 
@@ -153,15 +154,15 @@ const SearchStyleOptions = memo(() => {
     window.addEventListener('resize', updateMaxLength);
 
     const handleRefresh = (category) => {
-      if (category === 'search') {
+      if (category === REFRESH_CATEGORY.SEARCH) {
         updateMaxLength();
       }
     };
-    EventBus.on('refresh', handleRefresh);
+    EventBus.on(EVENT.REFRESH, handleRefresh);
 
     return () => {
       window.removeEventListener('resize', updateMaxLength);
-      EventBus.off('refresh', handleRefresh);
+      EventBus.off(EVENT.REFRESH, handleRefresh);
     };
   }, [getSearchScale]);
 
@@ -179,7 +180,7 @@ const SearchStyleOptions = memo(() => {
     localStorage.set('searchTextEffect', preset.textEffect || 'normal');
     localStorage.set('searchIndicatorStyle', preset.indicatorStyle || 'underline');
     setActivePreset(preset.id);
-    EventBus.emitBuffered('refresh', 'searchStyle');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.SEARCH_STYLE);
   }, []);
 
   // 用户调节滑块时只改变参数值，预设的视觉风格（动画、边框、图标等）仍然保留

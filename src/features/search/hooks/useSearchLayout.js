@@ -1,6 +1,8 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
+import { getCenterMetrics, toUnscaledPoint } from 'utils/layout/screenMetrics';
 
 import {
   DEFAULT_POSITION_RATIO,
@@ -20,7 +22,6 @@ import {
   clampValue,
   getMaxSearchLength,
   normalizeRatio,
-  readScreenScale,
   readStoredRatio,
 } from '../layout/utils';
 
@@ -101,30 +102,6 @@ export default function useSearchLayout({ searchMode }) {
     setPosition(next);
   }, []);
 
-  const getCenterMetrics = useCallback(() => {
-    const center = document.getElementById('center');
-    if (!center) {
-      return null;
-    }
-
-    const scale = readScreenScale();
-    const rect = center.getBoundingClientRect();
-    const unscaledWidth = rect.width / scale;
-    const unscaledHeight = rect.height / scale;
-    return {
-      scale,
-      originUnscaled: { x: unscaledWidth / 2, y: unscaledHeight / 2 },
-      originScreen: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
-      width: unscaledWidth,
-      height: unscaledHeight,
-    };
-  }, []);
-
-  const toUnscaledPoint = useCallback((screenX, screenY, metrics) => ({
-    x: (screenX - metrics.originScreen.x) / metrics.scale + metrics.originUnscaled.x,
-    y: (screenY - metrics.originScreen.y) / metrics.scale + metrics.originUnscaled.y,
-  }), []);
-
   const getSearchSizeMetrics = useCallback(
     (metrics) => {
       const rect = searchMainRef.current?.getBoundingClientRect();
@@ -169,7 +146,7 @@ export default function useSearchLayout({ searchMode }) {
     const maxLeft = Math.max(minLeft, maxLeftRaw);
     const maxTop = Math.max(minTop, maxTopRaw);
     return { metrics, size, minLeft, minTop, maxLeft, maxTop };
-  }, [getCenterMetrics, getSearchSizeMetrics]);
+  }, [getSearchSizeMetrics]);
 
   const persistRatio = useCallback((ratio) => {
     const normalized = normalizeRatio(ratio) || DEFAULT_POSITION_RATIO;
@@ -259,7 +236,7 @@ export default function useSearchLayout({ searchMode }) {
     setIsPositionEditing(false);
     setIsDragging(false);
     dragStateRef.current = null;
-    EventBus.emitBuffered('refresh', 'search');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.SEARCH);
   }, [getPositionBounds, persistRatio]);
 
   const handlePointerMove = useCallback(
@@ -276,7 +253,7 @@ export default function useSearchLayout({ searchMode }) {
       top = clampValue(top, dragState.minTop, dragState.maxTop);
       updatePosition({ left, top });
     },
-    [toUnscaledPoint, updatePosition],
+    [updatePosition],
   );
 
   const handlePointerUp = useCallback(() => {
@@ -335,7 +312,7 @@ export default function useSearchLayout({ searchMode }) {
       window.addEventListener('pointermove', handlePointerMove);
       window.addEventListener('pointerup', handlePointerUp);
     },
-    [getPositionBounds, handlePointerMove, handlePointerUp, isPositionEditing, toUnscaledPoint],
+    [getPositionBounds, handlePointerMove, handlePointerUp, isPositionEditing],
   );
 
   const handleResizeWheel = useCallback(
@@ -416,7 +393,7 @@ export default function useSearchLayout({ searchMode }) {
         localStorage.set('searchLength', String(clamped));
         setSearchLength(clamped);
       }
-      EventBus.emitBuffered('refresh', 'search');
+      EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.SEARCH);
     },
     [searchScale],
   );
@@ -428,12 +405,12 @@ export default function useSearchLayout({ searchMode }) {
     setSearchSize(SEARCH_SIZE_DEFAULT);
     setSearchHeight(SEARCH_HEIGHT_DEFAULT);
     setSearchLength(SEARCH_LENGTH_DEFAULT);
-    EventBus.emitBuffered('refresh', 'search');
+    EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.SEARCH);
   }, []);
 
   useEffect(() => {
     const handleRefresh = (category) => {
-      if (category === 'search') {
+      if (category === REFRESH_CATEGORY.SEARCH) {
         startTransition(() => {
           setSearchSize(resolveSearchSize());
           setSearchHeight(resolveSearchHeight());
@@ -459,14 +436,14 @@ export default function useSearchLayout({ searchMode }) {
         return;
       }
 
-      if (category === 'scale') {
+      if (category === REFRESH_CATEGORY.SCALE) {
         requestAnimationFrame(() => applyPositionFromRatio());
       }
     };
 
-    EventBus.on('refresh', handleRefresh);
+    EventBus.on(EVENT.REFRESH, handleRefresh);
     return () => {
-      EventBus.off('refresh', handleRefresh);
+      EventBus.off(EVENT.REFRESH, handleRefresh);
       if (refreshTimerRef.current) {
         clearTimeout(refreshTimerRef.current);
         refreshTimerRef.current = null;

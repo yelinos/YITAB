@@ -26,6 +26,7 @@ import {
   getGoogleWebSearchUrl,
 } from 'config/urls';
 import { SEARCH_COMPONENTS_CLASS } from 'config/domContracts';
+import { RUNTIME_MESSAGE, sendRuntimeMessage } from 'lib/extensionApi';
 
 function Search() {
   const [classList] = useState(
@@ -121,25 +122,17 @@ function Search() {
         return;
       }
 
-    // 通过 background script 调用浏览器搜索 API,由后台处理打开方式
-    const runtime = globalThis.chrome?.runtime || globalThis.browser?.runtime;
-    if (runtime?.sendMessage) {
-      try {
-        runtime.sendMessage({ type: 'search', query, openInNewTab }, (response) => {
+      // 通过 background script 调用浏览器搜索 API,由后台处理打开方式
+      sendRuntimeMessage({ type: RUNTIME_MESSAGE.SEARCH, query, openInNewTab })
+        .then((response) => {
           // 如果搜索失败，使用 fallback
-          if (runtime.lastError || !response?.success) {
+          if (!response?.success) {
             navigateTo(buildFallbackUrl());
           }
+        })
+        .catch(() => {
+          navigateTo(buildFallbackUrl());
         });
-        return;
-      } catch {
-        navigateTo(buildFallbackUrl());
-        return;
-      }
-    }
-
-      // 如果 runtime 不可用，使用 fallback
-      navigateTo(buildFallbackUrl());
       return;
     }
 

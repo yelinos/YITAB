@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { logger } from 'utils/logger';
 import { local as localStorage } from 'utils/storage';
 import EventBus from 'utils/eventbus';
+import { EVENT } from 'config/events';
 import variables from 'config/variables';
 import {
   GOOGLE_LENS_UPLOAD_URL,
   YANDEX_IMAGE_UPLOAD_URL,
   getYandexImageSearchUrl,
 } from 'config/urls';
+import { fetchJson } from 'lib/http';
 
 export default function useImageUpload({ searchStackRef }) {
   const imageInputRef = useRef(null);
@@ -106,7 +108,7 @@ export default function useImageUpload({ searchStackRef }) {
 
     // 验证文件类型
     if (!file.type.startsWith('image/')) {
-      EventBus.emit('toast', {
+      EventBus.emit(EVENT.TOAST, {
         title: variables.getMessage('toasts.error') || '错误',
         message: variables.getMessage('widgets.search_type.image_search_invalid') || '请选择有效的图片文件',
       });
@@ -156,7 +158,7 @@ export default function useImageUpload({ searchStackRef }) {
       const uploadConfig = reverseImageEngines[effectiveEngineId];
 
       if (!uploadConfig) {
-        EventBus.emit('toast', {
+        EventBus.emit(EVENT.TOAST, {
           title: variables.getMessage('toasts.error') || '错误',
           message: variables.getMessage('widgets.search_type.image_search_unsupported')
             || '当前引擎不支持以图搜图',
@@ -165,7 +167,7 @@ export default function useImageUpload({ searchStackRef }) {
       }
 
       if (uploadConfig.isSpecial) {
-        const response = await fetch(YANDEX_IMAGE_UPLOAD_URL, {
+        const data = await fetchJson(YANDEX_IMAGE_UPLOAD_URL, {
           method: 'POST',
           headers: {
             Accept: '*/*',
@@ -173,12 +175,6 @@ export default function useImageUpload({ searchStackRef }) {
           },
           body: uploadFile,
         });
-
-        if (!response.ok) {
-          throw new Error(`Yandex upload failed with status: ${response.status}`);
-        }
-
-        const data = await response.json();
         if (!data.url) {
           throw new Error('No URL in Yandex response');
         }
@@ -223,7 +219,7 @@ export default function useImageUpload({ searchStackRef }) {
       }, 100);
     } catch (error) {
       logger.error('Reverse image upload failed:', error);
-      EventBus.emit('toast', {
+      EventBus.emit(EVENT.TOAST, {
         title: variables.getMessage('toasts.error') || '以图搜图失败',
         message: variables.getMessage('widgets.search_type.image_search_failed')
           || '图片上传失败，请稍后重试',

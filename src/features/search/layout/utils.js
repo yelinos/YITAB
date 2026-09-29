@@ -8,8 +8,11 @@ import {
   SEARCH_POSITION_STORAGE_KEY,
 } from '../constants';
 import { local as localStorage } from 'utils/storage';
+import { clampValue, normalizeRatio } from 'utils/layout/geometry';
+import { readScreenScale } from 'utils/layout/screenMetrics';
 
 export { SEARCH_LENGTH_MAX_FALLBACK, SEARCH_LENGTH_MIN, SEARCH_SIZE_DEFAULT, SEARCH_SIZE_MAX, SEARCH_SIZE_MIN };
+export { clampValue, normalizeRatio, readScreenScale };
 
 export const getEnginesForMode = (mode) =>
   searchEngines.filter((engine) => {
@@ -18,18 +21,6 @@ export const getEnginesForMode = (mode) =>
     }
     return engine.types.includes(mode);
   });
-
-export const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
-
-export const readScreenScale = () => {
-  if (typeof window === 'undefined') {
-    return 1;
-  }
-
-  const raw = getComputedStyle(document.documentElement).getPropertyValue('--screen-scale');
-  const scale = Number(raw);
-  return Number.isFinite(scale) && scale > 0 ? scale : 1;
-};
 
 export const getMaxSearchLength = (searchScale = 1) => {
   if (typeof window === 'undefined') {
@@ -41,15 +32,6 @@ export const getMaxSearchLength = (searchScale = 1) => {
   const safeScale = Number.isFinite(searchScale) && searchScale > 0 ? searchScale : 1;
 
   return Math.max(SEARCH_LENGTH_MIN, Math.floor(viewportWidth / safeScale));
-};
-
-export const normalizeRatio = (ratio) => {
-  const x = Number(ratio?.x);
-  const y = Number(ratio?.y);
-  if (!Number.isFinite(x) || !Number.isFinite(y)) {
-    return null;
-  }
-  return { x: clampValue(x, 0, 1), y: clampValue(y, 0, 1) };
 };
 
 export const readStoredRatio = () => {

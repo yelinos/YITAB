@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import EventBus from 'utils/eventbus';
+import { REFRESH_CATEGORY } from 'config/events';
+import { useSettingsSync } from 'hooks/useSettingsSync';
 import { local as localStorage } from 'utils/storage';
 
 import { readScreenScale, getEnginesForMode } from '../layout/utils';
@@ -98,16 +99,9 @@ export default function useSearchEngines({
     setCurrentEngine(readSearchEngine(searchMode));
   }, [searchMode]);
 
-  useEffect(() => {
-    const handleRefresh = (category) => {
-      if (category === 'search') {
-        setCurrentEngine(readSearchEngine(searchMode));
-      }
-    };
-
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
-  }, [searchMode]);
+  useSettingsSync(REFRESH_CATEGORY.SEARCH, () => {
+    setCurrentEngine(readSearchEngine(searchMode));
+  });
 
   useEffect(() => {
     if (isPositionEditing && showEngineList) {

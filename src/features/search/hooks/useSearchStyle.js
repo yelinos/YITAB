@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import EventBus from 'utils/eventbus';
+import { useCallback, useState } from 'react';
+import { REFRESH_CATEGORY } from 'config/events';
+import { useSettingsSync } from 'hooks/useSettingsSync';
 import { local as localStorage } from 'utils/storage';
 
 const DEFAULT_STYLE = {
@@ -52,16 +53,7 @@ export default function useSearchStyle() {
     });
   }, []);
 
-  useEffect(() => {
-    const handleRefresh = (category) => {
-      if (category === 'searchStyle') {
-        syncFromStorage();
-      }
-    };
-
-    EventBus.on('refresh', handleRefresh);
-    return () => EventBus.off('refresh', handleRefresh);
-  }, [syncFromStorage]);
+  useSettingsSync(REFRESH_CATEGORY.SEARCH_STYLE, () => syncFromStorage());
 
   const presetClass = `searchPreset-${style.preset || DEFAULT_STYLE.preset}`;
 
