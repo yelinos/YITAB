@@ -76,7 +76,11 @@ const safeClear = (store) => {
 };
 
 export const local = {
-  available: typeof localStorage !== 'undefined' && isAvailable(localStorage),
+  // 用 getter 保持动态检测:旧版的模块级静态布尔在运行期存储状态变化
+  // (如隐私模式开启/存储被禁用)后会永远停留在初始 true,导致误判
+  get available() {
+    return typeof localStorage !== 'undefined' && isAvailable(localStorage);
+  },
   isAvailable: () => local.available,
   get: (key, fallback) => safeGet(localStorage, key, fallback),
   set: (key, value) => safeSet(localStorage, key, value),
@@ -88,7 +92,9 @@ export const local = {
 };
 
 export const session = {
-  available: typeof sessionStorage !== 'undefined' && isAvailable(sessionStorage),
+  get available() {
+    return typeof sessionStorage !== 'undefined' && isAvailable(sessionStorage);
+  },
   isAvailable: () => session.available,
   get: (key, fallback) => safeGet(sessionStorage, key, fallback),
   set: (key, value) => safeSet(sessionStorage, key, value),
