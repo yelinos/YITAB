@@ -376,6 +376,9 @@ h4 {
   position: relative;
   transition: background 0.2s $ease-spring, color 0.2s $ease-spring, transform 0.2s $ease-spring, box-shadow 0.2s $ease-spring, border-color 0.2s $ease-spring;
   border: 2px solid transparent;
+  // 卡片滚出视区时跳过渲染,减少常驻动画/布局计算
+  content-visibility: auto;
+  contain-intrinsic-size: auto 200px;
 
   .dark & {
     background: rgba(255, 255, 255, 0.05);

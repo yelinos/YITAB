@@ -81,6 +81,9 @@
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   overflow: visible;
   position: relative;
+  // 预览卡片滚出视区时跳过渲染与动画,零 JS 成本
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
 
   // 搜索栏模拟
   .preset-search-mock {
