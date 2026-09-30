@@ -56,6 +56,27 @@ export function initializeDefaultSettings() {
   });
 
   const missingEntries = findMissingDefaultEntries(currentSettings, getBrowserLanguages());
-  if (!writeEntries(missingEntries)) return false;
-  return settingsStorage.set('firstRun', 'true');
+
+  // 事务:记录写入前的键值,任何一步失败都回滚本轮变更。
+  // 与 setDefaultSettings 不同,这里不清理而是"恢复原状",避免误删用户已有键
+  const previousEntries = readAllEntries();
+  const rollback = () => {
+    // 恢复 missingEntries 中任何被写入的键:原本不存在则删掉,原本有值则恢复
+    missingEntries.forEach(([key]) => {
+      const previous = previousEntries.find(([k]) => k === key);
+      if (previous === undefined) {
+        settingsStorage.remove(key);
+      } else {
+        settingsStorage.set(key, previous[1]);
+      }
+    });
+  };
+
+  for (const [key, value] of [...missingEntries, ['firstRun', 'true']]) {
+    if (!settingsStorage.set(key, value)) {
+      rollback();
+      return false;
+    }
+  }
+  return true;
 }
