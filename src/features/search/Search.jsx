@@ -87,7 +87,9 @@ function Search() {
   const containsChinese = useCallback((text) => /[\u4e00-\u9fff\u3400-\u4dbf]/.test(text), []);
 
   const runSearch = useCallback((value) => {
-    const query = value || 'yitab fast';
+    // 空查询不发起搜索——原 'yitab fast' 是早期调试占位
+    if (!value || !String(value).trim()) return;
+    const query = String(value).trim();
     const engine = currentEngine;
     const isImageSearch = searchMode === 'images';
     const isTranslate = searchMode === 'translate';
