@@ -11,8 +11,17 @@ const translations = {
 const supportedLanguageCodes = Object.keys(translations);
 
 export function getSupportedLanguageCode(locale, fallback = 'en_GB') {
-  const normalizedLocale = typeof locale === 'string' ? locale.replace('-', '_') : locale;
-  return supportedLanguageCodes.includes(normalizedLocale) ? normalizedLocale : fallback;
+  if (typeof locale !== 'string' || !locale) return fallback;
+
+  // 精确匹配:zh-CN/en-GB 等标准 BCP 47 标签
+  const normalized = locale.replace(/-/g, '_');
+  if (supportedLanguageCodes.includes(normalized)) return normalized;
+
+  // 主语言子标签回退:navigator.language 返回 'zh'、'zh-Hans-CN'、'zh-TW'
+  // 时按主语言映射到项目支持的中文;en 系统同样处理
+  const primary = normalized.split('_')[0].toLowerCase();
+  const primaryMapping = { zh: 'zh_CN', en: 'en_GB' };
+  return primaryMapping[primary] ?? fallback;
 }
 
 /**
