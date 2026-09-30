@@ -51,10 +51,10 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 
 ## 核心模块
 
-- **搜索模块**: 搜索栏 UI、搜索引擎与布局管理。
+- **搜索模块**: 搜索栏 UI、搜索引擎与布局管理。默认主题为鸿蒙玉青玻璃拟态:常态白玉青隐身胶囊,focus 时玉青下划线+实心提交按钮应答。
 - **背景模块**: 背景图片/颜色/视频加载与渲染,在线背景仅接入 Bing 图源。
 - **图标模块**: 书签图标获取、布局计算与渲染。
-- **小组件模块**: 时间/天气展示与拖拽布局,包含天气详情面板、区级定位与数据源切换逻辑。
+- **小组件模块**: 时间/天气展示与拖拽布局,包含天气详情面板、区级定位与数据源切换逻辑。默认主题为鸿蒙表盘感:数字时钟按档位分字重(L 档 Thin 100 至 micro 档 Regular 400),指针时钟单色化(浅态墨黑/深态月白),玉青不入时钟。
 - **设置模块**: 设置面板与配置写入。
 - **共享组件**: 统一的表单控件、弹窗与布局部件。
 - **工具与配置**: 事件总线、设置加载、常量与变量配置。
@@ -62,6 +62,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 ## 模块关系
 
 - 设置面板经 `writeSetting` 写入 localStorage 后,通过 EventBus 触发 `refresh` 事件;全局 ToastHost 监听 `toast` 事件。
+- 默认主题的 accent 令牌集中在 `src/scss/_variables.scss` 的 `$harmony-blue`(浅态 #0FB9B1)与 `$harmony-blue-dark`(深态 #4ECDC4);链接/focus ring/确认按钮全站消费这两个变量,不再硬编码。
 - 各功能模块监听 `refresh` 后重新读取设置并更新 UI;形态简单的订阅统一封装为 `hooks/useSettingsSync`,分类有差异化分支的仍手写监听。
 - 浏览器扩展 API(chrome/browser 命名空间)统一从 `src/lib/extensionApi.js` 获取;后台脚本 `manifest/background.js` 独立打包,消息协议常量 `RUNTIME_MESSAGE` 与其字符串约定需两侧同步。
 - 第三方 HTTP 请求统一经 `src/lib/http.js`(天气、Bing 背景、以图搜图上传);文件读取统一经 `src/lib/fileReader.js`。

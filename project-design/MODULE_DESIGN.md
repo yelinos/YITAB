@@ -48,6 +48,8 @@
 
 ## 搜索模块(`src/features/search/`)
 
+> 默认主题样式见 `project-design/默认主题鸿蒙玉青设计规范.md`:常态玉青隐身白玻璃胶囊,focus 时底部 2px 玉青下划线(250ms 展开)+ 提交按钮实心玉青(图标反白,浅态白/深态深青)。
+
 - 模块职责:
   - 渲染搜索栏 UI 与模式切换(网页/图片/翻译)。
   - 管理搜索引擎配置、尺寸、位置与样式设置。
@@ -122,6 +124,8 @@
   - 搜索栏障碍区域选择器及桌面小组件布局事件来自 `config/domContracts.js`。
 
 ## 小组件模块(`src/features/widgets/`)
+
+> 默认主题样式见 `project-design/默认主题鸿蒙玉青设计规范.md`:数字时钟按档位分字重(L=Thin 100 至 micro=Regular 400),指针时钟单色化(浅态墨黑/深态月白渐变);玉青不入时钟,装饰球已从 140px 大球收为 6px 状态点(见 widgets-detail.css)。字体基建由 `src/scss/index.scss` 注册的 Lexend Deca 100-700 全字重支撑。
 
 - 模块职责:
   - 提供时间与天气小组件。

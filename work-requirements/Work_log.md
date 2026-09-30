@@ -737,3 +737,24 @@ commit 信息:
 
 commit 信息:
 - 05ad1ea docs: 同步重构后的模块结构与平台封装层到设计文档
+
+完成时间: 2026-09-29
+完成任务:
+默认主题鸿蒙玉青大改,5 个批次落地。
+
+批次 0 (cad4334): 基建修复——清理 * font-family !important 与 outline:none,新增 --focus-ring token(默认玉青)。
+批次 1 (d100f69): 玉青令牌全站替换旧蓝 #0A59F7(#0FB9B1 浅态/#4ECDC4 深态),70+ 处硬编码(6/8 位 hex、rgb/rgba)统一,链接/focus/accent 全站消费 $harmony-blue 变量。
+批次 2 (1fe8700): 搜索栏鸿蒙玉青 focus 应答——focus 下划线 250ms 展开 + 提交按钮实心玉青图标反白(特异性 (0,3,1) 压住常态 hover/active,无 !important)。
+批次 3 (a08897e): 时钟鸿蒙表盘化——数字钟按档位分字重(L=100 Thin 到 micro=400 Regular)+字距从紧缩反为微松;指针钟从玉青渐变回退还态墨黑/深态月白单色;index.scss 补注册 Lexend Deca 100/200 字重。
+批次 4 (b1c8c46): 交互动画 ≤300ms、search feature 回弹 bezier 从 1.56 收敛到 1.3。
+批次 5: 文档同步——新增 project-design/默认主题鸿蒙玉青设计规范.md;ARCHITECTURE/MODULE_DESIGN 搜索与小组件条目同步。
+
+备注:全部批次 lint 0 警 + build 通过 + test 16/16。视觉对比(玉青色相/细体感/动画节奏)需叶林在 bun run dev 真机校验。
+
+commit 信息:
+- cad4334 fix(scss): 移除全局 * font-family !important 与 outline:none hack
+- d100f69 feat(theme): 鸿蒙玉青令牌替换经典蓝,双主题配色统一
+- 1fe8700 feat(search): 搜索栏落地鸿蒙玉青 focus 应答样式
+- a08897e feat(widgets): 时钟鸿蒙表盘化——数字钟细体分档 + 指针钟单色化
+- b1c8c46 feat(theme): 交互反馈动画统一 <=300ms,回弹系数收敛
+- (docs 提交随本记录)
