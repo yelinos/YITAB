@@ -13,6 +13,8 @@ const harmonyToastTransition = cssTransition({
 });
 const toastContainerStyle = {
   width: 'min(90vw, 240px)',
+  // 桌面小组件编辑浮层 z-index 为 30000,Toast 需在其上方否则拖拽期间通知被遮挡
+  zIndex: 40000,
 };
 const toastStyle = {
   minHeight: '34px',
