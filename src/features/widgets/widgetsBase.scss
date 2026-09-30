@@ -15,8 +15,8 @@
     0 28px 54px rgba(18, 41, 83, 0.14),
     0 6px 18px rgba(18, 41, 83, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(34px) saturate(150%);
-  -webkit-backdrop-filter: blur(34px) saturate(150%);
+  // backdrop-filter 下放到 ::before,见下方;34px -> 20px 降负载
+  will-change: transform; // 隔离 transform 合成层,避免每次重排
   transition: transform 0.3s $harmonyos-transition,
     box-shadow 0.3s $harmonyos-transition,
     border-color 0.3s $harmonyos-transition;
@@ -27,28 +27,41 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
+    // 占位们保持共享声明,后续独立覆盖
   }
 
   &::before {
-    background:
-      radial-gradient(circle at 16% 12%, rgba(255, 255, 255, 0.7), transparent 32%),
-      radial-gradient(circle at 86% 24%, rgba(87, 186, 255, 0.22), transparent 36%);
-    opacity: 0.9;
+    // 玻璃模糊层下放到伪元素;主体 transform 不影响伪元素合入,动画期间
+    // 通过 opacity 快速隐藏模糊层,设备帧率不足时不拖动画
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: inherit;
+    will-change: opacity;
+    transition: opacity 0.3s $harmonyos-transition;
+    z-index: -1;
+  }
+
+  // 拖拽/编辑期间隐藏模糽层,动画更流畅(backdrop 在动画结束后恢复)
+  &.dragging::before,
+  &.editing::before {
+    opacity: 0;
   }
 
   &::after {
+    // 装饰性光晕,纯视觉层
     inset: auto -20% -44% auto;
     width: 70%;
     height: 68%;
     border-radius: 999px;
-    background: radial-gradient(circle, rgba(0, 122, 255, 0.16), transparent 72%);
-    filter: blur(10px);
+    background: radial-gradient(circle, rgba(15, 185, 177, 0.12), transparent 72%);
+    filter: blur(8px);
+    z-index: -1;
   }
 
   &.editing {
     transform: scale(0.982);
     box-shadow:
-      0 0 0 2px rgba(0, 122, 255, 0.26),
+      0 0 0 2px rgba(15, 185, 177, 0.35), // 玉青编辑描边
       0 24px 48px rgba(18, 41, 83, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.88);
     z-index: 100;
@@ -73,7 +86,7 @@
 
     &.editing {
       box-shadow:
-        0 0 0 2px rgba(84, 152, 255, 0.28),
+        0 0 0 2px rgba(78, 205, 196, 0.35), // 玉青深色编辑描边
         0 28px 58px rgba(0, 0, 0, 0.38);
     }
   }
