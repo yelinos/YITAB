@@ -777,3 +777,21 @@ commit 信息:
 - 03d0045 perf(animations): P3 骨架屏 pulse 动画优化
 - c2abc15 perf(widgets): P4 时间小组件每秒 setState 渲染隔离
 - 6eec266 perf(animations): P5 预设预览卡片 content-visibility:auto
+
+完成时间: 2026-09-29
+完成任务:
+修复叶林指头复查出的 11 处 bug。与鸿蒙玉青主题的 5 批次 design 交付并行。
+
+1. 935278e fix(icons): useSearchObstacleRect 卸载后 rAF 残留回调
+2. 7542d0e fix(search): 空查询不再 fallback 到 'yitab fast'
+3. 0cbfa1c fix(settings): Toast 容器 z-index 提升至 40000
+4. ff13d9a fix(storage): available 从静态布尔改为动态 getter
+5. f186ac0 fix(i18n): 补全中文/英文主语言子标签回退映射
+6. 0fcf5c3 fix(settings): DataSection 在存储不可用时按 preview 禁用态展示
+7. 87b1af3 fix(settings): initializeDefaultSettings 补全事务回滚
+8. e27b6ec fix(settings): 滚动分类判断改用 getBoundingClientRect 同坐标系比较
+9. a2a1331 refactor: sessionStorage alias 改名 browserSession 消除原生对象误导
+
+备注:#10(background.js)经深入核实为判误背景 API 路径正确,非 bug 未改;所有修复 lint 0 警、test 21/21、build 通过。
+
+commit 信息:见上
