@@ -39,6 +39,31 @@
     box-shadow:
       0 16px 48px rgba(31, 38, 135, calc(0.12 + var(--opacity-value) * 0.18)),
       inset 0 1px 2px rgba(255, 255, 255, calc(var(--opacity-value) * 0.7));
+
+    // 鸿蒙玉青 focus 下划线(批次 2):底部 2px 玉青条,从中心向两侧展开
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      height: 2px;
+      background: $harmony-blue;
+      border-radius: 2px;
+      animation: searchFocusUnderline 0.25s $ease-spring forwards;
+    }
+  }
+
+  @keyframes searchFocusUnderline {
+    from {
+      width: 0;
+      opacity: 0;
+    }
+    to {
+      width: calc(100% - 32px);
+      opacity: 1;
+    }
   }
 
   .dark & {
@@ -60,6 +85,11 @@
       box-shadow:
         0 18px 44px rgba(0, 0, 0, calc(0.3 + var(--opacity-value) * 0.4)),
         inset 0 1px 2px rgba(255, 255, 255, calc(var(--opacity-value) * 0.15));
+
+      // 深色主题玉青下划线用更亮的深态玉青
+      &::after {
+        background: $harmony-blue-dark;
+      }
     }
 
     input[type='text'],
@@ -236,6 +266,11 @@
         border-radius: 0 calc(var(--search-height, 52px) / 2.5) calc(var(--search-height, 52px) / 2.5) 0;
       }
     }
+
+    // 多行展开时 focus 下划线两端多收一些,避开更大的圆角弧度
+    &:focus-within::after {
+      width: calc(100% - 56px);
+    }
   }
 }
 
@@ -369,6 +404,51 @@
       animation: var(--anim-search-bounce-name, searchBounce)
         var(--anim-search-bounce-duration, 0.4s)
         var(--anim-ease-interaction, #{$ease-spring});
+    }
+  }
+}
+
+// 鸿蒙玉青 focus 态(批次 2):搜索栏 focus-within 时提交按钮实心玉青,图标反白。
+// 常态保持透明胶囊(玉青仅图标色),"应答式"出现,与 focus 下划线同频。
+// 置于 .searchSubmit 原规则之后,利用特异性 (0,3,1) > (0,2,1) 压住 hover/active 的浅色底纹。
+.searchBar:focus-within .searchSubmit {
+  &::after {
+    opacity: 1;
+    background: $harmony-blue;
+    box-shadow: none;
+  }
+
+  &:hover::after {
+    background: color.adjust($harmony-blue, $lightness: -6%);
+  }
+
+  &:active::after {
+    background: color.adjust($harmony-blue, $lightness: -10%);
+  }
+
+  svg {
+    color: #fff;
+    filter: none;
+
+    // 实心态下不再播放 hover 浮动动画,避免白图标在玉青块上跳动
+    animation: none;
+  }
+
+  .dark & {
+    &::after {
+      background: $harmony-blue-dark;
+    }
+
+    &:hover::after {
+      background: color.adjust($harmony-blue-dark, $lightness: -6%);
+    }
+
+    &:active::after {
+      background: color.adjust($harmony-blue-dark, $lightness: -10%);
+    }
+
+    svg {
+      color: #07332f;
     }
   }
 }
