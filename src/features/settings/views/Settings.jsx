@@ -288,7 +288,7 @@ function Settings() {
         const clientHeight = scrollEl.clientHeight;
         const categories = SETTINGS_NAV;
 
-        // 检测是否滚动到底部（留5px容差）
+        // 检测是否滚动到底部(留 5px 容差)
         const isAtBottom = scrollTop + clientHeight >= scrollHeight - 5;
         if (isAtBottom) {
           const lastCategory = categories[categories.length - 1];
@@ -298,10 +298,16 @@ function Settings() {
           return;
         }
 
+        // 用 getBoundingClientRect 强制同坐标系比较。offsetTop 相对的是
+        // offsetParent(最近 positioned ancestor),若它与 scrollEl 不是同一
+        // 元素会引入容器偏移量,导致分类阈值判断错位
+        const containerTop = scrollEl.getBoundingClientRect().top;
         for (let i = categories.length - 1; i >= 0; i--) {
           const cat = categories[i];
           const el = sectionRefs.current[cat.id];
-          if (el && el.offsetTop <= scrollTop + 50) {
+          if (!el) continue;
+          const sectionTop = el.getBoundingClientRect().top - containerTop;
+          if (sectionTop <= scrollTop + 50) {
             if (activeCategoryRef.current !== cat.id) {
               setActiveCategorySafe(cat.id);
             }
