@@ -50,6 +50,7 @@ const useSearchObstacleRect = () => {
 
   useLayoutEffect(() => {
     let cancelled = false;
+    let rafId = 0;
     let frames = 0;
     let stableFrames = 0;
     const maxFrames = 18;
@@ -68,13 +69,16 @@ const useSearchObstacleRect = () => {
       setRect((previous) => (rectEqual(previous, next) ? previous : next));
 
       if (frames < maxFrames && stableFrames < requiredStableFrames) {
-        requestAnimationFrame(tick);
+        rafId = requestAnimationFrame(tick);
       }
     };
 
     tick();
     return () => {
       cancelled = true;
+      // 仅靠 cancelled 标记不够:已排队的 rAF 在卸载后仍会执行一次,
+      // 需要显式取消,StrictMode 双挂载下避免残留回调
+      cancelAnimationFrame(rafId);
     };
   }, [measureSearchRect, revision]);
 
