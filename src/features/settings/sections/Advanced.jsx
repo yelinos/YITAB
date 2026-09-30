@@ -19,7 +19,8 @@ import { Row, Content, SectionShell, SettingsEntryRow } from 'components/Layout/
 const ADVANCED_SECTION = 'modals.main.settings.sections.advanced';
 
 const DataSection = ({ onOpenResetModal, final = true }) =>
-  localStorage.get('welcomePreview') !== 'true' ? (
+  // 存储不可用时重置/导出/导入均无意义,按 preview 禁用态展示
+  localStorage.isAvailable() && localStorage.get('welcomePreview') !== 'true' ? (
     <Row final={final}>
       <Content
         title={variables.getMessage('modals.main.settings.sections.advanced.data')}
