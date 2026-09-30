@@ -138,7 +138,7 @@ $theme-map: null;
 %basic {
   backdrop-filter: blur(25px); // HarmonyOS heavy blur
   -webkit-backdrop-filter: blur(25px);
-  transition: all 0.3s $ease-spring; // Default smooth transition
+  transition: background 0.3s $ease-spring, color 0.3s $ease-spring, transform 0.3s $ease-spring, box-shadow 0.3s $ease-spring, border-color 0.3s $ease-spring, opacity 0.3s $ease-spring; // Default smooth transition
 
   @include themed {
     background: t($background);
@@ -184,7 +184,7 @@ $theme-map: null;
     .backTitle {
       cursor: pointer;
       opacity: 0.5;
-      transition: all 0.2s;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 
       @include themed {
         color: t($sub-color);
@@ -243,7 +243,7 @@ $theme-map: null;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s $ease-spring;
+    transition: background 0.2s $ease-spring, color 0.2s $ease-spring, transform 0.2s $ease-spring, box-shadow 0.2s $ease-spring;
     border: none;
     outline: none;
 
@@ -307,7 +307,7 @@ $theme-map: null;
   border-radius: 50%; // Circle
   display: grid;
   place-items: center;
-  transition: all 0.2s $ease-spring;
+  transition: background 0.2s $ease-spring, color 0.2s $ease-spring, transform 0.2s $ease-spring, box-shadow 0.2s $ease-spring;
   width: 40px;
   height: 40px;
 

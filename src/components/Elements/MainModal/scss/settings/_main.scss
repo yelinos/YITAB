@@ -64,7 +64,7 @@ input {
     cursor: pointer;
     font-family: inherit;
     font-size: 1rem;
-    transition: all 0.2s;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
     &::-webkit-calendar-picker-indicator {
       cursor: pointer;
@@ -97,7 +97,7 @@ select {
   border: 1px solid rgba(0, 0, 0, 0.1);
   background: #ffffff;
   font-size: 1rem;
-  transition: all 0.2s;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
   &:focus {
     background: white;
@@ -374,7 +374,7 @@ h4 {
   flex-direction: column;
   gap: 12px;
   position: relative;
-  transition: all 0.2s $ease-spring;
+  transition: background 0.2s $ease-spring, color 0.2s $ease-spring, transform 0.2s $ease-spring, box-shadow 0.2s $ease-spring, border-color 0.2s $ease-spring;
   border: 2px solid transparent;
 
   .dark & {
@@ -524,7 +524,7 @@ h4 {
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     box-shadow: 0 2px 8px rgba(15, 185, 177, 0.3);
 
     svg {

@@ -22,7 +22,7 @@
   padding: 0;
   background: rgba(255, 255, 255, 0.4);
   cursor: pointer;
-  transition: all 0.25s $harmonyos-transition;
+  transition: background 0.25s $harmonyos-transition, color 0.25s $harmonyos-transition, transform 0.25s $harmonyos-transition, opacity 0.25s $harmonyos-transition;
 
   &:hover {
     background: rgba(255, 255, 255, 0.7);

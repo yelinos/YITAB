@@ -113,7 +113,7 @@
       var(--anim-preset-float-duration, 6s)
       var(--anim-ease-ambient, ease-in-out)
       infinite;
-    transition: all 0.2s ease !important;
+    transition: background 0.2s ease !important, color 0.2s ease !important, transform 0.2s ease !important, box-shadow 0.2s ease !important;
 
     // 底部细线装饰
     &::after {
@@ -182,7 +182,7 @@
     font-weight: 400;
     letter-spacing: 0.03em;
     color: rgba(0, 0, 0, 0.4);
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     position: relative;
     overflow: visible;
 
@@ -195,7 +195,7 @@
       border-radius: 4px;
       opacity: 0;
       transform: scaleX(0.8);
-      transition: all 0.25s ease;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
       pointer-events: none;
     }
 
@@ -364,7 +364,7 @@
       border-radius: 4px !important;
       box-shadow: none !important;
       opacity: 0.7;
-      transition: all 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
       filter: grayscale(100%);
     }
 

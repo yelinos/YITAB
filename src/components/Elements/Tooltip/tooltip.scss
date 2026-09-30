@@ -78,12 +78,12 @@
 
 .tooltipTitle::before {
   transform: scale3d(0.2, 0.2, 1);
-  transition: all 0.2s ease-in-out;
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
 }
 
 .tooltipTitle::after {
   transform: translate3d(0, 6px, 0);
-  transition: all 0.1s ease-in-out;
+  transition: opacity 0.1s ease-in-out, transform 0.1s ease-in-out;
 }
 
 .tooltipTitle:hover::before,
@@ -93,7 +93,7 @@
 }
 
 .tooltipTitle:hover::after {
-  transition: all 0.2s 0.1s ease-in-out;
+  transition: opacity 0.2s 0.1s ease-in-out, transform 0.2s 0.1s ease-in-out;
 }
 
 #arrow {
