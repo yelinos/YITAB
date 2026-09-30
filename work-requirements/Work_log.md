@@ -758,3 +758,22 @@ commit 信息:
 - a08897e feat(widgets): 时钟鸿蒙表盘化——数字钟细体分档 + 指针钟单色化
 - b1c8c46 feat(theme): 交互反馈动画统一 <=300ms,回弹系数收敛
 - (docs 提交随本记录)
+
+完成时间: 2026-09-29
+完成任务:
+动画流畅性专项修复（5 个性能批次 P1-P5)。
+
+P1 (47ef205): 干掉动画元素上的 backdrop-filter——widgetsBase.scs .desktop-widget 的 blur(34px) saturate(150%) 下放到 ::before 独立合成层并降为 20px/去 saturate,拖拽/编辑时 opacity 隐藏;搜索栏 hover/focus 临时关闭 backdrop-filter;accent 统一玉青。
+P2 (e3c972c): 全站 60+ 处 transition:all 按元素类型(容器/按钮/tooltip)拆为明确属性列表,18 个 SCSS 清零。
+P3 (03d0045): 骨架屏 pulse 从 background-position 改 transform:translateX,wil-change 隔离,prefers-reduced-motion 降级。
+P4 (c2abc15): .widget-time-clock 加 CSS contain:layout style paint,每秒 setState 渲染隔离。
+P5 (6eec266): .search-preset-preview / .presetCard 加 content-visibility:auto,滚出视区时跳过渲染与 10+ 个常驻 @keyframes。
+
+备注:全部批次 lint 0 警 + build 通过。真机帧率改善需叶林在 bun run dev 验证。
+
+commit 信息:
+- 47ef205 perf(animations): P1 干掉动画元素上的 backdrop-filter
+- e3c972c perf(animations): P2 全站 60+ 处 transition:all 拆为明确属性列表
+- 03d0045 perf(animations): P3 骨架屏 pulse 动画优化
+- c2abc15 perf(widgets): P4 时间小组件每秒 setState 渲染隔离
+- 6eec266 perf(animations): P5 预设预览卡片 content-visibility:auto
