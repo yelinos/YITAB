@@ -7,7 +7,7 @@ import {
 } from 'react-icons/md';
 
 import variables from 'config/variables';
-import { local as localStorage, session as sessionStorage } from 'utils/storage';
+import { local as localStorage, session as browserSession } from 'utils/storage';
 import {
   buildLocationLabel,
   clearManualLocation,
@@ -50,14 +50,14 @@ const resolveWeatherSessionId = async () => {
       cachedSessionId = null;
     }
   }
-  if (!sessionStorage.isAvailable()) return null;
-  const existing = sessionStorage.get(WEATHER_SESSION_KEY);
+  if (!browserSession.isAvailable()) return null;
+  const existing = browserSession.get(WEATHER_SESSION_KEY);
   if (existing) {
     cachedSessionId = existing;
     return existing;
   }
   const next = `${Date.now()}_${Math.random().toString(16).slice(2)}`;
-  sessionStorage.set(WEATHER_SESSION_KEY, next);
+  browserSession.set(WEATHER_SESSION_KEY, next);
   cachedSessionId = next;
   return next;
 };

@@ -5,7 +5,7 @@ import { Tooltip } from 'components/Elements';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { hideReminder, reminderEventName } from 'utils/reminder';
-import { local as localStorage, session as sessionStorage } from 'utils/storage';
+import { local as localStorage, session as browserSession } from 'utils/storage';
 import languages from '@/i18n/languages.json';
 
 function CapsuleDropdown({ icon: Icon, label, options, value, onChange }) {
@@ -74,7 +74,7 @@ function ModalTopBar({ onClose }) {
   const handleRefresh = useCallback(() => {
     const currentPath = localStorage.get('settingsNavPath');
     if (currentPath) {
-      sessionStorage.set('settingsNavPath', currentPath);
+      browserSession.set('settingsNavPath', currentPath);
     }
     window.location.reload();
   }, []);
