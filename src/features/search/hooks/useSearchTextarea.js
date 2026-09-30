@@ -254,7 +254,9 @@ export default function useSearchTextarea({
       } else {
         // Enter: 执行搜索
         event.preventDefault();
-        const value = searchValue || textareaRef.current?.value || 'yitab fast';
+        const value = (searchValue || textareaRef.current?.value || '').trim();
+        // 空查询不搜索——旧版 fallback 'yitab fast' 是调试残留
+        if (!value) return;
         runSearch(value);
       }
     }

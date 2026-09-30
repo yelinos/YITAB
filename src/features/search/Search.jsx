@@ -167,8 +167,10 @@ function Search() {
 
   function searchButton(e) {
     e.preventDefault();
-    const value =
-      searchValue || document.getElementById('searchtext')?.value || 'yitab fast';
+    const value = (searchValue || document.getElementById('searchtext')?.value || '').trim();
+    // 空查询不搜索——旧版 fallback 到 'yitab fast' 是调试残留,
+    // 用户清空输入后误触提交不应发起任何请求
+    if (!value) return;
     runSearch(value);
   }
 
