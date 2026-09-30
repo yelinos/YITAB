@@ -50,6 +50,8 @@
   letter-spacing: 0.01em; // 从紧缩 -0.06em 反为微松,呼吸感
   font-feature-settings: "tnum";
   font-variant-numeric: tabular-nums;
+  // 容器隔离:每秒 setState 重渲染时,浏览器跳过重排外部元素
+  contain: layout style paint;
   @media (prefers-color-scheme: dark) {
     letter-spacing: 0.015em; // 深底下略放宽,避免细体发虚
   }
