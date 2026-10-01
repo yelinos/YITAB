@@ -286,6 +286,7 @@ const CustomSettings = memo(() => {
           <Checkbox
             name="backgroundVideoLoop"
             category="backgroundvideo"
+            defaultValue={true}
             text={variables.getMessage(
               'modals.main.settings.sections.background.source.loop_video',
             )}
@@ -293,6 +294,7 @@ const CustomSettings = memo(() => {
           <Checkbox
             name="backgroundVideoMute"
             category="backgroundvideo"
+            defaultValue={true}
             text={variables.getMessage(
               'modals.main.settings.sections.background.source.mute_video',
             )}

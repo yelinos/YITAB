@@ -1,5 +1,7 @@
 import { local as localStorage } from 'utils/storage';
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import EventBus from 'utils/eventbus';
+import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { generateBlurHashDataUrl } from '../api/blurHash';
 import { getBackgroundFilterStyle, getBackgroundImageFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
 
@@ -232,18 +234,54 @@ export function useBackgroundRenderer(backgroundData) {
 }
 
 /**
+ * 滤镜/亮度设置变化时触发重算的刷新分类。
+ * OTHER 覆盖主题切换(light/dark 亮度键不同)与导入设置等场景。
+ */
+const FILTER_REFRESH_CATEGORIES = [REFRESH_CATEGORY.BACKGROUND_EFFECT, REFRESH_CATEGORY.OTHER];
+
+/**
+ * 读取 localStorage 中的滤镜设置并跟随刷新事件重算。
+ * 原先两个 hook 用 useMemo([]) 只在挂载时计算一次，设置变化后 React 侧持有
+ * 的值永久过期;虽然 useBackgroundEvents 会直接写 DOM 兜底，但 React 与 DOM
+ * 双数据源容易在新元素渲染(如视频换源)时闪回旧值，这里统一让 React 侧保持新鲜。
+ */
+const useReactiveFilterStyle = (computeStyle) => {
+  const computeRef = useRef(computeStyle);
+  computeRef.current = computeStyle;
+
+  const [style, setStyle] = useState(() => computeStyle());
+
+  useEffect(() => {
+    const handleRefresh = (category) => {
+      if (category === undefined || FILTER_REFRESH_CATEGORIES.includes(category)) {
+        setStyle((previous) => {
+          const next = computeRef.current();
+          const prevValue = previous.filter ?? previous.backgroundColor;
+          const nextValue = next.filter ?? next.backgroundColor;
+          return prevValue === nextValue ? previous : next;
+        });
+      }
+    };
+    EventBus.on(EVENT.REFRESH, handleRefresh);
+    return () => EventBus.off(EVENT.REFRESH, handleRefresh);
+  }, []);
+
+  return style;
+};
+
+/**
  * Hook to get computed filter styles (legacy - for video backgrounds)
  */
 export function useBackgroundFilters() {
-  return useMemo(() => {
+  return useReactiveFilterStyle(() => {
     const filter = getBackgroundFilterStyle();
     return { filter, WebkitFilter: filter };
-  }, []);
+  });
 }
 
 /**
  * Hook to get computed overlay filter styles
  */
 export function useBackgroundOverlayFilters() {
-  return useMemo(() => getBackgroundOverlayStyle(), []);
+  return useReactiveFilterStyle(() => getBackgroundOverlayStyle());
 }

@@ -3,9 +3,11 @@ import { local as localStorage } from 'utils/storage';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
 
+// 两项设置默认值均为 true(default_settings.json),用 !== 'false' 语义与
+// 其他布尔设置(如 animations)保持一致,避免首次安装默认值尚未写入时读到 false。
 const readPlaybackSettings = () => ({
-  muted: localStorage.get('backgroundVideoMute') === 'true',
-  loop: localStorage.get('backgroundVideoLoop') === 'true',
+  muted: localStorage.get('backgroundVideoMute') !== 'false',
+  loop: localStorage.get('backgroundVideoLoop') !== 'false',
 });
 
 /**

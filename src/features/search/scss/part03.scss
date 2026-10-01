@@ -448,8 +448,8 @@
       var(--anim-ease-ambient, ease-in-out)
       infinite;
 
-    // 微妙的光晕效果
-    &::after {
+    // 微光对角渐变盖层：改用 ::before(与 focus-within::after 分开)
+    &::before {
       content: '';
       position: absolute;
       inset: -1px;
@@ -457,6 +457,8 @@
       background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%, rgba(255,255,255,0.1) 100%);
       pointer-events: none;
       opacity: 0.5;
+      // 放到背景层, 避免 presetFloatIdle 动画期间盖住文字
+      z-index: -1;
     }
   }
 
@@ -482,7 +484,6 @@
       opacity: 1;
       transform: scale(1);
     }
-
     &.searchTypeActive {
       animation: var(--anim-default-type-select-name, defaultTypeSelect)
         var(--anim-default-type-select-duration, 0.5s)

@@ -7,7 +7,13 @@ import { useSetting } from 'hooks/useSetting';
 const Checkbox = memo((props) => {
   const [checked, updateChecked] = useSetting(
     props.name,
-    () => localStorage.get(props.name) === 'true',
+    () => {
+      const stored = localStorage.get(props.name);
+      if (stored === null) {
+        return Boolean(props.defaultValue);
+      }
+      return stored === 'true';
+    },
     {
       category: props.category,
       element: props.element,
