@@ -795,3 +795,23 @@ commit 信息:
 备注:#10(background.js)经深入核实为判误背景 API 路径正确,非 bug 未改;所有修复 lint 0 警、test 21/21、build 通过。
 
 commit 信息:见上
+
+完成时间: 2026-10-01 09:51
+完成任务:
+1. 仔细审查项目找 bug(尤其显示 bug),修复审查出的 4 处
+2. 修复搜索栏输入时左上角细白线(首次修复 inset 高光后仍有,二轮定位为默认预设 ::after 渐变盖层)
+3. 修复搜索栏输入时底部出现的绿色实线(玉青 focus 下划线)
+
+主要变更:
+- src/features/background/hooks/useBackgroundRenderer.js
+- src/features/background/components/BackgroundVideo.jsx
+- src/features/background/options/Custom.jsx
+- src/components/Form/Settings/Checkbox/Checkbox.jsx
+- src/utils/reminder.js
+- src/features/search/scss/part01.scss
+- src/features/search/scss/part03.scss
+
+备注:bun run build 通过;显示类修复均已核对 dist 产物中的编译结果。
+
+commit 信息:
+- 7cf656c fix: 修复背景滤镜不更新、搜索栏细线等 6 处 bug
