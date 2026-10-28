@@ -180,18 +180,6 @@ export const ratioToPosition = (ratio, width, height, bounds) => {
   return { left, top };
 };
 
-export const updateWidgetLayoutRect = (type, rect) => {
-  if (!WIDGET_TYPES.includes(type)) {
-    return readWidgetsLayout();
-  }
-  const layout = readWidgetsLayout();
-  const normalized = normalizeRect(rect);
-  if (normalized) {
-    layout[type] = normalized;
-  }
-  return writeWidgetsLayout(layout);
-};
-
 export const clearWidgetLayoutRect = (type) => {
   if (!WIDGET_TYPES.includes(type)) {
     return readWidgetsLayout();

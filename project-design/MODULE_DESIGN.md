@@ -43,7 +43,7 @@
   - 输入: 事件名与负载数据。
   - 输出: 事件广播与监听回调调用。
 - 对外接口:
-  - `on`, `off`, `once`, `emit`, `emitBuffered` 等静态方法。
+  - `on`、`off`、`emit`、`emitBuffered` 静态方法；无调用方的一次性、捕获、监听枚举和批量清理接口已移除。
 - 依赖关系:
   - DOM `document` 事件系统。
 
@@ -57,6 +57,7 @@
   - 支持图片上传与搜索引擎下拉;上传流程在成功、失败和卸载路径统一清理状态,错误通过全局 Toast 事件反馈。
   - 搜索栏宽度与多行扩展高度按主屏幕缩放 × 搜索栏缩放换算视口边界；缩放、窗口尺寸和位置变化后重新测量。临时缩小视口只限制显示宽度，不覆盖保存的宽度偏好。
   - 多行状态使用完整宽度的文字区与固定高度的底部操作栏，随内容展开，视口容纳不下时仅文字区滚动。搜索类型与输入框一起上移，避免展开后遮挡类型切换。
+  - 单行输入切换或自动展开为多行时，清除文本框内部的横向和纵向滚动位置，从顶部首行显示已有内容；保留文字、光标和选区。展开后的正常输入与手动滚动不重复归零。
   - 搜索位置始终按收起状态的基准尺寸换算保存的比例；长文本输入期间调整窗口或缩放后，缩短/清空内容仍回到原位置基准。
   - 输入高度镜像复制实际字体、字距和内容宽度，并保留尾部空行；按收起宽度判断是否需要多行，避免展开后变宽引起反复收起。字体加载与宽度变化后重新测量。
   - 普通输入复用字体、宽度、位置与预留空间快照，只测内容镜像高度；模式、尺寸、位置、展开状态、缩放、字体及样式刷新会使快照失效。外部刷新按动画帧合并，未变化的展开状态不重复提交更新。最大搜索宽度仅在布局、窗口或缩放变化时重算。
@@ -67,6 +68,7 @@
   - 选择“浏览器默认”时,前端发送 `{ type: 'search', query, openInNewTab }` 给后台脚本,由后台调用浏览器默认搜索引擎。
 - 关键组件/Hook:
   - `Search.jsx`、`useSearchLayout`、`useSearchEngines`、`useSearchStyle`。
+  - 搜索设置使用 `SearchOptions`、`SearchEnginesOptions`、`SearchStyleOptions` 三个有效入口；旧尺寸/布局/位置包装页和重复的三引擎设置页已移除。外观预设只保存有效参数，`searchBorderStyle/searchTextEffect/searchIndicatorStyle` 不再写入，备份校验仍兼容这些旧字段。
   - `useSearchEngines` 按模式分别使用 `searchEngine`、`imageEngine`、`translateEngine` 存储当前引擎，并在模式切换或设置刷新时重新解析可用引擎。
   - 引擎菜单以实际按钮为锚点，`layout/engineDropdownLayout.js` 按总缩放换算视口空间，限制菜单宽高并处理左右边界；展开期间监听按钮与搜索框尺寸变化。多行输入的底部按钮可使用上方空间，方向键/Home/End 移动选项，选择或 Escape 关闭后恢复按钮焦点；打开菜单时隐藏按钮提示，避免遮挡选项。
   - 搜索引擎设置的模式切换复用 `SegmentedControlPortal`；图片上传期间原生按钮禁用并标记忙碌，失败后清理预览并恢复重试，错误文案支持中英文。
@@ -75,6 +77,7 @@
   - `layout/textareaLayout.js:getTextareaExpansion` 接收逻辑高度、总缩放、屏幕边界和上下控件/装饰预留空间，返回受视口限制的逻辑高度与向上偏移；优先向下扩展，剩余文本在输入框内滚动。
   - `layout/searchKeyboard.js:getSearchEnterAction` 区分普通 Enter 搜索、Shift+Enter 换行与禁用换行；输入法正在组词或事件标记为 229 时保留候选词确认行为。
   - `layout/textareaMeasurement.js` 管理收起/展开两份隐藏镜像、缓存度量和内容高度测量；先批量写入内容再读取高度，避免每个字符交替修改镜像宽度并读取布局。
+  - `layout/textareaViewport.js` 仅在进入展开布局时归零滚动，并在下一帧校正浏览器重排后滚动到光标的行为；输入或选区变化时放弃延迟校正，收起或卸载时取消待执行帧。
   - `scss/multiline.scss` 统一多行文字区和操作栏的几何布局，保留各搜索预设的配色；间距与操作栏高度由 CSS 变量同时供样式和高度测量使用。
   - `scss/performance.scss` 在输入聚焦或设置打开时暂停搜索框整体漂移，保留子控件短动画；毛玻璃滤镜直接更新，不参与过渡插值。
   - 动画名称、时长和缓动直接使用各预设原有的 CSS 定义：默认整体漂浮 6 秒，悬停 0.8 秒，点击与下划线展开 0.4 秒，类型选中 0.5 秒、光晕 2 秒。移除用户动画变量及其专用变体；选择搜索外观预设不再写入 `searchAnimation`。
@@ -242,14 +245,14 @@
   - `Elements/TextField` 通过 `as` 提供原生 input/textarea/select，保留受控值、ref、输入法和原生事件，无额外 DOM 包装。`contextual` 外观用于业务专属的搜索输入/文件上传/桌面图标，保留几何和预设装饰；公共交互动作使用标准 variant。
   - 公共 Dropdown 的独立标签显示在输入上方，以 `labelId` 关联；无独立标签时使用设置行标题，不创建空标签或轮廓缺口。菜单颜色与当前预设一致，窄容器内控件可收缩。
   - `Elements/FormField` 为统一的原生 label 包装，关联子输入并管理标签间距；预设编辑器使用它和响应式表单网格，窄容器单列、宽容器双列，预览与动作保持独立布局。公共布局适配层覆盖旧预设的固定列宽，保证预览具有实际宽度，并让终末地双行导航适应紧凑侧栏。多行搜索布局优先于旧预设的单行 flex，终末地提交按钮与当前预设强调色同步。
-  - `Elements/ChoiceGroup` 接收 options/value/onChange，共用原生按钮、选中状态和禁用状态；`SegmentedControlPortal` 将它挂载到设置弹窗顶栏中央。背景类型与小组件大小/形态使用相同选择契约。
+  - `Elements/ChoiceGroup` 接收 options/value/onChange，共用原生按钮、选中状态和禁用状态；`SegmentedControlPortal` 将它挂载到设置弹窗顶栏中央。背景类型与小组件大小/形态使用相同选择契约；公共聚合入口仅保留实际调用的导出，其余组件按具体路径导入。
   - `Elements/Surface` 提供 `card/panel` 表面，可通过 `as` 保留语义标签；设置卡片、预设卡片、滑杆容器与天气详情卡片统一读取当前预设令牌，布局和业务内容由调用方负责。
   - `Elements/Dialog` 封装 ReactModal 的焦点管理、Escape/遮罩关闭与恢复焦点；支持通用或业务布局 appearance。设置入口按需加载，背景网址/重置/天气详情直接复用；`DialogContent` 统一小弹窗标题、关闭按钮、内容与底部动作。Dialog 不从 Elements 索引导出。
   - `Elements/Tooltip` 支持 `disabled` 临时隐藏浮层，展示时才关联 `aria-describedby`，供菜单展开等交互避免重叠提示。
   - `Form/Controls/Toggle` 为受控 MUI 开关，Header 与 Settings.Switch 共用。`Item/ControlLabelContext` 将行标题关联到开关和无独立 label 的下拉控件，保留现有设置写入链路。
   - `scss/ui/` 按 tokens/buttons/fields/surfaces/forms/adapters/preset-editor/responsive 分拆。公共控件的预设令牌控制颜色、圆角、尺寸、间距及状态；旧业务 class 只保留布局和兼容钩子，不再各自定义公共按钮外观。MUI 下拉菜单通过公共 class 接入同一令牌。
 - 表单控件链路:
-  - `components/Form/Settings` 的六个控件统一接入统一设置链路:Checkbox/Radio/Switch 使用 `hooks/useSetting`(受控值,写入即持久化并广播),Dropdown/Slider/FileUpload 直接调用 `settings/write.js:writeSetting`;控件不再各自手写 `localStorage.set + EventBus.emit + reminder` 流程。Dropdown 的 `noSetting` 本地选择不因无关主题刷新而重置。
+  - `components/Form/Settings` 的五个有效控件接入统一设置链路：Checkbox/Switch 使用 `hooks/useSetting`(受控值,写入即持久化并广播)，Dropdown/Slider/FileUpload 直接调用 `settings/write.js:writeSetting`；未使用的 Radio 及其样式已移除。Dropdown 的 `noSetting` 本地选择不因无关主题刷新而重置。
 
 ## 平台封装层(`src/lib/`, `src/hooks/`, `src/utils/layout/`, `src/config/events.js`)
 
@@ -287,7 +290,7 @@
 ### 通用工具
 
 - `src/utils/storage.js`:基于浏览器 Storage 的轻量封装,对外提供 `{ local, session }` 对象,统一异常处理(`QuotaExceededError`/`SecurityError`),业务文件统一用它替代裸 `localStorage.*`/`sessionStorage.*` 调用。
-- `src/utils/logger.js`:最小化日志封装,`import.meta.env.DEV` 或 `yitab_debug` 开启时才输出,避免向用户暴露调试信息。
+- `src/utils/logger.js`:仅保留生产代码使用的 `warn/error` 日志封装，`import.meta.env.DEV` 或 `yitab_debug` 开启时才输出。
 - `src/config/urls.js`:所有外部服务 URL 的单一入口。
 
 ### 设置系统拆分
@@ -305,7 +308,7 @@
 - `domUtils.js`:DOM 操作辅助。
 - `load.js`:入口协调,职责保持简洁。
 - `write.js`:`writeSetting`(持久化 + onChange 回调 + 顶栏提醒 + refresh 广播)的统一写入链路,收口原 6 个表单控件与各 feature handler 的复制流程;写入必须先于回调,提醒命中时跳过 refresh。
-- `readers.js`:`readNumberSetting`(范围钳制)/`readBoolSetting`/`readEnumSetting` 三种常用读取形态,语义有差异的场景保留原实现不硬套。
+- `readers.js`：提供当前使用的 `readBoolSetting`，保留默认启用与默认禁用的区分；未使用的数字与枚举读取器、旧动画解析器已移除。
 - `editMode.js`:`startFeatureEdit` 统一处理"进入画布编辑"的写入与广播,供搜索栏/图标/小组件的位置编辑入口复用。
 - `theme.js`:`resolveIsDarkTheme`/`resolveEffectiveTheme`/`applyThemeClasses`,主题判定与应用的单点。
 

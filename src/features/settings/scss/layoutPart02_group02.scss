@@ -5,16 +5,6 @@
 
 .settings-group-card {
 
-  // Radio 样式
-  .MuiRadio-root {
-    color: var(--settings-muted);
-    padding: 6px;
-
-    &.Mui-checked {
-      color: var(--settings-accent);
-    }
-  }
-
   // Switch 开关样式 - 鸿蒙风格
   .switch-container {
     display: flex;

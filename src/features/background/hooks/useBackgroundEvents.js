@@ -105,12 +105,8 @@ export function useBackgroundEvents(backgroundData, refreshBackground) {
     };
 
     const handleEvent = (event) => {
-      if (event === REFRESH_CATEGORY.WELCOME_LANGUAGE) {
-        localStorage.setObject('welcomeImage', backgroundData);
-      } else if (event === REFRESH_CATEGORY.BACKGROUND) {
+      if (event === REFRESH_CATEGORY.BACKGROUND) {
         handleVisibilityToggle();
-      } else if (['backgroundwelcome', 'backgroundrefresh'].includes(event)) {
-        refreshBackground();
       } else if (event === REFRESH_CATEGORY.BACKGROUND_EFFECT || event === REFRESH_CATEGORY.OTHER) {
         scheduleApplyFilters();
       }

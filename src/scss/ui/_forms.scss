@@ -59,7 +59,7 @@
     .Mui-checked + .MuiSwitch-track { opacity: 1 !important; }
   }
 
-  .ui-checkbox.MuiCheckbox-root, .ui-radio.MuiRadio-root {
+  .ui-checkbox.MuiCheckbox-root {
     color: var(--ui-muted) !important;
     &.Mui-checked { color: var(--ui-accent) !important; }
   }

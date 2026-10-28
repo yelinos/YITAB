@@ -4,6 +4,7 @@ import { useSettingsSync } from 'hooks/useSettingsSync';
 import { readScreenScale } from 'utils/layout/screenMetrics';
 import { getTextareaExpansion } from '../layout/textareaLayout';
 import { getSearchEnterAction } from '../layout/searchKeyboard';
+import { createTextareaViewport } from '../layout/textareaViewport';
 import { configureTextareaMirrors, createTextareaMirrors, measureTextareaContent, readTextareaMetrics } from '../layout/textareaMeasurement';
 
 export default function useSearchTextarea({
@@ -25,6 +26,7 @@ export default function useSearchTextarea({
   const measurementRafRef = useRef(null);
   const measureCallbackRef = useRef(null);
   const collapsedInsetsRef = useRef(0);
+  const textareaViewportRef = useRef(null);
 
   const pendingRafIds = useRef(new Set());
   const collapseBlocksRef = useRef([]);
@@ -161,6 +163,13 @@ export default function useSearchTextarea({
     calculateTextareaHeight();
   }, [searchValue, calculateTextareaHeight]);
 
+  useLayoutEffect(() => {
+    if (!textareaViewportRef.current) {
+      textareaViewportRef.current = createTextareaViewport(requestAnimationFrame, cancelAnimationFrame);
+    }
+    textareaViewportRef.current.sync(textareaRef.current, multilineEnabled && isMultiline);
+  }, [isMultiline, multilineEnabled, textareaRef]);
+
   useSettingsSync([REFRESH_CATEGORY.SCALE, REFRESH_CATEGORY.SEARCH_STYLE, REFRESH_CATEGORY.OTHER], () => {
     scheduleMeasurement();
   });
@@ -176,6 +185,8 @@ export default function useSearchTextarea({
     const collapseBlocks = collapseBlocksRef.current;
 
     return () => {
+      textareaViewportRef.current?.dispose();
+      textareaViewportRef.current = null;
       rafIds.forEach(cancelAnimationFrame);
       rafIds.clear();
       collapseBlocks.forEach((block) => block.remove?.());
@@ -305,7 +316,6 @@ export default function useSearchTextarea({
 
   return {
     searchValue,
-    setSearchValue,
     textareaHeight,
     isMultiline,
     expandOffset,

@@ -46,7 +46,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - 设置写入统一走 `utils/settings/write.js:writeSetting`(持久化 + 回调 + 顶栏提醒 + refresh 广播);表单控件经 `hooks/useSetting` 接入,各 feature 的 handler 不再复制这套流程。
 - 设置备份采用带版本的白名单格式,导入前完成类型/范围校验,写入失败时回滚本次变更。
 - 旧版设置迁移集中在 `utils/settings/migrations.js`(亮度、标签名、字体、背景类型),启动时统一执行;背景迁移把旧 `random_colour`/`random_gradient` 类型并入 `colour`,移除的 Marketplace 图源(`api`/`photo_pack`)回落 `custom`。
-- 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置;事件名与 refresh 分类由 `src/config/events.js` 统一定义(`EVENT`/`REFRESH_CATEGORY`),业务代码不再硬编码事件字符串。
+- 事件总线 `src/utils/eventbus.js` 通过 `on/off/emit/emitBuffered` 通知组件重新加载配置；事件名与 refresh 分类由 `src/config/events.js` 统一定义(`EVENT`/`REFRESH_CATEGORY`)，仅保留当前生产者和消费者使用的接口与分类。
 - 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取；Chrome/Edge 通过 Manifest V3 `background.service_worker` 注册，Firefox 通过 `background.scripts` 注册为非持久后台脚本。
 - 高频交互按模块控制工作量：搜索缓存字体/几何度量，设置与尺寸变化时按帧合并重测；书签仅挂载当前页及相邻页，拖动更新合并到动画帧；时间组件按显示精度对齐秒/分钟边界更新，页面隐藏时停止计时。背景过渡层仅在切换期间申请合成优化。
 
@@ -61,6 +61,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - **工具与配置**: 事件总线、设置加载、常量与变量配置。
 
 - 公共 UI 的预设适配由 `utils/settings/presetUi.js` 在启动和设置刷新时同步：默认预设区分明暗；终末地映射 `--endfield-*`；自定义 token 预设映射颜色、圆角和阴影。切换时仅清除公共层拥有的内联变量，不改写用户存储的 CSS。`Dialog` 保持按需导入，公共 Elements 索引不导出 ReactModal，避免增加首页依赖。
+- feature 索引仅导出设置页面实际使用的选项组件，主页组件通过具体文件按需加载。共享控件保留 Button、Tooltip、ResetModal、ChoiceGroup、DialogContent 的聚合入口，其余控件按具体路径导入；MainModal 使用具体实现路径懒加载。已移除未使用的 Radio 控件及其专用样式、无引用的背景索引和旧搜索设置页面。
 
 ## 模块关系
 

@@ -1,7 +1,7 @@
 import { local as localStorage } from 'utils/storage';
 import { resolveEffectiveTheme, resolveIsDarkTheme } from 'utils/settings/theme';
 
-export { resolveEffectiveTheme, resolveIsDarkTheme };
+export { resolveIsDarkTheme };
 
 export const FILTER_DEFAULTS = {
   grayscale: 0,

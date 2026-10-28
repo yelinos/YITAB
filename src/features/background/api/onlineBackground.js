@@ -22,28 +22,18 @@ const isValidItem = (item) => {
 
 const pendingImages = [];
 
-const warmCache = (urls, signal) => {
+const warmCache = (urls) => {
   pendingImages.forEach((img) => {
     img.src = '';
   });
   pendingImages.length = 0;
 
-  if (!urls || !urls.length || signal?.aborted) return;
+  if (!urls || !urls.length) return;
   urls.forEach((url) => {
     const img = new Image();
     img.src = url;
     pendingImages.push(img);
   });
-};
-
-export const resetOnlineBackgroundCache = (signal) => {
-  pendingImages.forEach((img) => {
-    img.src = '';
-  });
-  pendingImages.length = 0;
-  if (signal?.aborted) {
-    pendingRefill = null;
-  }
 };
 
 const pickRandomItem = (items) => {

@@ -20,7 +20,7 @@ import {
 } from '../layout/utils';
 
 // 搜索栏预设样式 - 每个预设都有独特的视觉风格
-// 包含：基础样式、动画效果、边框效果、文字效果、选中指示器样式
+// 保存基础参数，动效和装饰由预设 CSS 定义。
 const SEARCH_PRESETS = [
   {
     id: 'default',
@@ -33,9 +33,6 @@ const SEARCH_PRESETS = [
     description: '经典毛玻璃风格',
     // 扩展样式属性
     accentColor: '#0FB9B1',
-    borderStyle: 'glass', // glass, solid, gradient, glow
-    textEffect: 'normal', // normal, glow, shadow, gradient
-    indicatorStyle: 'underline', // underline, dot, highlight, pill
   },
   {
     id: 'geometric',
@@ -47,9 +44,6 @@ const SEARCH_PRESETS = [
     radius: 8,
     description: '硬朗直角 · 科技感',
     accentColor: '#00D4AA',
-    borderStyle: 'solid',
-    textEffect: 'sharp',
-    indicatorStyle: 'line',
   },
   {
     id: 'aurora',
@@ -61,9 +55,6 @@ const SEARCH_PRESETS = [
     radius: 100,
     description: '梦幻流光 · 渐变动效',
     accentColor: '#A855F7',
-    borderStyle: 'gradient',
-    textEffect: 'gradient',
-    indicatorStyle: 'glow',
   },
   {
     id: 'neon',
@@ -75,9 +66,6 @@ const SEARCH_PRESETS = [
     radius: 100,
     description: '赛博朋克 · 发光边框',
     accentColor: '#FF00FF',
-    borderStyle: 'glow',
-    textEffect: 'glow',
-    indicatorStyle: 'neon',
   },
   {
     id: 'candy',
@@ -89,9 +77,6 @@ const SEARCH_PRESETS = [
     radius: 100,
     description: '甜美可爱 · 弹跳动画',
     accentColor: '#FF6B9D',
-    borderStyle: 'soft',
-    textEffect: 'playful',
-    indicatorStyle: 'bubble',
   },
   {
     id: 'minimal',
@@ -103,9 +88,6 @@ const SEARCH_PRESETS = [
     radius: 6,
     description: '纯净简约 · 细线边框',
     accentColor: '#333333',
-    borderStyle: 'thin',
-    textEffect: 'clean',
-    indicatorStyle: 'minimal',
   },
   {
     id: 'endfield',
@@ -117,9 +99,6 @@ const SEARCH_PRESETS = [
     radius: 0,
     description: '工业纸感 · 锐利切角 · 单点暖橙',
     accentColor: '#f26419',
-    borderStyle: 'chamfer',
-    textEffect: 'mono',
-    indicatorStyle: 'chamfer',
   },
 ];
 
@@ -167,11 +146,8 @@ const SearchStyleOptions = memo(() => {
     localStorage.set('searchOpacity', String(preset.opacity));
     localStorage.set('searchBlur', String(preset.blur));
     localStorage.set('searchRadius', String(preset.radius));
-    // 保存扩展样式属性
+    // 保存强调色
     localStorage.set('searchAccentColor', preset.accentColor || '#0FB9B1');
-    localStorage.set('searchBorderStyle', preset.borderStyle || 'glass');
-    localStorage.set('searchTextEffect', preset.textEffect || 'normal');
-    localStorage.set('searchIndicatorStyle', preset.indicatorStyle || 'underline');
     setActivePreset(preset.id);
     EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.SEARCH_STYLE);
   }, []);

@@ -5,8 +5,6 @@
 
 export const clampValue = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export const clampPercent = (value) => clampValue(Number(value), 0, 100);
-
 export const normalizeRect = (rect) => {
   const left = Number(rect?.left);
   const top = Number(rect?.top);

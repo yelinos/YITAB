@@ -14,17 +14,6 @@ export const clampPercent = (value, fallback) => {
   return Math.max(0, Math.min(100, numeric));
 };
 
-export const parseBool = (raw, fallback = true) => {
-  if (raw === null || raw === undefined) return fallback;
-  return String(raw) === 'true';
-};
-
-export const parseNumber = (raw, fallback, min = -Infinity, max = Infinity) => {
-  const numeric = Number(raw);
-  if (!Number.isFinite(numeric)) return fallback;
-  return Math.min(max, Math.max(min, numeric));
-};
-
 export const normalizeScaleSettings = (settingsStorage) => {
   const SCREEN_SCALE_MIN = 50;
   const SCREEN_SCALE_MAX = 200;

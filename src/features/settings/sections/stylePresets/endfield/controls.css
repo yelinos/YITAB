@@ -219,11 +219,6 @@ input[type='checkbox'],
   color: var(--endfield-ink-dim) !important;
   letter-spacing: 0.5px !important;
 }
-.radio-title,
-.radio-title-small {
-  color: var(--endfield-ink-dim) !important;
-  letter-spacing: 0.5px !important;
-}
 
 /* Tooltip */
 /* Tooltip - 米白底 + 橙色左边条 (不再使用 ink 色块) */

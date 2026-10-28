@@ -104,5 +104,3 @@ export const session = {
   getObject: (key, fallback) => safeGetObject(sessionStorage, key, fallback),
   setObject: (key, value) => safeSetObject(sessionStorage, key, value),
 };
-
-export const storage = { local, session };

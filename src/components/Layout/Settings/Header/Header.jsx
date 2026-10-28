@@ -9,10 +9,6 @@ import { EVENT } from 'config/events';
 import { writeSetting } from 'utils/settings/write';
 import { local as localStorage } from 'utils/storage';
 
-export const CustomActions = ({ children }) => {
-  return children;
-};
-
 const VisibilityToggle = ({ isVisible, onToggle, label }) => (
   <Toggle label={label}
     checked={isVisible}

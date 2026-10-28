@@ -57,5 +57,5 @@ export default function useSearchStyle() {
 
   const presetClass = `searchPreset-${style.preset || DEFAULT_STYLE.preset}`;
 
-  return { style, presetClass, syncFromStorage };
+  return { style, presetClass };
 }

@@ -16,12 +16,6 @@ const isDebugEnabled = () => {
 };
 
 export const logger = {
-  debug: (...args) => {
-    if (isDebugEnabled()) console.debug(...args);
-  },
-  info: (...args) => {
-    if (isDebugEnabled()) console.info(...args);
-  },
   warn: (...args) => {
     if (isDebugEnabled()) console.warn(...args);
   },

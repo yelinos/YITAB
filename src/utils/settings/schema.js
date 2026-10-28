@@ -15,6 +15,7 @@ const EXTRA_SETTING_TYPES = {
   searchMultiline: 'boolean',
   searchOpenInNewTab: 'boolean',
   searchAccentColor: 'string',
+  // 仅兼容旧备份；预设外观已由 searchStylePreset 对应的 CSS 定义。
   searchBorderStyle: 'string',
   searchTextEffect: 'string',
   searchIndicatorStyle: 'string',

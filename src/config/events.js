@@ -31,8 +31,4 @@ export const REFRESH_CATEGORY = {
   BACKGROUND_VIDEO: 'backgroundvideo',
   LANGUAGE: 'language',
   SCALE: 'scale',
-  // 以下三项当前已无 emit 方,仅 background 事件处理器保留历史兼容分支。
-  WELCOME_LANGUAGE: 'welcomeLanguage',
-  BACKGROUND_WELCOME: 'backgroundwelcome',
-  BACKGROUND_REFRESH: 'backgroundrefresh',
 };

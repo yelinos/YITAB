@@ -1,7 +1,6 @@
 import variables from 'config/variables';
 
 import {
-  Header,
   Row,
   Content,
   Action,
@@ -9,14 +8,13 @@ import {
   SettingsEntryRow,
   PositionEditRow,
 } from 'components/Layout/Settings';
-import { Dropdown, Slider, Switch } from 'components/Form/Settings';
+import { Dropdown, Switch } from 'components/Form/Settings';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 import { startFeatureEdit } from 'utils/settings/editMode';
 
 import { SEARCH_SECTION } from '../constants';
-import { getEnginesForMode } from '../layout/utils';
 
 const SEARCH_ENGINE_LAYOUT_KEY = 'searchEngineLayout';
 
@@ -115,28 +113,6 @@ const SearchPositionOptions = ({ final = false }) => (
   />
 );
 
-const SearchSizeOptions = ({ final = false }) => (
-  <Row final={final}>
-    <Content
-      title={variables.getMessage(`${SEARCH_SECTION}.size`) || 'Search size'}
-      subtitle={
-        variables.getMessage(`${SEARCH_SECTION}.size_subtitle`) ||
-        'Adjust the scale of the search bar'
-      }
-    />
-    <Action>
-      <Slider
-        name="searchSize"
-        min="50"
-        max="300"
-        step="5"
-        default="100"
-        category="search"
-      />
-    </Action>
-  </Row>
-);
-
 const SearchVisibilityOptions = ({ final = true }) => (
   <Row final={final}>
     <Content
@@ -174,24 +150,6 @@ const SearchBarShell = ({ children, showHeader = true, hideTitle = false }) => (
   </SectionShell>
 );
 
-const SearchLayoutPage = ({ compact = false }) => (
-  <SearchBarShell hideTitle={compact}>
-    <SearchEngineLayoutOptions final={true} />
-  </SearchBarShell>
-);
-
-const SearchPositionPage = ({ compact = false }) => (
-  <SearchBarShell hideTitle={compact}>
-    <SearchPositionOptions final={true} />
-  </SearchBarShell>
-);
-
-const SearchSizePage = ({ compact = false }) => (
-  <SearchBarShell hideTitle={compact}>
-    <SearchSizeOptions final={true} />
-  </SearchBarShell>
-);
-
 const SearchOptions = ({ showHeader = true, hideTitle = false, onOpenSearchEngines = () => {}, onOpenSearchStyle = () => {} }) => {
   return (
     <SearchBarShell showHeader={showHeader} hideTitle={hideTitle}>
@@ -221,87 +179,12 @@ const SearchOptions = ({ showHeader = true, hideTitle = false, onOpenSearchEngin
 };
 
 // Secondary page component for engine settings
-const SearchEngineSettings = ({ onBack, compactHeader = false, final = true }) => {
-  const showSecondaryHeader = typeof onBack === 'function' && !compactHeader;
-
-  return (
-    <>
-      <Header
-        title={
-          showSecondaryHeader
-            ? variables.getMessage('modals.main.navbar.settings')
-            : variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'
-        }
-        secondaryTitle={
-          showSecondaryHeader
-            ? variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'
-            : undefined
-        }
-        goBack={showSecondaryHeader ? onBack : undefined}
-        hideTitle={compactHeader}
-      />
-      <Row>
-        <Content
-          title={variables.getMessage(`${SEARCH_SECTION}.web_engine`) || '网页搜索引擎'}
-          subtitle={variables.getMessage(`${SEARCH_SECTION}.web_engine_subtitle`) || '选择网页搜索使用的引擎'}
-        />
-        <Action>
-          <Dropdown
-            name="searchEngine"
-            category="search"
-            items={getEnginesForMode('web').map((engine) => ({
-              value: engine.id,
-              text: engine.name,
-            }))}
-          />
-        </Action>
-      </Row>
-      <Row>
-        <Content
-          title={variables.getMessage(`${SEARCH_SECTION}.image_engine`) || '图片搜索引擎'}
-          subtitle={variables.getMessage(`${SEARCH_SECTION}.image_engine_subtitle`) || '选择图片搜索使用的引擎'}
-        />
-        <Action>
-          <Dropdown
-            name="imageEngine"
-            category="search"
-            items={getEnginesForMode('images').map((engine) => ({
-              value: engine.id,
-              text: engine.name,
-            }))}
-          />
-        </Action>
-      </Row>
-      <Row final={final}>
-        <Content
-          title={variables.getMessage(`${SEARCH_SECTION}.translate_engine`) || '翻译引擎'}
-          subtitle={variables.getMessage(`${SEARCH_SECTION}.translate_engine_subtitle`) || '选择翻译使用的引擎'}
-        />
-        <Action>
-          <Dropdown
-            name="translateEngine"
-            category="search"
-            items={getEnginesForMode('translate').map((engine) => ({
-              value: engine.id,
-              text: engine.name,
-            }))}
-          />
-        </Action>
-      </Row>
-    </>
-  );
-};
 
 export {
   SearchOptions as default,
   SearchOptions,
   SearchEngineLayoutOptions,
   SearchPositionOptions,
-  SearchSizeOptions,
   SearchVisibilityOptions,
   SearchMultilineOptions,
-  SearchEngineSettings,
-  SearchLayoutPage,
-  SearchPositionPage,
-  SearchSizePage,
 };

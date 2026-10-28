@@ -113,7 +113,7 @@ const applyScale = () => {
 
 const applyTheme = () => applyThemeClasses(settingsStorage);
 
-export function applyNonCriticalSettings(hotreload = false) {
+function applyNonCriticalSettings(hotreload = false) {
   if (typeof document === 'undefined') {
     return;
   }
