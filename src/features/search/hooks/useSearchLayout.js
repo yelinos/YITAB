@@ -62,7 +62,7 @@ const resolveSearchLength = () => {
     return defaultLength;
   }
 
-  return clampValue(storedValue, SEARCH_LENGTH_MIN, maxLength);
+  return clampValue(storedValue, Math.min(SEARCH_LENGTH_MIN, maxLength), maxLength);
 };
 
 const resolveMultilineEnabled = () => localStorage.get('searchMultiline') !== 'false';
@@ -85,6 +85,7 @@ export default function useSearchLayout({ searchMode }) {
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0 });
   const [isPositionReady, setIsPositionReady] = useState(false);
+  const [searchLengthMax, setSearchLengthMax] = useState(() => getMaxSearchLength(searchSize / 100));
 
   const positionRef = useRef(position);
   const positionRatioRef = useRef(readStoredRatio() || DEFAULT_POSITION_RATIO);
@@ -95,7 +96,6 @@ export default function useSearchLayout({ searchMode }) {
 
   const searchScale =
     clampValue(Number(searchSize) || SEARCH_SIZE_DEFAULT, SEARCH_SIZE_MIN, SEARCH_SIZE_MAX) / 100;
-  const searchLengthMax = getMaxSearchLength(searchScale);
 
   const updatePosition = useCallback((next) => {
     positionRef.current = next;
@@ -111,14 +111,21 @@ export default function useSearchLayout({ searchMode }) {
 
       const totalScale = metrics.scale * searchScale;
       const baseWidth = rect.width / totalScale;
-      const baseHeight = rect.height / totalScale;
+      let baseHeight = rect.height / totalScale;
+      const expandedForm = searchMainRef.current?.querySelector('.searchBarExpanded');
+      if (expandedForm) {
+        const stack = expandedForm.closest('.searchStack');
+        const stackOffset = stack ? Number.parseFloat(getComputedStyle(stack).marginTop) || 0 : 0;
+        // 定位始终使用收起尺寸，展开或滚动不改变保存的位置基准。
+        baseHeight -= expandedForm.getBoundingClientRect().height / totalScale - searchHeight + stackOffset;
+      }
       return {
         width: baseWidth * searchScale,
         height: baseHeight * searchScale,
         rect,
       };
     },
-    [searchScale],
+    [searchScale, searchHeight],
   );
 
   const getPositionBounds = useCallback(() => {
@@ -197,29 +204,24 @@ export default function useSearchLayout({ searchMode }) {
   }, [searchMode]);
 
   useLayoutEffect(() => {
+    setSearchLengthMax(getMaxSearchLength(searchScale));
     applyPositionFromRatio();
     return () => {
       if (initRetryRef.current) {
         cancelAnimationFrame(initRetryRef.current);
       }
     };
-  }, [applyPositionFromRatio, searchSize, searchEngineLayout, isPositionEditing]);
+  }, [applyPositionFromRatio, searchScale, searchLength, searchHeight, searchEngineLayout, isPositionEditing]);
 
   useEffect(() => {
-    const handleResize = () => applyPositionFromRatio();
+    const handleResize = () => {
+      setSearchLengthMax(getMaxSearchLength(searchScale));
+      setSearchLength(resolveSearchLength());
+      applyPositionFromRatio();
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [applyPositionFromRatio]);
-
-  useEffect(() => {
-    if (searchLength <= searchLengthMax) {
-      return;
-    }
-
-    localStorage.set('searchLength', String(searchLengthMax));
-    setSearchLength(searchLengthMax);
-    requestAnimationFrame(() => applyPositionFromRatio());
-  }, [applyPositionFromRatio, searchLength, searchLengthMax]);
+  }, [applyPositionFromRatio, searchScale]);
 
   const endPositionEditing = useCallback(() => {
     const bounds = getPositionBounds();
@@ -389,7 +391,8 @@ export default function useSearchLayout({ searchMode }) {
         localStorage.set('searchHeight', String(clamped));
         setSearchHeight(clamped);
       } else if (type === 'length') {
-        const clamped = clampValue(numValue, SEARCH_LENGTH_MIN, getMaxSearchLength(searchScale));
+        const maxLength = getMaxSearchLength(searchScale);
+        const clamped = clampValue(numValue, Math.min(SEARCH_LENGTH_MIN, maxLength), maxLength);
         localStorage.set('searchLength', String(clamped));
         setSearchLength(clamped);
       }
@@ -437,6 +440,8 @@ export default function useSearchLayout({ searchMode }) {
       }
 
       if (category === REFRESH_CATEGORY.SCALE) {
+        setSearchLengthMax(getMaxSearchLength(searchScale));
+        setSearchLength(resolveSearchLength());
         requestAnimationFrame(() => applyPositionFromRatio());
       }
     };
@@ -449,12 +454,12 @@ export default function useSearchLayout({ searchMode }) {
         refreshTimerRef.current = null;
       }
     };
-  }, [applyPositionFromRatio, searchMode]);
+  }, [applyPositionFromRatio, searchMode, searchScale]);
 
   return {
     searchSize,
     searchHeight,
-    searchLength,
+    searchLength: Math.min(searchLength, searchLengthMax),
     searchScale,
     searchLengthMax,
     multilineEnabled,

@@ -1,4 +1,3 @@
-import { local as localStorage } from 'utils/storage';
 import { useEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
@@ -58,6 +57,7 @@ export function useBackgroundRenderer(backgroundData) {
       window.clearTimeout(transitionTimeoutRef.current);
       transitionTimeoutRef.current = null;
     }
+    overlay.classList.remove('is-transitioning');
 
     const applyImageFilter = () => {
       const filter = getBackgroundImageFilterStyle();
@@ -88,9 +88,7 @@ export function useBackgroundRenderer(backgroundData) {
 
       if (backgroundData.url) {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const animationsEnabled = localStorage.get('animations') !== 'false';
-        const transitionEnabled = localStorage.get('animBackgroundTransition') !== 'false';
-        const shouldAnimate = !prefersReducedMotion && animationsEnabled && transitionEnabled;
+        const shouldAnimate = !prefersReducedMotion;
 
         applyImageFilter();
 
@@ -102,29 +100,6 @@ export function useBackgroundRenderer(backgroundData) {
           overlay.style.transform = 'none';
           hasRenderedRef.current = true;
           return;
-        }
-
-        const rawSpeed = Number(localStorage.get('animationSpeed'));
-        const speedValue = Number.isFinite(rawSpeed) ? Math.min(2, Math.max(0.5, rawSpeed)) : 1;
-        const speedScale = speedValue > 0 ? speedValue : 1;
-        const transitionDurationMs = BASE_TRANSITION_DURATION / speedScale;
-        const transitionDurationSec = transitionDurationMs / 1000;
-        const transitionStyle = localStorage.get('animBackgroundTransitionStyle') || 'fade';
-        const transitionEase = 'ease-in-out';
-        const transitionProps = [`opacity ${transitionDurationSec}s ${transitionEase}`];
-        let startTransform = 'none';
-        let endTransform = 'none';
-
-        if (transitionStyle === 'zoom') {
-          startTransform = 'scale(1.04)';
-          endTransform = 'scale(1)';
-          transitionProps.push(`transform ${transitionDurationSec}s ${transitionEase}`);
-        }
-
-        if (transitionStyle === 'slide') {
-          startTransform = 'translateY(2%)';
-          endTransform = 'translateY(0)';
-          transitionProps.push(`transform ${transitionDurationSec}s ${transitionEase}`);
         }
 
         // Set background color
@@ -161,16 +136,16 @@ export function useBackgroundRenderer(backgroundData) {
         if (signal.aborted) return;
 
         // Reset overlay to invisible first, then transition via rAF (avoid forced reflows).
+        overlay.classList.add('is-transitioning');
         overlay.style.transition = 'none';
         overlay.style.opacity = '0';
         overlay.style.backgroundImage = `url(${finalUrl})`;
-        overlay.style.transform = startTransform;
+        overlay.style.transform = 'none';
 
         requestAnimationFrame(() => {
           if (signal.aborted) return;
-          overlay.style.transition = transitionProps.join(', ');
+          overlay.style.transition = `opacity ${BASE_TRANSITION_DURATION / 1000}s ease-in-out`;
           overlay.style.opacity = '1';
-          overlay.style.transform = endTransform;
         });
 
         const finalize = (event) => {
@@ -190,14 +165,15 @@ export function useBackgroundRenderer(backgroundData) {
           overlay.style.transition = 'none';
           overlay.style.opacity = '0';
           overlay.style.backgroundImage = '';
-          overlay.style.transform = startTransform;
+          overlay.style.transform = 'none';
+          overlay.classList.remove('is-transitioning');
         };
 
         transitionHandlerRef.current = finalize;
         overlay.addEventListener('transitionend', finalize);
         transitionTimeoutRef.current = window.setTimeout(
           () => finalize(),
-          Math.max(0, transitionDurationMs) + 200,
+          BASE_TRANSITION_DURATION + 200,
         );
       } else if (backgroundData.style) {
         element.setAttribute('style', backgroundData.style);
@@ -229,6 +205,7 @@ export function useBackgroundRenderer(backgroundData) {
         window.clearTimeout(transitionTimeoutRef.current);
         transitionTimeoutRef.current = null;
       }
+      overlay.classList.remove('is-transitioning');
     };
   }, [backgroundData.url, backgroundData.style, backgroundData.video, backgroundData.photoInfo]);
 }

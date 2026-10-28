@@ -17,28 +17,6 @@
   }
 }
 
-@keyframes tooltipFade {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes tooltipScale {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .tooltipTitle {
   @extend %basic;
 
@@ -55,9 +33,9 @@
   cursor: initial;
   user-select: none;
   opacity: 1;
-  animation-name: var(--anim-tooltip-name, floating);
-  animation-duration: var(--anim-tooltip-duration, 0.3s);
-  animation-timing-function: var(--anim-ease-entrance, ease-in);
+  animation-name: floating;
+  animation-duration: 0.3s;
+  animation-timing-function: ease-in;
 }
 
 #modal {

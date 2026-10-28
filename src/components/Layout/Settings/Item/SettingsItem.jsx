@@ -1,12 +1,17 @@
+import { useId, useContext } from 'react';
+import { ControlLabelContext } from './ControlLabelContext';
+
 function Row({ final, inactive, className, children, ...props }) {
+  const labelId = useId();
   const classes = `${final ? 'settingsRow settingsNoBorder' : 'settingsRow'} ${inactive ? 'preferencesInactive' : ''} ${className || ''}`;
-  return <div className={classes} {...props}>{children}</div>;
+  return <ControlLabelContext.Provider value={labelId}><div className={classes} {...props}>{children}</div></ControlLabelContext.Provider>;
 }
 
 function Content(props) {
+  const labelId = useContext(ControlLabelContext);
   return (
     <div className="content">
-      <span className="title">{props.title}</span>
+      <span className="title" id={labelId}>{props.title}</span>
       {props.subtitle ? <span className="subtitle">{props.subtitle}</span> : null}
     </div>
   );

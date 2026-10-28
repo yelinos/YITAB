@@ -13,6 +13,7 @@ const PaginatedGridPage = memo(({
   hasBookmarkRoot,
   iconSize,
   isAtBookmarkRoot,
+  isActivePage,
   itemHeight,
   itemWidth,
   onNavigate,
@@ -102,6 +103,8 @@ const PaginatedGridPage = memo(({
   return (
     <div
       className="desktop-page"
+      aria-hidden={!isActivePage}
+      inert={!isActivePage}
       style={{
         width: containerWidth,
         columnGap: `${gridGap}px`,

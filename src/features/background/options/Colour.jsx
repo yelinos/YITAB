@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 import { local as localStorage } from 'utils/storage';
 import variables from 'config/variables';
 import { useState } from 'react';
@@ -117,7 +118,7 @@ const ColourOptions = () => {
                   option.key === 'custom' ? { '--colour-preview': colour } : undefined;
 
                 return (
-                  <button
+                  <Button variant="optionCard" active={isActive}
                     key={option.key}
                     type="button"
                     className={`colourModeCard ${isActive ? 'active' : ''}`}
@@ -132,7 +133,7 @@ const ColourOptions = () => {
                       <span className="colourModeLabel">{label}</span>
                       <span className="colourModeDescription">{description}</span>
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -162,10 +163,10 @@ const ColourOptions = () => {
                     </span>
                     <span className="colourValue">{colour}</span>
                   </div>
-                  <button type="button" className="colourResetButton" onClick={resetColour}>
+                  <Button variant="ghost" type="button" className="colourResetButton" onClick={resetColour}>
                     <MdRefresh />
                     {variables.getMessage('modals.main.settings.buttons.reset')}
-                  </button>
+                  </Button>
                 </div>
                 <div className="colourSectionTitle">
                   {variables.getMessage(
@@ -176,7 +177,7 @@ const ColourOptions = () => {
                   {COLOUR_SWATCHES.map((swatch) => {
                     const isActive = colour === swatch;
                     return (
-                      <button
+                      <Button variant="contextual"
                         key={swatch}
                         type="button"
                         className={`colourSwatch ${isActive ? 'active' : ''}`}

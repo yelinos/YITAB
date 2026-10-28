@@ -1,7 +1,7 @@
 import { initializeDefaultSettings, setDefaultSettings } from './default';
 import { exportSettings } from './export';
 import { importSettings } from './import';
-import { applyBootSettings, loadSettings, applyAnimationSettings } from './load';
+import { applyBootSettings, loadSettings } from './load';
 
 export {
   initializeDefaultSettings,
@@ -10,5 +10,4 @@ export {
   importSettings,
   applyBootSettings,
   loadSettings,
-  applyAnimationSettings,
 };

@@ -21,7 +21,7 @@ import { getOfflineImageIds, getHiddenOfflineImageIds, OFFLINE_IMAGE_HIDDEN_KEY 
 
 import { Checkbox, FileUpload } from 'components/Form/Settings';
 import { Tooltip, Button } from 'components/Elements';
-import Modal from 'react-modal';
+import Dialog from 'components/Elements/Dialog';
 import { showReminder } from 'utils/reminder';
 
 import CustomURLModal from './CustomURLModal';
@@ -151,7 +151,7 @@ const CustomSettings = memo(() => {
     const urlRegex =
       /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b([-a-zA-Z0-9()!@:%_.~#?&=]*)/;
     if (urlRegex.test(e) === false) {
-      return setUrlError(variables.getMessage('widgets.quicklinks.url_error'));
+      return setUrlError(variables.getMessage('modals.main.settings.sections.background.source.url_error'));
     }
 
     const newIndex = customBackground.length;
@@ -203,7 +203,10 @@ const CustomSettings = memo(() => {
       />
       <Button
         type="settings"
-        onClick={() => setCustomURLModal(true)}
+        onClick={() => {
+          setUrlError('');
+          setCustomURLModal(true);
+        }}
         icon={<MdAddLink />}
         label={variables.getMessage('modals.main.settings.sections.background.source.add_url')}
       />
@@ -236,7 +239,8 @@ const CustomSettings = memo(() => {
                         )}
                       >
                         <Button
-                          type="settings"
+                          type="icon"
+                          aria-label={variables.getMessage('modals.main.settings.sections.background.source.remove')}
                           onClick={() =>
                             item.kind === 'custom'
                               ? modifyCustomBackground('remove', item.index)
@@ -251,7 +255,7 @@ const CustomSettings = memo(() => {
               })}
             </div>
           ) : (
-            <div className="upload-zone" onClick={uploadCustomBackground}>
+            <Button variant="optionCard" className="upload-zone" onClick={uploadCustomBackground}>
               <MdCloudUpload className="upload-icon" />
               <div className="upload-text">
                 <h3>
@@ -268,7 +272,7 @@ const CustomSettings = memo(() => {
                   )}
                 </p>
               </div>
-            </div>
+            </Button>
           )}
         </div>
       </div>
@@ -301,20 +305,21 @@ const CustomSettings = memo(() => {
           />
         </>
       )}
-      <Modal
-        closeTimeoutMS={100}
+      <Dialog
         onRequestClose={() => setCustomURLModal(false)}
         isOpen={customURLModal}
-        className="Modal resetmodal mainModal"
-        overlayClassName="Overlay resetoverlay"
+        aria={{ labelledby: 'background-url-title' }}
+        className="resetmodal mainModal"
+        overlayClassName="resetoverlay"
         ariaHideApp={false}
       >
         <CustomURLModal
           modalClose={addCustomURL}
           urlError={urlError}
+          onUrlChange={() => setUrlError('')}
           modalCloseOnly={() => setCustomURLModal(false)}
         />
-      </Modal>
+      </Dialog>
     </>
   );
 });

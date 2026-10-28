@@ -85,14 +85,11 @@
   font-weight: 600 !important;
 }
 
-/* 动画 / 效果页 */
-.animations-page,
-.animations-group-content,
+/* 背景效果页 */
 .effects-page-container {
   color: var(--endfield-ink) !important;
   background: transparent !important;
 }
-.animations-section-title,
 .effects-section-title {
   color: var(--endfield-ink-faint) !important;
   font-family: var(--endfield-mono) !important;

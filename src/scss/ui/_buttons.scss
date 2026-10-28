@@ -1,0 +1,118 @@
+.ui-button {
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-accent) !important;
+    outline-offset: -2px;
+  }
+}
+
+// 公共控件的外观只读预设令牌；局部 class 保留业务布局和旧预设兼容钩子。
+:is(#modal, #root, body) .ui-button[data-ui-variant]:not([data-ui-variant='contextual']):not([data-ui-variant='optionCard']) {
+  --ui-button-height: var(--ui-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-gap);
+  height: var(--ui-button-height) !important;
+  min-height: var(--ui-button-height) !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-control-radius) !important;
+  clip-path: var(--ui-control-clip) !important;
+  background: var(--ui-field) !important;
+  color: var(--ui-text) !important;
+  font-size: var(--ui-control-font) !important;
+  font-weight: var(--ui-control-weight);
+  line-height: 1.25;
+  letter-spacing: var(--ui-letter-spacing);
+  text-decoration: none;
+  box-shadow: none !important;
+  transition: background-color var(--ui-duration) var(--ui-ease),
+    border-color var(--ui-duration) var(--ui-ease), color var(--ui-duration) var(--ui-ease);
+
+  &:hover:not(:disabled) {
+    background: var(--ui-hover) !important;
+    border-color: var(--ui-accent) !important;
+  }
+
+  &:active:not(:disabled) { transform: translateY(1px); }
+
+  &[aria-expanded='true'] { background: var(--ui-hover) !important; border-color: var(--ui-accent) !important; }
+
+  &[data-ui-size='small'] {
+    --ui-button-height: var(--ui-height-small);
+    font-size: 0.75rem !important;
+    padding: 0 8px !important;
+  }
+
+  &[data-ui-size='large'] {
+    --ui-button-height: var(--ui-height-large);
+  }
+
+  &[data-ui-variant='primary'],
+  &[data-ui-variant='option'][aria-pressed='true'] {
+    color: var(--ui-accent-ink) !important;
+    border-color: var(--ui-accent) !important;
+    background: var(--ui-accent) !important;
+  }
+
+  &[data-ui-variant='primary']:focus-visible {
+    outline-color: var(--ui-accent-ink) !important;
+  }
+
+  &[data-ui-variant='ghost'] {
+    background: transparent !important;
+  }
+
+  &[data-ui-variant='danger'] {
+    color: var(--ui-danger) !important;
+    &:hover { border-color: var(--ui-danger) !important; }
+  }
+
+  &[data-ui-variant='icon'] {
+    width: var(--ui-button-height) !important;
+    min-width: var(--ui-button-height) !important;
+    padding: 0 !important;
+  }
+
+  &.flowReverse {
+    flex-direction: row-reverse;
+  }
+
+  > svg {
+    flex-shrink: 0;
+    width: 1.1em;
+    height: 1.1em;
+  }
+}
+
+.ui-choice-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-gap);
+}
+
+:is(#modal, #root, body) .ui-button[data-ui-variant='optionCard'] {
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-card-radius) !important;
+  background: var(--ui-card) !important;
+  color: var(--ui-text) !important;
+  box-shadow: var(--ui-shadow) !important;
+  transition: border-color var(--ui-duration), background-color var(--ui-duration);
+
+  &:hover, &[aria-pressed='true'] {
+    border-color: var(--ui-accent) !important;
+    background: var(--ui-hover) !important;
+  }
+}

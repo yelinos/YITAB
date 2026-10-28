@@ -3,3 +3,8 @@ export * from './Tooltip';
 export * from './ResetModal';
 export * from './MainModal';
 export * from './SegmentedControlPortal';
+export * from './TextField';
+export * from './FormField';
+export * from './ChoiceGroup';
+export * from './Surface';
+export * from './Dialog/DialogContent';

@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 import { memo } from 'react';
 import variables from 'config/variables';
 
@@ -10,7 +11,7 @@ function SettingsSidebar({ activeCategory, onSelectCategory, categories }) {
           const Icon = cat.icon;
           const isActive = activeCategory === cat.id;
           return (
-            <button
+            <Button variant="contextual"
               key={cat.id}
               type="button"
               className={`sidebar-item ${isActive ? 'active' : ''}`}
@@ -20,7 +21,7 @@ function SettingsSidebar({ activeCategory, onSelectCategory, categories }) {
             >
               <Icon size={24} />
               <span>{variables.getMessage(cat.label)}</span>
-            </button>
+            </Button>
           );
         })}
       </div>

@@ -1,0 +1,77 @@
+@use '../variables' as *;
+
+:root {
+  --ui-accent: #{$harmony-blue};
+  --ui-accent-ink: #073d39;
+  --ui-text: #172022;
+  --ui-muted: #657176;
+  --ui-panel: #fff;
+  --ui-card: #f7f9fa;
+  --ui-field: #f1f4f6;
+  --ui-hover: #e5f3f1;
+  --ui-border: rgba(23, 32, 34, 0.12);
+  --ui-overlay: rgba(16, 24, 28, 0.38);
+  --ui-danger: #c33929;
+  --ui-control-radius: 999px;
+  --ui-field-radius: 12px;
+  --ui-card-radius: 20px;
+  --ui-panel-radius: 24px;
+  --ui-control-clip: none;
+  --ui-card-clip: none;
+  --ui-slider-thumb: 16px;
+  --ui-height: 32px;
+  --ui-height-small: 26px;
+  --ui-height-large: 40px;
+  --ui-control-font: 0.875rem;
+  --ui-control-weight: 500;
+  --ui-letter-spacing: 0;
+  --ui-gap: 8px;
+  --ui-duration: 160ms;
+  --ui-ease: cubic-bezier(0.2, 0, 0.2, 1);
+  --ui-shadow: 0 4px 14px rgba(23, 32, 34, 0.07);
+  --ui-panel-shadow: 0 12px 32px rgba(23, 32, 34, 0.12);
+}
+
+:root.dark,
+:root:has(body.dark) {
+  --ui-accent: #{$harmony-blue-dark};
+  --ui-accent-ink: #073d39;
+  --ui-text: #f3f7f7;
+  --ui-muted: #a5b3b6;
+  --ui-panel: #171e22;
+  --ui-card: #1d262b;
+  --ui-field: #222e33;
+  --ui-hover: #2a3d40;
+  --ui-border: rgba(243, 247, 247, 0.14);
+  --ui-danger: #ff9686;
+  --ui-overlay: rgba(0, 0, 0, 0.6);
+  --ui-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  --ui-panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+// 终末地提供自己的令牌，共用组件的结构和交互，保留米白纸面与切角。
+:root[data-ui-preset='endfield'] {
+  --ui-accent: var(--endfield-accent, #f5c400);
+  --ui-accent-ink: var(--endfield-accent-ink, #0e1116);
+  --ui-text: var(--endfield-ink, #1a1f2a);
+  --ui-muted: var(--endfield-ink-dim, #4a5262);
+  --ui-panel: var(--endfield-surface, #f6f3e9);
+  --ui-card: var(--endfield-surface-hi, #fcfaf3);
+  --ui-field: var(--endfield-surface-hi, #fcfaf3);
+  --ui-hover: var(--endfield-accent-dim, #fff4bf);
+  --ui-border: var(--endfield-line-mid, rgba(26, 31, 42, 0.28));
+  --ui-danger: #a93225;
+  --ui-overlay: rgba(26, 31, 42, 0.42);
+  --ui-slider-thumb: 10px;
+  --ui-control-radius: 0px;
+  --ui-field-radius: 0px;
+  --ui-card-radius: 0px;
+  --ui-panel-radius: 0px;
+  --ui-control-clip: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  --ui-card-clip: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --ui-letter-spacing: 0.8px;
+  --ui-control-weight: 600;
+  --ui-shadow: none;
+  --ui-panel-shadow: none;
+  --focus-ring: var(--ui-accent);
+}

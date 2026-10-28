@@ -3,6 +3,7 @@
 @use 'sass:color';
 
 .searchBar {
+  box-sizing: border-box;
   display: flex;
   position: relative;
   align-items: center;
@@ -24,7 +25,7 @@
     0 8px 32px rgba(31, 38, 135, calc(0.05 + var(--opacity-value) * 0.15)),
     inset 0 1px 1px rgba(255, 255, 255, calc(var(--opacity-value) * 0.5));
   border-radius: var(--search-radius, calc(var(--search-height, 52px) / 2));
-  transition: background 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), color 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), box-shadow 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), border-color 0.3s ease, backdrop-filter 0.3s ease;
+  transition: background 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), color 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), box-shadow 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), border-color 0.3s ease;
 
   &:hover {
     background: rgba(255, 255, 255, calc(var(--opacity-value) + 0.1));
@@ -167,10 +168,8 @@
   textarea.searchTextarea {
     resize: none;
     overflow: hidden;
-    // 单行居中：使用 line-height 等于容器高度
-    line-height: var(--search-height, 52px);
-    padding-top: 0;
-    padding-bottom: 0;
+    line-height: 1.5;
+    padding-block: max(0px, calc((var(--search-height, 52px) - 1.5em - 2px) / 2));
     scrollbar-width: thin;
     scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
 
@@ -192,58 +191,6 @@
     }
   }
 
-  // 多行扩展模式 - 放在基础样式之后确保优先级
-  &.searchBarExpanded {
-    border-radius: calc(var(--search-radius, calc(var(--search-height, 52px) / 2)) * 0.8);
-    align-items: stretch;
-    margin-top: var(--expand-offset, 0);
-    // 注意：不使用过渡动画，因为高度和偏移量需要同步变化，过渡会导致跳动
-    // 注意：不使用 overflow: hidden，否则会剪裁搜索引擎下拉列表
-
-    input[type='text'],
-    textarea.searchTextarea {
-      height: 100%;
-      max-height: 100%;
-    }
-
-    textarea.searchTextarea {
-      // 多行模式：恢复正常 line-height 和 padding
-      line-height: 1.5;
-      // 设置足够的 padding，确保内容不会被圆角裁剪
-      // 圆角大小约为 searchHeight / 2.5 ≈ 21px，padding 需要大于这个值
-      padding-top: calc(var(--search-height, 52px) / 2.5 + 4px);
-      padding-bottom: calc(var(--search-height, 52px) / 2.5 + 4px);
-      overflow-y: auto;
-      // 确保内容被裁剪在 textarea 内部
-      overflow-x: hidden;
-    }
-
-    .searchIcons {
-      display: flex;
-      align-items: flex-start;
-      padding-top: calc((var(--search-height, 52px) - clamp(28px, calc(var(--search-height, 52px) * 0.9), 42px)) / 2);
-      height: auto;
-      align-self: stretch;
-    }
-
-    .searchSubmit {
-      align-self: stretch;
-      height: auto;
-      display: flex;
-      align-items: flex-end;
-      padding-bottom: calc((var(--search-height, 52px) - 26px) / 2);
-
-      svg {
-        margin-bottom: 0;
-      }
-
-      &::after,
-      &::before {
-        border-radius: 0 calc(var(--search-height, 52px) / 2.5) calc(var(--search-height, 52px) / 2.5) 0;
-      }
-    }
-
-  }
 }
 
 .searchInputWrap {
@@ -254,7 +201,7 @@
   min-width: 0;
   height: 100%;
   align-self: stretch;
-  transition: background 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), color 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), box-shadow 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), border-color 0.3s ease, backdrop-filter 0.3s ease;
+  transition: background 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), color 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), box-shadow 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), border-color 0.3s ease;
 
   // 图片模式下为相机按钮留出空间
   &.searchInputWrapWithCamera {
@@ -263,26 +210,6 @@
     }
   }
 
-  // 多行模式
-  &.searchInputWrapMultiline {
-    align-items: stretch;
-    overflow: visible;
-
-    textarea.searchTextarea {
-      align-self: stretch;
-      height: 100%;
-      max-height: 100%;
-      overflow-y: auto !important;
-    }
-
-    .searchClear {
-      top: calc(var(--search-height, 52px) / 2);
-    }
-
-    .searchImageUpload {
-      top: calc(var(--search-height, 52px) / 2);
-    }
-  }
 }
 
 .searchSubmit {
@@ -350,9 +277,9 @@
     }
 
     svg {
-      animation: var(--anim-search-hover-name, searchHover)
-        var(--anim-search-hover-duration, 0.8s)
-        var(--anim-ease-interaction, #{$ease-spring})
+      animation: searchHover
+        0.8s
+        #{$ease-spring}
         forwards;
       filter: drop-shadow(0 4px 12px rgba(15, 185, 177, 0.5));
       color: color.adjust($harmony-blue, $lightness: -8%);
@@ -366,16 +293,16 @@
     }
 
     &::before {
-      animation: var(--anim-search-ripple-name, searchRipple)
-        var(--anim-search-ripple-duration, 0.4s)
-        var(--anim-ease-entrance, ease-out)
+      animation: searchRipple
+        0.4s
+        ease-out
         forwards;
     }
 
     svg {
-      animation: var(--anim-search-bounce-name, searchBounce)
-        var(--anim-search-bounce-duration, 0.4s)
-        var(--anim-ease-interaction, #{$ease-spring});
+      animation: searchBounce
+        0.4s
+        #{$ease-spring};
     }
   }
 }
@@ -452,34 +379,6 @@
   }
 }
 
-@keyframes searchHoverPulse {
-  0% {
-    transform: scale(1) translateY(0);
-  }
-
-  50% {
-    transform: scale(1.18) translateY(-3px);
-  }
-
-  100% {
-    transform: scale(1.08) translateY(-1px);
-  }
-}
-
-@keyframes searchHoverSpin {
-  0% {
-    transform: rotate(0deg) scale(1) translateY(0);
-  }
-
-  60% {
-    transform: rotate(220deg) scale(1.25) translateY(-3px);
-  }
-
-  100% {
-    transform: rotate(360deg) scale(1.1) translateY(-2px);
-  }
-}
-
 // 搜索按钮波纹动画
 @keyframes searchRipple {
   0% {
@@ -490,40 +389,6 @@
   100% {
     opacity: 0;
     transform: scale(1.2);
-  }
-}
-
-@keyframes searchRippleFlash {
-  0% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-
-  35% {
-    opacity: 0.7;
-    transform: scale(0.9);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(1.05);
-  }
-}
-
-@keyframes searchRippleRing {
-  0% {
-    opacity: 0.5;
-    transform: scale(0.6);
-  }
-
-  70% {
-    opacity: 0.25;
-    transform: scale(1.1);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(1.25);
   }
 }
 
@@ -543,42 +408,6 @@
 
   70% {
     transform: scale(0.95) rotate(-2deg);
-  }
-
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-@keyframes searchBounceSqueeze {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-
-  35% {
-    transform: scale(0.85, 1.08) rotate(-6deg);
-  }
-
-  70% {
-    transform: scale(1.06, 0.96) rotate(4deg);
-  }
-
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-@keyframes searchBounceTwist {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-
-  40% {
-    transform: scale(1.05) rotate(12deg);
-  }
-
-  80% {
-    transform: scale(0.98) rotate(-6deg);
   }
 
   100% {

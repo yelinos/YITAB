@@ -1,7 +1,8 @@
 .paginated-container {
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  // 分页只通过 transform 移动，焦点/导航按钮不得滚动整个画布。
+  overflow: clip;
   position: relative;
   user-select: none;
 }
@@ -24,4 +25,3 @@
 .desktop-slot-spacer {
   pointer-events: none;
 }
-

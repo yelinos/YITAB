@@ -1,3 +1,5 @@
+import { Surface } from 'components/Elements/Surface';
+import { Button } from 'components/Elements/Button';
 import { memo, useMemo } from 'react';
 import {
   MdCheck,
@@ -24,7 +26,7 @@ function PresetCard({
   const swatchAccent = tokens?.accent || preset.preview?.accent || '#94a3b8';
 
   return (
-    <div className={`presetCard${isActive ? ' presetCard--active' : ''}`}>
+    <Surface active={isActive} className={`presetCard${isActive ? ' presetCard--active' : ''}`}>
       <div className="presetPreview" style={previewStyle}>
         <span className="presetAccent" style={{ background: swatchAccent }} />
       </div>
@@ -33,7 +35,7 @@ function PresetCard({
         {preset.description ? <span className="presetDescription">{preset.description}</span> : null}
       </div>
       <div className="presetActions">
-        <button
+        <Button variant="primary"
           type="button"
           className={`presetActionButton${isActive ? ' presetActionButton--active' : ''}`}
           onClick={() => onApply(preset)}
@@ -42,49 +44,48 @@ function PresetCard({
           {isActive
             ? variables.getMessage('modals.main.settings.sections.presets.actions.applied')
             : variables.getMessage('modals.main.settings.sections.presets.actions.apply')}
-        </button>
+        </Button>
         {preset.source === 'custom' ? (
           <>
-            <button
+            <Button variant="ghost"
               type="button"
               className="presetActionButton presetActionButton--ghost"
               onClick={() => onEdit(preset)}
             >
               <MdEdit />
               {variables.getMessage('modals.main.settings.sections.presets.actions.edit')}
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               className="presetActionButton presetActionButton--ghost"
               onClick={() => onDuplicate(preset)}
             >
               <MdContentCopy />
               {variables.getMessage('modals.main.settings.sections.presets.actions.duplicate')}
-            </button>
-            <button
+            </Button>
+            <Button variant="danger"
               type="button"
               className="presetActionButton presetActionButton--danger"
               onClick={() => onDelete(preset.id)}
             >
               <MdDelete />
               {variables.getMessage('modals.main.settings.sections.presets.actions.delete')}
-            </button>
+            </Button>
           </>
         ) : null}
         {preset.source === 'builtin' && tokens ? (
-          <button
+          <Button variant="ghost"
             type="button"
             className="presetActionButton presetActionButton--ghost"
             onClick={() => onDuplicate(preset)}
           >
             <MdContentCopy />
             {variables.getMessage('modals.main.settings.sections.presets.actions.duplicate')}
-          </button>
+          </Button>
         ) : null}
       </div>
-    </div>
+    </Surface>
   );
 }
 
 export default memo(PresetCard);
-

@@ -8,11 +8,12 @@ import {
   safeFontSettings,
   getDocumentTitle,
 } from './domUtils';
-import { applyAnimationSettings } from './animations';
 import { runAllMigrations } from './migrations';
 import { settingsStorage } from './settingsStorage';
 import { normalizeScaleSettings } from './normalize';
 import { applyThemeClasses } from './theme';
+import { upgradePresetSearchCss } from './presetCss';
+import { applyPresetUi } from './presetUi';
 
 let pendingNonCriticalHandle = null;
 let pendingFontHandle = null;
@@ -85,7 +86,14 @@ const applyFontSettings = (hotreload) => {
 };
 
 const applyCustomCss = () => {
-  const css = settingsStorage.get('customcss');
+  const activeId = settingsStorage.get('stylePresetActive') || 'default';
+  const presets = settingsStorage.getObject('stylePresets', []);
+  applyPresetUi(document.documentElement, activeId, presets);
+  const css = upgradePresetSearchCss(
+    settingsStorage.get('customcss'),
+    activeId,
+    presets,
+  );
   upsertStyleTag('customcss', css || '');
 };
 
@@ -105,27 +113,12 @@ const applyScale = () => {
 
 const applyTheme = () => applyThemeClasses(settingsStorage);
 
-const applyAnimationToggle = () => {
-  if (!document.body) return;
-  if (settingsStorage.get('animations') === 'false') {
-    document.body.classList.add('no-animations');
-  } else {
-    document.body.classList.remove('no-animations');
-  }
-};
-
 export function applyNonCriticalSettings(hotreload = false) {
   if (typeof document === 'undefined') {
     return;
   }
 
   applyTheme();
-  applyAnimationToggle();
-
-  if (hotreload !== true) {
-    applyAnimationSettings();
-  }
-
   applyTextBorder();
   applyCustomCss();
   applyFontSettings(hotreload);
@@ -141,7 +134,6 @@ export function loadSettings(hotreload, options = {}) {
   const { defer = false } = options;
 
   applyTheme();
-  applyAnimationToggle();
   normalizeScaleSettings(settingsStorage);
 
   runMigrationsAndTitle();

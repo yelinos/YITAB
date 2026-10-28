@@ -28,6 +28,10 @@
 - Chrome/Edge: 打开扩展管理页并启用开发者模式,选择“加载已解压的扩展”,目录为 `build/chrome/`。
 - Firefox: 打开 `about:debugging#/runtime/this-firefox`,选择“临时载入附加组件”,加载 `build/firefox/manifest.json`。
 
+更新已加载的扩展时,先在其加载目录对应的源码仓库执行 `bun run build`,再在扩展管理页点击 YITAB 的“重新加载”,最后刷新新标签页。`bun run dev` 的更新仅作用于开发网页,不会更新已加载的扩展。
+
+Git worktree 各自拥有独立的源码和 `build/` 目录。在一个 worktree 修改或构建,不会自动更新另一个目录中的扩展包;排查“修改没有生效”时,应先核对扩展详情中的加载来源。
+
 ## 权限与外部服务
 
 - `search`: 调用浏览器默认搜索引擎。

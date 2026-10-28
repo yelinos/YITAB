@@ -17,7 +17,7 @@
     margin-bottom: 12px;
     padding-left: 4px;
 
-    @media (prefers-color-scheme: dark) {
+    .dark & {
         color: #aaa;
     }
 }

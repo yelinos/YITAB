@@ -4,12 +4,13 @@ import variables from 'config/variables';
 
 import { Row, Content, Action } from 'components/Layout/Settings';
 import { Slider, Switch } from 'components/Form/Settings';
-import { Button } from 'components/Elements';
+import { Button, ChoiceGroup } from 'components/Elements';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
 import {
   TIME_WIDGET_VARIANTS,
+  clearWidgetsLayout,
   clearWidgetLayoutRect,
   readWidgetPreset,
   writeWidgetPreset,
@@ -26,7 +27,7 @@ const startWidgetsEdit = () => {
 };
 
 const resetWidgetsLayout = () => {
-  localStorage.remove('desktopWidgetsLayout');
+  clearWidgetsLayout();
   EventBus.emitBuffered(EVENT.REFRESH, REFRESH_CATEGORY.WIDGETS);
 };
 
@@ -62,7 +63,8 @@ const DesktopWidgetsOptions = ({ final = true }) => {
     return (
       <div className={`widget-shape-picker widget-shape-picker-${type}`}>
         {WIDGET_SHAPES.map((shape) => (
-          <button
+          <Button variant="optionCard"
+            active={selected === shape}
             key={shape}
             type="button"
             className={`widget-shape-card widget-shape-${shape}${selected === shape ? ' active' : ''}`}
@@ -92,7 +94,7 @@ const DesktopWidgetsOptions = ({ final = true }) => {
                 {shape === 'rectangle' ? <span className="widget-shape-chip wide" /> : null}
               </span>
             </span>
-          </button>
+          </Button>
         ))}
       </div>
     );
@@ -101,42 +103,35 @@ const DesktopWidgetsOptions = ({ final = true }) => {
   const renderSizeButtons = useCallback((type) => {
     const selected = presets[type]?.size;
     return (
-      <div className="widget-size-picker">
-        {WIDGET_SIZES.map((size) => (
-          <button
-            key={size}
-            type="button"
-            className={`widget-size-chip${selected === size ? ' active' : ''}`}
-            onClick={() => handleSizeChange(type, size)}
-          >
-            {variables.getMessage(`${WIDGETS_SETTINGS}.size_${size}`) || size.toUpperCase()}
-          </button>
-        ))}
-      </div>
+      <ChoiceGroup
+        className="widget-size-picker"
+        itemClassName="widget-size-chip"
+        label={variables.getMessage(`${WIDGETS_SETTINGS}.${type}_title`)}
+        value={selected}
+        options={WIDGET_SIZES.map((size) => ({
+          value: size, label: variables.getMessage(`${WIDGETS_SETTINGS}.size_${size}`) || size.toUpperCase(),
+        }))}
+        onChange={(size) => handleSizeChange(type, size)}
+      />
     );
   }, [handleSizeChange, presets]);
 
-  const renderTimeVariantButtons = useCallback(() => {
-    const selected = presets.time?.variant || 'card';
-    return (
-      <div className="widget-size-picker">
-        {TIME_WIDGET_VARIANTS.map((variant) => (
-          <button
-            key={variant}
-            type="button"
-            className={`widget-size-chip${selected === variant ? ' active' : ''}`}
-            onClick={() => handleTimeVariantChange(variant)}
-          >
-            {variables.getMessage(`${WIDGETS_SETTINGS}.variant_${variant}`) || variant}
-          </button>
-        ))}
-      </div>
-    );
-  }, [handleTimeVariantChange, presets.time?.variant]);
+  const renderTimeVariantButtons = useCallback(() => (
+    <ChoiceGroup
+      className="widget-size-picker"
+      itemClassName="widget-size-chip"
+      label={variables.getMessage(`${WIDGETS_SETTINGS}.time_title`)}
+      value={presets.time?.variant || 'card'}
+      options={TIME_WIDGET_VARIANTS.map((variant) => ({
+        value: variant, label: variables.getMessage(`${WIDGETS_SETTINGS}.variant_${variant}`) || variant,
+      }))}
+      onChange={handleTimeVariantChange}
+    />
+  ), [handleTimeVariantChange, presets.time?.variant]);
 
   return (
     <>
-      <Row>
+      <Row className="settings-row-widget">
         <Content
           title={variables.getMessage(`${WIDGETS_SETTINGS}.time_title`) || '时间小组件'}
           subtitle={
@@ -166,7 +161,7 @@ const DesktopWidgetsOptions = ({ final = true }) => {
         </Action>
       </Row>
 
-      <Row>
+      <Row className="settings-row-widget">
         <Content
           title={variables.getMessage(`${WIDGETS_SETTINGS}.weather_title`) || '天气小组件'}
           subtitle={

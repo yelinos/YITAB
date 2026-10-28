@@ -1,10 +1,10 @@
 import variables from 'config/variables';
 import { memo, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { MdCameraAlt, MdPublic, MdTranslate } from 'react-icons/md';
 
 import { Row, Content, Action } from 'components/Layout/Settings/Item';
 import { Dropdown } from 'components/Form/Settings';
+import { SegmentedControlPortal } from 'components/Elements/SegmentedControlPortal';
 
 import { SEARCH_SECTION } from '../constants';
 import { getEnginesForMode } from '../layout/utils';
@@ -48,29 +48,6 @@ const SearchEnginesOptions = memo(() => {
     }));
   }, [currentMode.id]);
 
-  /* Segmented Control Header via Portal */
-  const HeaderPortal = document.getElementById('modal-header-center');
-  const headerSection = HeaderPortal
-    ? createPortal(
-      <div className="segmented-control">
-        {ENGINE_MODES.map((mode) => {
-          const Icon = mode.icon;
-          return (
-            <div
-              key={mode.id}
-              className={`segment-option ${activeMode === mode.id ? 'active' : ''}`}
-              onClick={() => setActiveMode(mode.id)}
-            >
-              <Icon />
-              <span>{variables.getMessage(mode.labelKey) || mode.id}</span>
-            </div>
-          );
-        })}
-      </div>,
-      HeaderPortal,
-    )
-    : null;
-
   const sections = [
     {
       key: 'search-engine-picker',
@@ -98,7 +75,13 @@ const SearchEnginesOptions = memo(() => {
 
   return (
     <div className="search-engines-options-wrapper" style={{ position: 'relative' }}>
-      {headerSection}
+      <SegmentedControlPortal options={ENGINE_MODES.map((mode) => ({
+        key: mode.id,
+        icon: <mode.icon />,
+        label: variables.getMessage(mode.labelKey),
+        active: activeMode === mode.id,
+        onClick: () => setActiveMode(mode.id),
+      }))} />
       {sections.map((section, index) => (
         <section
           key={section.key}

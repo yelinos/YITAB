@@ -2,7 +2,8 @@ import { Children, useReducer } from 'react';
 import {
   MdOutlineKeyboardArrowRight,
 } from 'react-icons/md';
-import { Switch as SwitchUI } from '@mui/material';
+import Toggle from 'components/Form/Controls/Toggle';
+import { Button } from 'components/Elements/Button';
 import EventBus from 'utils/eventbus';
 import { EVENT } from 'config/events';
 import { writeSetting } from 'utils/settings/write';
@@ -12,8 +13,8 @@ export const CustomActions = ({ children }) => {
   return children;
 };
 
-const VisibilityToggle = ({ isVisible, onToggle }) => (
-  <SwitchUI
+const VisibilityToggle = ({ isVisible, onToggle, label }) => (
+  <Toggle label={label}
     checked={isVisible}
     onChange={onToggle}
     size="small"
@@ -57,9 +58,9 @@ function Header(props) {
         <span className="mainTitle">
           {secondaryTitle && (
             <>
-              <span className="backTitle" onClick={goBack}>
+              <Button variant="ghost" className="backTitle" onClick={goBack}>
                 {title}
-              </span>
+              </Button>
               <MdOutlineKeyboardArrowRight />
             </>
           )}
@@ -67,7 +68,7 @@ function Header(props) {
         </span>
       ) : null}
       <div className="headerActions">
-        {visibilityToggle && <VisibilityToggle isVisible={settingValue} onToggle={changeSetting} />}
+        {visibilityToggle && <VisibilityToggle label={secondaryTitle || title || settingKey} isVisible={settingValue} onToggle={changeSetting} />}
         {children}
       </div>
     </div>

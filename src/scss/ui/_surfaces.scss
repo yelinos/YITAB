@@ -1,0 +1,55 @@
+:is(#modal, #root, body) .ui-surface[data-ui-surface='card'],
+:is(#modal, #root, body) .ui-surface[data-ui-surface='panel'] {
+  box-sizing: border-box;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-card-radius) !important;
+  background: var(--ui-card) !important;
+  color: var(--ui-text);
+  box-shadow: var(--ui-shadow) !important;
+}
+
+:is(#modal, #root, body) .ui-surface[data-ui-selected='true'] {
+  border-color: var(--ui-accent) !important;
+  outline-color: var(--ui-accent) !important;
+}
+
+:is(#modal, #root, body) .ui-surface[data-ui-surface='panel'] {
+  background: var(--ui-panel) !important;
+  border-radius: var(--ui-panel-radius) !important;
+  box-shadow: var(--ui-panel-shadow) !important;
+}
+
+.ui-dialog-overlay {
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.ui-dialog-overlay.settingsOverlay { padding: 0; }
+
+.ui-dialog-overlay:not(.settingsOverlay) { background: var(--ui-overlay) !important; }
+
+.ui-dialog:not(.settingsModal) {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  user-select: text;
+  will-change: auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation-duration: 200ms !important;
+  transition: transform 200ms var(--ui-ease), opacity 200ms var(--ui-ease);
+}
+
+.ui-dialog .smallModal {
+  width: min(380px, calc(100vw - 32px));
+  max-width: 100%;
+}
+
+.ui-dialog .resetFooter {
+  flex-wrap: wrap;
+}
+
+.ui-dialog .dropdown-error {
+  color: var(--ui-danger);
+  font-size: 0.875rem;
+}

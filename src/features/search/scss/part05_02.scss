@@ -67,13 +67,13 @@
       inset 0 2px 4px rgba(255, 255, 255, 0.6),
       inset 0 -2px 4px rgba(255, 105, 180, 0.2) !important;
     animation:
-      var(--anim-preset-float-name, presetFloatIdle)
-        var(--anim-preset-float-duration, 6s)
-        var(--anim-ease-ambient, ease-in-out)
+      presetFloatIdle
+        6s
+        ease-in-out
         infinite,
-      var(--anim-candy-float-name, candyFloat)
-        var(--anim-candy-float-duration, 4s)
-        var(--anim-ease-ambient, ease-in-out)
+      candyFloat
+        4s
+        ease-in-out
         infinite;
 
     // 糖果装饰
@@ -83,9 +83,9 @@
       top: -15px;
       left: 20px;
       font-size: 18px;
-      animation: var(--anim-candy-bounce-left-name, candyBounceLeft)
-        var(--anim-candy-bounce-left-duration, 2s)
-        var(--anim-ease-ambient, ease-in-out)
+      animation: candyBounceLeft
+        2s
+        ease-in-out
         infinite;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
     }
@@ -96,10 +96,10 @@
       bottom: -15px;
       right: 25px;
       font-size: 16px;
-      animation: var(--anim-candy-bounce-right-name, candyBounceRight)
-        var(--anim-candy-bounce-right-duration, 2s)
-        var(--anim-ease-ambient, ease-in-out)
-        var(--anim-candy-bounce-right-delay, 0.3s)
+      animation: candyBounceRight
+        2s
+        ease-in-out
+        0.3s
         infinite;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
     }
@@ -151,12 +151,12 @@
       color: #FF1493;
       transform: scale(1.15);
       animation:
-        var(--anim-default-type-select-name, defaultTypeSelect)
-          var(--anim-default-type-select-duration, 0.5s)
-          var(--anim-ease-interaction, cubic-bezier(0.34, 1.3, 0.64, 1)),
-        var(--anim-candy-type-select-name, candyTypeSelect)
-          var(--anim-candy-type-select-duration, 0.6s)
-          var(--anim-ease-interaction, cubic-bezier(0.34, 1.3, 0.64, 1));
+        defaultTypeSelect
+          0.5s
+          cubic-bezier(0.34, 1.3, 0.64, 1),
+        candyTypeSelect
+          0.6s
+          cubic-bezier(0.34, 1.3, 0.64, 1);
 
       // 选中时显示爱心并跳动
       &::before {
@@ -165,13 +165,13 @@
         transform: scale(1.2) rotate(10deg);
         color: #FF1493;
         animation:
-          var(--anim-default-type-glow-name, defaultTypeGlow)
-            var(--anim-default-type-glow-duration, 2s)
-            var(--anim-ease-ambient, ease-in-out)
+          defaultTypeGlow
+            2s
+            ease-in-out
             infinite,
-          var(--anim-candy-type-heart-name, candyTypeHeart)
-            var(--anim-candy-type-heart-duration, 1s)
-            var(--anim-ease-ambient, ease-in-out)
+          candyTypeHeart
+            1s
+            ease-in-out
             infinite;
         text-shadow: 0 0 8px rgba(255, 20, 147, 0.6);
       }
@@ -180,17 +180,17 @@
         background: linear-gradient(90deg, #FF69B4, #FFB6C1, #DDA0DD, #FF69B4);
         background-size: 300% 100%;
         animation:
-          var(--anim-default-indicator-expand-name, defaultIndicatorExpand)
-            var(--anim-default-indicator-expand-duration, 0.4s)
-            var(--anim-ease-entrance, cubic-bezier(0.34, 1.3, 0.64, 1))
+          defaultIndicatorExpand
+            0.4s
+            cubic-bezier(0.34, 1.3, 0.64, 1)
             forwards,
-          var(--anim-candy-gradient-name, candyGradient)
-            var(--anim-candy-gradient-duration, 2s)
-            var(--anim-ease-linear, linear)
+          candyGradient
+            2s
+            linear
             infinite,
-          var(--anim-candy-indicator-bubble-name, candyIndicatorBubble)
-            var(--anim-candy-indicator-bubble-duration, 0.5s)
-            var(--anim-ease-entrance, cubic-bezier(0.34, 1.3, 0.64, 1));
+          candyIndicatorBubble
+            0.5s
+            cubic-bezier(0.34, 1.3, 0.64, 1);
         border-radius: 10px;
         height: 4px;
         box-shadow: 0 2px 10px rgba(255, 105, 180, 0.6);
@@ -226,9 +226,9 @@
       border-radius: 0 var(--search-radius) var(--search-radius) 0 !important;
     }
     &:hover svg {
-      animation: var(--anim-candy-icon-spin-name, candyIconSpin)
-        var(--anim-candy-icon-spin-duration, 0.5s)
-        var(--anim-ease-interaction, ease);
+      animation: candyIconSpin
+        0.5s
+        ease;
       filter: drop-shadow(0 0 8px rgba(255, 20, 147, 0.6));
     }
   }
@@ -259,9 +259,9 @@
       border: none !important;
       border-radius: 0 !important;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)) !important;
-      animation: var(--anim-candy-dropdown-bounce-name, candyDropdownBounce)
-        var(--anim-candy-dropdown-bounce-duration, 2s)
-        var(--anim-ease-ambient, ease-in-out)
+      animation: candyDropdownBounce
+        2s
+        ease-in-out
         infinite !important;
       pointer-events: none !important;
       z-index: 10 !important;
@@ -282,10 +282,10 @@
       border: none !important;
       border-radius: 0 !important;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)) !important;
-      animation: var(--anim-candy-dropdown-bounce-name, candyDropdownBounce)
-        var(--anim-candy-dropdown-bounce-duration, 2s)
-        var(--anim-ease-ambient, ease-in-out)
-        var(--anim-candy-dropdown-bounce-delay, 0.4s)
+      animation: candyDropdownBounce
+        2s
+        ease-in-out
+        0.4s
         infinite !important;
       pointer-events: none !important;
       z-index: 10 !important;

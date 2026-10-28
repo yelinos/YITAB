@@ -1,0 +1,77 @@
+// 使用实际面板宽度，让拖动宽度和设置缩放也触发同一布局规则。
+#modal .modal-content-wrapper { container-type: inline-size; }
+#modal .modalTopBar {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  .topBarLeft { grid-column: 1; grid-row: 1; min-width: 0; gap: 8px !important; }
+  .topBarRight { grid-column: 2; grid-row: 1; gap: 8px !important; }
+  .settingsRefresh:not(.visible) { display: none !important; }
+  .topBarCenter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 0 !important;
+    &:empty { display: none; }
+  }
+  .segmented-control {
+    flex-wrap: nowrap !important;
+    max-width: 100%;
+    overflow-x: auto;
+    transform: none !important;
+    .segment-option { flex: 0 0 auto; white-space: nowrap; }
+  }
+}
+
+:is(#modal, #root, body) .settings-content-area { container-type: inline-size; }
+:is(#modal, #root, body) .settingsRow {
+  .content { min-width: 0; overflow-wrap: anywhere; }
+  .action > .ui-select { max-width: 100%; }
+}
+
+#modal .settings-sidebar .sidebar-item {
+  gap: 6px;
+  padding: 8px 6px;
+  > svg { width: 20px; height: 20px; flex-shrink: 0; }
+  > span { min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+#modal .background-options-wrapper .dropzone-content { margin: 0; padding: 16px; }
+#modal .images-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)) !important; }
+#modal .customPreview:focus-within .customPreviewAction { opacity: 1; }
+#modal .settings-slider {
+  min-width: 0 !important;
+  max-width: 100%;
+  .settings-slider-head { flex-wrap: wrap; }
+  .settings-slider-title { min-width: 0; overflow-wrap: anywhere; }
+  .settings-slider-meta { margin-inline-start: auto; }
+}
+
+@container (max-width: 440px) {
+  #modal .settings-group-card .settingsRow {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 16px !important;
+    .content { width: 100%; min-width: 0 !important; }
+    .action { width: 100%; flex: none; justify-content: flex-start; }
+    .widget-settings-stack, .widget-shape-picker { align-items: flex-start; justify-content: flex-start; }
+  }
+}
+
+@container (max-width: 360px) {
+  #modal .modalTopBar .breadcrumbs { display: none; }
+  :root[data-ui-preset='endfield'] #modal .settings-sidebar {
+    .sidebar-item::after, h3::after { display: none !important; }
+  }
+}
+
+@container (max-width: 650px) {
+  #modal .settings-group-card .settings-row-widget {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    .action { width: 100%; flex: none; }
+    .widget-settings-stack, .widget-shape-picker { align-items: flex-start; justify-content: flex-start; }
+  }
+}

@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 import variables from 'config/variables';
 import { memo, useState, useCallback, useEffect } from 'react';
 import { MdExpandMore, MdExpandLess, MdCheck } from 'react-icons/md';
@@ -33,7 +34,6 @@ const SEARCH_PRESETS = [
     // 扩展样式属性
     accentColor: '#0FB9B1',
     borderStyle: 'glass', // glass, solid, gradient, glow
-    animation: 'float', // float, bounce, pulse, shake, none
     textEffect: 'normal', // normal, glow, shadow, gradient
     indicatorStyle: 'underline', // underline, dot, highlight, pill
   },
@@ -48,7 +48,6 @@ const SEARCH_PRESETS = [
     description: '硬朗直角 · 科技感',
     accentColor: '#00D4AA',
     borderStyle: 'solid',
-    animation: 'none',
     textEffect: 'sharp',
     indicatorStyle: 'line',
   },
@@ -63,7 +62,6 @@ const SEARCH_PRESETS = [
     description: '梦幻流光 · 渐变动效',
     accentColor: '#A855F7',
     borderStyle: 'gradient',
-    animation: 'aurora',
     textEffect: 'gradient',
     indicatorStyle: 'glow',
   },
@@ -78,7 +76,6 @@ const SEARCH_PRESETS = [
     description: '赛博朋克 · 发光边框',
     accentColor: '#FF00FF',
     borderStyle: 'glow',
-    animation: 'pulse',
     textEffect: 'glow',
     indicatorStyle: 'neon',
   },
@@ -93,7 +90,6 @@ const SEARCH_PRESETS = [
     description: '甜美可爱 · 弹跳动画',
     accentColor: '#FF6B9D',
     borderStyle: 'soft',
-    animation: 'bounce',
     textEffect: 'playful',
     indicatorStyle: 'bubble',
   },
@@ -108,7 +104,6 @@ const SEARCH_PRESETS = [
     description: '纯净简约 · 细线边框',
     accentColor: '#333333',
     borderStyle: 'thin',
-    animation: 'subtle',
     textEffect: 'clean',
     indicatorStyle: 'minimal',
   },
@@ -123,7 +118,6 @@ const SEARCH_PRESETS = [
     description: '工业纸感 · 锐利切角 · 单点暖橙',
     accentColor: '#f26419',
     borderStyle: 'chamfer',
-    animation: 'none',
     textEffect: 'mono',
     indicatorStyle: 'chamfer',
   },
@@ -154,7 +148,7 @@ const SearchStyleOptions = memo(() => {
     window.addEventListener('resize', updateMaxLength);
 
     const handleRefresh = (category) => {
-      if (category === REFRESH_CATEGORY.SEARCH) {
+      if (category === REFRESH_CATEGORY.SEARCH || category === REFRESH_CATEGORY.SCALE) {
         updateMaxLength();
       }
     };
@@ -176,7 +170,6 @@ const SearchStyleOptions = memo(() => {
     // 保存扩展样式属性
     localStorage.set('searchAccentColor', preset.accentColor || '#0FB9B1');
     localStorage.set('searchBorderStyle', preset.borderStyle || 'glass');
-    localStorage.set('searchAnimation', preset.animation || 'float');
     localStorage.set('searchTextEffect', preset.textEffect || 'normal');
     localStorage.set('searchIndicatorStyle', preset.indicatorStyle || 'underline');
     setActivePreset(preset.id);
@@ -197,7 +190,7 @@ const SearchStyleOptions = memo(() => {
           {SEARCH_PRESETS.map((preset) => {
             const isActive = activePreset === preset.id;
             return (
-              <button
+              <Button variant="optionCard" active={isActive}
                 key={preset.id}
                 type="button"
                 className={`search-preset-card ${isActive ? 'active' : ''}`}
@@ -217,7 +210,7 @@ const SearchStyleOptions = memo(() => {
                     <MdCheck />
                   </div>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -271,7 +264,8 @@ const SearchStyleOptions = memo(() => {
 
       {/* 可折叠的大小调节区域 */}
       <div className="search-style-section search-size-section">
-        <button
+        <Button variant="optionCard"
+          aria-expanded={showSizeOptions}
           type="button"
           className="search-size-toggle"
           onClick={() => setShowSizeOptions(!showSizeOptions)}
@@ -287,7 +281,7 @@ const SearchStyleOptions = memo(() => {
           <div className={`search-size-toggle-icon ${showSizeOptions ? 'expanded' : ''}`}>
             {showSizeOptions ? <MdExpandLess /> : <MdExpandMore />}
           </div>
-        </button>
+        </Button>
 
         <div className={`search-size-sliders ${showSizeOptions ? 'expanded' : ''}`}>
           <Slider
@@ -307,7 +301,7 @@ const SearchStyleOptions = memo(() => {
           <Slider
             title={variables.getMessage(`${SEARCH_SECTION}.style.width`) || '长度'}
             name="searchLength"
-            min="200"
+            min={String(Math.min(200, searchLengthMax))}
             max={String(searchLengthMax)}
             step="10"
             default="400"

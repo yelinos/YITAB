@@ -1,16 +1,19 @@
+import { Surface } from 'components/Elements/Surface';
+import { Button } from 'components/Elements/Button';
 import variables from 'config/variables';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { MdClose, MdRefresh, MdLanguage, MdLightMode, MdDarkMode, MdBrightness6 } from 'react-icons/md';
-import { Tooltip } from 'components/Elements';
+import { IconButton } from 'components/Elements/Button';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { hideReminder, reminderEventName } from 'utils/reminder';
 import { local as localStorage, session as browserSession } from 'utils/storage';
 import languages from '@/i18n/languages.json';
 
-function CapsuleDropdown({ icon: Icon, label, options, value, onChange }) {
+function CapsuleDropdown({ icon: Icon, label, options, value, onChange, ariaLabel }) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -23,22 +26,33 @@ function CapsuleDropdown({ icon: Icon, label, options, value, onChange }) {
   }, []);
 
   return (
-    <div className="capsule-dropdown" ref={dropdownRef}>
-      <button
+    <div className="capsule-dropdown" ref={dropdownRef} onKeyDown={(event) => {
+      if (open && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }}>
+      <Button variant="secondary"
+        ref={triggerRef}
         type="button"
         className={`capsule-btn ${open ? 'active' : ''}`}
+        aria-label={ariaLabel || label}
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <Icon className="capsule-icon" />
         <span className="capsule-label">{label}</span>
-      </button>
+      </Button>
       {open && (
-        <div className="capsule-menu">
+        <Surface className="capsule-menu">
           {options.map((opt) => (
-            <button
+            <Button variant="option"
               key={opt.value}
               type="button"
               className={`capsule-menu-item ${value === opt.value ? 'selected' : ''}`}
+              active={value === opt.value}
               onClick={() => {
                 onChange(opt.value);
                 setOpen(false);
@@ -46,9 +60,9 @@ function CapsuleDropdown({ icon: Icon, label, options, value, onChange }) {
             >
               {opt.icon && <opt.icon className="menu-item-icon" />}
               <span>{opt.name}</span>
-            </button>
+            </Button>
           ))}
-        </div>
+        </Surface>
       )}
     </div>
   );
@@ -142,6 +156,7 @@ function ModalTopBar({ onClose }) {
           onChange={handleLanguageChange}
         />
         <CapsuleDropdown
+          ariaLabel={variables.getMessage('modals.main.settings.sections.appearance.theme.title')}
           icon={ThemeIcon}
           label=""
           options={themeOptions}
@@ -152,20 +167,23 @@ function ModalTopBar({ onClose }) {
       <div id="modal-header-center" className="topBarCenter"></div>
       <div className="topBarRight">
         <div className={`settingsRefresh ${showReminder ? 'visible' : ''}`}>
-          <button
+          <Button variant="secondary"
             type="button"
             className="settingsRefreshButton"
             onClick={handleRefresh}
           >
             <MdRefresh />
             {variables.getMessage('modals.main.error_boundary.refresh')}
-          </button>
+          </Button>
         </div>
-        <Tooltip title={variables.getMessage('modals.welcome.buttons.close')} key="closeTooltip">
-          <span className="closeModal" onClick={onClose}>
-            <MdClose />
-          </span>
-        </Tooltip>
+        <IconButton
+          className="closeModal"
+          aria-label={variables.getMessage('modals.main.welcome.buttons.close')}
+          tooltipTitle={variables.getMessage('modals.main.welcome.buttons.close')}
+          onClick={onClose}
+        >
+          <MdClose />
+        </IconButton>
       </div>
     </div>
   );

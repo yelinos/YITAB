@@ -1,8 +1,9 @@
+import { Surface } from 'components/Elements/Surface';
+import { Button } from 'components/Elements/Button';
 import variables from 'config/variables';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   MdArrowBack,
-  MdAnimation,
   MdApps,
   MdFormatPaint,
   MdImage,
@@ -21,7 +22,6 @@ import { DesktopWidgetsOptions } from 'features/widgets';
 import { BackgroundOptions } from 'features/background/options';
 import {
   AdvancedOptions,
-  AnimationsOptions,
   AppearanceOptions,
   GeneralOptions,
   StylePresets,
@@ -116,13 +116,6 @@ const SETTINGS_NAV = [
         component: StylePresets,
         props: { compactHeader: true },
       },
-      {
-        id: 'advanced-animations',
-        label: 'modals.main.settings.sections.animations.title',
-        description: 'modals.main.settings.sections.animations.subtitle',
-        icon: MdAnimation,
-        component: AnimationsOptions,
-      },
     ],
   },
 ];
@@ -164,16 +157,16 @@ const SettingsContent = memo(
       <main className="settings-content-area">
         <div className="content-scroll" ref={scrollRef}>
           {isInSubMenu ? (
-            <div className="settings-group-card">
+            <Surface className="settings-group-card">
               <div className="submenu-header">
-                <button type="button" className="submenu-back-btn" onClick={onBack}>
+                <Button variant="secondary" type="button" className="submenu-back-btn" onClick={onBack}>
                   <MdArrowBack />
                   <span>{variables.getMessage('modals.main.settings.back') || '返回'}</span>
-                </button>
+                </Button>
                 <div className="submenu-header-actions" id="submenu-header-actions" />
               </div>
               {SubMenuComponent ? <SubMenuComponent {...subMenuProps} /> : null}
-            </div>
+            </Surface>
           ) : (
             <>
               {SETTINGS_NAV.map((cat) => {
@@ -185,7 +178,6 @@ const SettingsContent = memo(
                 }
                 if (cat.id === 'advanced') {
                   props.onOpenStylePresets = () => onOpenItemById('advanced-presets');
-                  props.onOpenAnimations = () => onOpenItemById('advanced-animations');
                 }
                 if (cat.id === 'search') {
                   props.onOpenSearchEngines = () => onOpenItemById('search-engines');
@@ -204,9 +196,9 @@ const SettingsContent = memo(
                     }}
                     className="settings-section"
                   >
-                    <div className="settings-group-card">
+                    <Surface className="settings-group-card">
                       <Component {...props} />
-                    </div>
+                    </Surface>
                   </div>
                 );
               })}
@@ -307,7 +299,7 @@ function Settings() {
           const el = sectionRefs.current[cat.id];
           if (!el) continue;
           const sectionTop = el.getBoundingClientRect().top - containerTop;
-          if (sectionTop <= scrollTop + 50) {
+          if (sectionTop <= 50) {
             if (activeCategoryRef.current !== cat.id) {
               setActiveCategorySafe(cat.id);
             }

@@ -1,5 +1,6 @@
 import variables from 'config/variables';
-import { memo, useEffect, useState, useCallback, useRef } from 'react';
+import { ControlLabelContext } from 'components/Layout/Settings/Item/ControlLabelContext';
+import { memo, useEffect, useState, useCallback, useRef, useContext } from 'react';
 import { InputLabel, MenuItem, FormControl, Select } from '@mui/material';
 
 import EventBus from 'utils/eventbus';
@@ -20,6 +21,7 @@ const Dropdown = memo((props) => {
     element,
     category,
   } = props;
+  const rowLabelId = useContext(ControlLabelContext);
   const resolveValue = useCallback(() => {
     const stored = localStorage.get(name);
     if (stored !== null) {
@@ -35,10 +37,16 @@ const Dropdown = memo((props) => {
   const dropdown = useRef();
 
   useEffect(() => {
-    setValue(resolveValue());
-  }, [resolveValue]);
+    if (noSetting) {
+      // 父组件重建选项数组不代表用户选择失效。
+      setValue((previous) => items.some((item) => item?.value === previous) ? previous : resolveValue());
+    } else {
+      setValue(resolveValue());
+    }
+  }, [resolveValue, noSetting, items]);
 
   useEffect(() => {
+    if (noSetting) return undefined;
     const handleRefresh = (refreshCategory) => {
       if (typeof refreshCategory !== 'undefined' && category && refreshCategory !== category) {
         return;
@@ -49,7 +57,7 @@ const Dropdown = memo((props) => {
 
     EventBus.on(EVENT.REFRESH, handleRefresh);
     return () => EventBus.off(EVENT.REFRESH, handleRefresh);
-  }, [category, resolveValue]);
+  }, [category, resolveValue, noSetting]);
 
   const onChange = useCallback((event) => {
     const newValue = event.target.value;
@@ -74,16 +82,17 @@ const Dropdown = memo((props) => {
   const label = labelProp || '';
 
   return (
-    <FormControl fullWidth className={id}>
-      <InputLabel id={id}>{label}</InputLabel>
+    <FormControl fullWidth className={`ui-select ${id}`}>
+      {label ? <InputLabel id={id} component="span" shrink disableAnimation>{label}</InputLabel> : null}
       <Select
-        labelId={id}
+        labelId={label ? id : rowLabelId}
+        SelectDisplayProps={{ 'aria-label': !label && !rowLabelId ? name : undefined }}
         id={name}
         value={value}
-        label={label}
         onChange={onChange}
         MenuProps={{
           disableScrollLock: true,
+          slotProps: { paper: { className: 'ui-select-menu' } },
         }}
         ref={dropdown}
         key={id}

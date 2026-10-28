@@ -45,7 +45,7 @@ const Radio = memo((props) => {
         {options.map((option) => (
           <FormControlLabel
             value={option.value}
-            control={<RadioUI />}
+            control={<RadioUI className="ui-radio" />}
             label={option.name}
             key={option.name}
           />

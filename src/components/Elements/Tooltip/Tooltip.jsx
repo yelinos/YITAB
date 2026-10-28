@@ -2,7 +2,7 @@ import { useState, memo, useId } from 'react';
 import { useFloating, flip, offset, shift } from '@floating-ui/react-dom';
 import './tooltip.scss';
 
-function Tooltip({ children, title, style, placement, subtitle }) {
+function Tooltip({ children, title, style, placement, subtitle, disabled = false }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const [reference, setReference] = useState(null);
   const [floating, setFloating] = useState(null);
@@ -27,11 +27,11 @@ function Tooltip({ children, title, style, placement, subtitle }) {
         onFocus={() => setShowTooltip(true)}
         onBlur={() => setShowTooltip(false)}
         ref={setReference}
-        aria-describedby={tooltipId}
+        aria-describedby={showTooltip && !disabled ? tooltipId : undefined}
       >
         {children}
       </div>
-      {showTooltip && (
+      {showTooltip && !disabled && (
         <span
           id={tooltipId}
           ref={setFloating}

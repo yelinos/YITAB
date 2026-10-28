@@ -1,9 +1,10 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { MdAutoAwesome, MdCalendarMonth, MdSchedule } from 'react-icons/md';
 
 import variables from 'config/variables';
 import { readWidgetPreset } from '../layout/storage';
 import useWidgetDisplayMode from './useWidgetDisplayMode';
+import { createClockFormatters, startVisibilityClock } from './clockTime';
 
 const CLOCK_MARKS = Array.from({ length: 12 }, (_, index) => index);
 const LOCALE = (variables.languagecode || 'en_GB').replace('_', '-');
@@ -24,57 +25,29 @@ const resolveDayPeriod = (hours) => {
   return variables.getMessage(`widgets.time.periods.${period}`);
 };
 
-const getLunarDate = (date) => {
-  try {
-    return new Intl.DateTimeFormat(LOCALE, {
-      calendar: 'chinese',
-      month: 'long',
-      day: 'numeric',
-    }).format(date);
-  } catch {
-    return '';
-  }
-};
-
 const TimeWidget = memo(function TimeWidget({ preset: presetProp }) {
   const [now, setNow] = useState(() => new Date());
   const [widgetRef, display] = useWidgetDisplayMode(resolveTimeWidgetMode);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const timeText = now.toLocaleTimeString(LOCALE, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  });
-
-  const dateText = now.toLocaleDateString(LOCALE, {
-    month: 'long',
-    day: 'numeric',
-    weekday: 'short'
-  });
-  const yearText = now.toLocaleDateString(LOCALE, {
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
-  const secondsText = now.toLocaleTimeString(LOCALE, {
-    second: '2-digit',
-  });
-  const periodText = resolveDayPeriod(now.getHours());
-
-  const lunar = getLunarDate(now);
+  const formatters = useMemo(() => createClockFormatters(LOCALE), []);
   const preset = presetProp || readWidgetPreset('time');
   const isClockVariant = preset.variant === 'clock';
   const isCompact = display.mode === 'compact';
   const isLarge = display.mode === 'large';
-  const isTight = display.width < 190 || display.height < 108;
+  const isTight = display.width < 190 || display.height < 160;
   const isMicro = display.width < 160 || display.height < 90;
   const isMicroSquare = isMicro && Math.abs(display.width - display.height) <= 24;
   const isXsRectanglePreset = preset.shape === 'rectangle' && preset.size === 'xs';
+  const showSeconds = isClockVariant || (!isXsRectanglePreset && !isCompact && !isMicro);
+  const interval = showSeconds ? 1000 : 60000;
+
+  useEffect(() => startVisibilityClock({
+    document, interval,
+    onTick: (next) => setNow((previous) => (
+      Math.floor(previous.getTime() / interval) === Math.floor(next.getTime() / interval) ? previous : next
+    )),
+  }), [interval]);
+
+  const timeText = formatters.time(now);
   const seconds = now.getSeconds();
   const minutes = now.getMinutes();
   const hours = now.getHours() % 12;
@@ -119,6 +92,10 @@ const TimeWidget = memo(function TimeWidget({ preset: presetProp }) {
       </div>
     );
   }
+
+  const { date: dateText, year: yearText, lunar } = formatters.calendar(now);
+  const secondsText = showSeconds ? formatters.seconds(now) : '';
+  const periodText = resolveDayPeriod(now.getHours());
 
   return (
     <div

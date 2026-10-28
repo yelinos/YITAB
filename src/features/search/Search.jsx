@@ -1,3 +1,5 @@
+import { TextField } from 'components/Elements/TextField';
+import { Button } from 'components/Elements/Button';
 import variables from 'config/variables';
 import { memo, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -68,9 +70,10 @@ function Search() {
   const {
     currentEngine,
     showEngineList,
-    dropdownPlacement,
-    dropdownMaxHeight,
+    dropdownLayout,
     engineDropdownRef,
+    engineButtonRef,
+    handleEngineButtonKeyDown,
     toggleSearchEngineList,
     selectSearchEngine,
     handleSearchEngineKeyDown,
@@ -159,12 +162,15 @@ function Search() {
     handleTextareaKeyDown,
     clearSearchInput,
   } = useSearchTextarea({
+    searchMode,
     multilineEnabled,
     runSearch,
     searchHeight,
     searchScale,
     searchStackRef,
     textareaRef,
+    searchLength,
+    positionTop: position.top,
   });
 
   function searchButton(e) {
@@ -181,7 +187,7 @@ function Search() {
   const engineButtonStyle = engineStyle.accent
     ? { '--engine-accent': engineStyle.accent }
     : undefined;
-  const searchDropdownPlacementClass = dropdownPlacement === 'top' ? 'searchDropdownTop' : '';
+  const searchDropdownPlacementClass = dropdownLayout?.placement === 'top' ? 'searchDropdownTop' : '';
   const searchDropdownClass = [
     'searchDropdown',
     searchEngineLayout === 'horizontal' ? 'searchDropdownHorizontal' : 'searchDropdownVertical',
@@ -189,8 +195,12 @@ function Search() {
   ]
     .filter(Boolean)
     .join(' ');
-  const searchDropdownStyle = dropdownMaxHeight
-    ? { '--dropdown-max-height': `${dropdownMaxHeight}px` }
+  const searchDropdownStyle = dropdownLayout
+    ? {
+      '--dropdown-max-height': `${dropdownLayout.maxHeight}px`,
+      '--dropdown-width': `${dropdownLayout.width}px`,
+      '--dropdown-offset-x': `${dropdownLayout.offsetX}px`,
+    }
     : undefined;
   const searchComponentClass = [
     SEARCH_COMPONENTS_CLASS,
@@ -226,7 +236,7 @@ function Search() {
               {variables.getMessage('widgets.search_position.hint')}
             </span>
             <div className="toolbarSizeControl" ref={sizeDropdownRef}>
-              <button
+              <Button variant="secondary"
                 type="button"
                 className="toolbarSizeBtn"
                 onClick={() => setSizeDropdownOpen(!sizeDropdownOpen)}
@@ -235,12 +245,12 @@ function Search() {
                   <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" />
                 </svg>
                 <span>{variables.getMessage('modals.main.settings.sections.search.position_toolbar_size')}</span>
-              </button>
+              </Button>
               {sizeDropdownOpen && (
                 <div className="toolbarSizeDropdown">
                   <div className="toolbarDropdownItem">
                     <label>{variables.getMessage('modals.main.settings.sections.search.position_toolbar_scale')}</label>
-                    <input
+                    <TextField
                       type="range"
                       min={SEARCH_SIZE_MIN}
                       max={SEARCH_SIZE_MAX}
@@ -252,9 +262,9 @@ function Search() {
                   </div>
                   <div className="toolbarDropdownItem">
                     <label>{variables.getMessage('modals.main.settings.sections.search.size_width')}</label>
-                    <input
+                    <TextField
                       type="range"
-                      min={SEARCH_LENGTH_MIN}
+                      min={Math.min(SEARCH_LENGTH_MIN, searchLengthMax)}
                       max={searchLengthMax}
                       step="10"
                       value={searchLength}
@@ -264,7 +274,7 @@ function Search() {
                   </div>
                   <div className="toolbarDropdownItem">
                     <label>{variables.getMessage('modals.main.settings.sections.search.size_height')}</label>
-                    <input
+                    <TextField
                       type="range"
                       min={SEARCH_HEIGHT_MIN}
                       max={SEARCH_HEIGHT_MAX}
@@ -274,23 +284,23 @@ function Search() {
                     />
                     <span>{searchHeight}px</span>
                   </div>
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     className="toolbarDropdownReset"
                     onClick={resetSizeToDefault}
                   >
                     {variables.getMessage('modals.main.settings.sections.search.position_toolbar_reset_default')}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
-            <button
+            <Button variant="primary"
               type="button"
               className="searchPositionDone"
               onClick={endPositionEditing}
             >
               {variables.getMessage('widgets.search_position.done')}
-            </button>
+            </Button>
           </div>,
           document.body,
         )
@@ -306,36 +316,40 @@ function Search() {
           ref={searchMainRef}
         >
           <div className="searchRow">
-            <div className="searchStack" ref={searchStackRef}>
+            <div
+              className="searchStack"
+              ref={searchStackRef}
+              style={{ '--expand-offset': `${-expandOffset}px` }}
+            >
               <div
                 className="searchTypeToggle"
                 role="group"
                 aria-label={variables.getMessage('widgets.search_type.label')}
               >
-                <button
+                <Button variant="contextual"
                   type="button"
                   className={`searchTypeOption${searchMode === 'web' ? ' searchTypeActive' : ''}`}
                   onClick={() => setSearchMode('web')}
                   aria-pressed={searchMode === 'web'}
                 >
                   {variables.getMessage('widgets.search_type.web')}
-                </button>
-                <button
+                </Button>
+                <Button variant="contextual"
                   type="button"
                   className={`searchTypeOption${searchMode === 'images' ? ' searchTypeActive' : ''}`}
                   onClick={() => setSearchMode('images')}
                   aria-pressed={searchMode === 'images'}
                 >
                   {variables.getMessage('widgets.search_type.images')}
-                </button>
-                <button
+                </Button>
+                <Button variant="contextual"
                   type="button"
                   className={`searchTypeOption${searchMode === 'translate' ? ' searchTypeActive' : ''}`}
                   onClick={() => setSearchMode('translate')}
                   aria-pressed={searchMode === 'translate'}
                 >
                   {variables.getMessage('widgets.search_type.translate')}
-                </button>
+                </Button>
               </div>
               {/* 图片上传预览 - 鸿蒙风格 */}
               {uploadPreview && (
@@ -352,20 +366,22 @@ function Search() {
                 className={`searchBar${isMultiline ? ' searchBarExpanded' : ''}`}
                 style={{
                   ...(textareaHeight ? { '--textarea-height': `${textareaHeight}px` } : {}),
-                  ...(expandOffset > 0 ? { '--expand-offset': `-${expandOffset}px` } : {}),
                 }}
               >
                 <div className={classList}>
                   <div className="searchEngineSelector" ref={engineDropdownRef}>
                     <Tooltip
+                      disabled={showEngineList}
                       title={`${variables.getMessage(
                         'modals.main.settings.sections.search.search_engine',
                       )}: ${currentEngine?.name || 'Google'}`}
                     >
-                      <button
+                      <Button variant="contextual"
+                        ref={engineButtonRef}
                         className="navbarButton searchEngineButton"
                         type="button"
                         onClick={toggleSearchEngineList}
+                        onKeyDown={handleEngineButtonKeyDown}
                         aria-haspopup="listbox"
                         aria-expanded={showEngineList}
                         aria-controls="search-engine-list"
@@ -375,7 +391,7 @@ function Search() {
                         )}: ${currentEngine?.name || 'Google'}`}
                       >
                         <EngineIcon />
-                      </button>
+                      </Button>
                     </Tooltip>
                     {showEngineList ? (
                       <div
@@ -395,7 +411,7 @@ function Search() {
                             ? { color: entryStyle.accent }
                             : undefined;
                           return (
-                            <button
+                            <Button variant="contextual"
                               key={engine.id}
                               type="button"
                               role="option"
@@ -406,7 +422,7 @@ function Search() {
                             >
                               <EntryIcon className="searchDropdownIcon" style={entryIconStyle} />
                               <span className="searchDropdownLabel">{engine.name}</span>
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
@@ -414,7 +430,7 @@ function Search() {
                   </div>
                 </div>
                 <div className={`searchInputWrap ${searchMode === 'images' ? 'searchInputWrapWithCamera' : ''}${isMultiline ? ' searchInputWrapMultiline' : ''}`}>
-                  <textarea
+                  <TextField as="textarea" variant="contextual"
                     ref={textareaRef}
                     placeholder={variables.getMessage('widgets.search')}
                     id="searchtext"
@@ -441,49 +457,53 @@ function Search() {
                       border: 0,
                     }}
                   >
-                    {variables.getMessage('widgets.search.textarea_hint') || '按 Enter 搜索，Shift+Enter 换行'}
+                    {variables.getMessage('widgets.search_type.textarea_hint')}
                   </span>
-                  {/* 以图搜图按钮 - 仅在图片搜索模式显示 */}
-                  {searchMode === 'images' && (
-                    <>
-                      <input
-                        ref={imageInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                        style={{ display: 'none' }}
-                      />
-                      <Tooltip title={variables.getMessage('widgets.search_type.image_search') || '以图搜图'}>
-                        <button
-                          type="button"
-                          className={`searchImageUpload ${isImageUploading ? 'searchImageUploading' : ''}`}
-                          onClick={handleImageUploadClick}
-                          aria-label={variables.getMessage('widgets.search_type.image_search') || '以图搜图'}
-                        >
-                          <MdCameraAlt />
-                        </button>
-                      </Tooltip>
-                    </>
-                  )}
-                  {searchValue ? (
-                    <button
-                      type="button"
-                      className="searchClear"
-                      onClick={clearSearchInput}
-                      aria-label={variables.getMessage('widgets.search_type.clear')}
-                    >
-                      <MdClose />
-                    </button>
-                  ) : null}
+                  <div className="searchInputActions">
+                    {/* 以图搜图按钮 - 仅在图片搜索模式显示 */}
+                    {searchMode === 'images' && (
+                      <>
+                        <TextField variant="contextual"
+                          ref={imageInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          style={{ display: 'none' }}
+                        />
+                        <Tooltip title={variables.getMessage('widgets.search_type.image_search') || '以图搜图'}>
+                          <Button variant="contextual"
+                            type="button"
+                            className={`searchImageUpload ${isImageUploading ? 'searchImageUploading' : ''}`}
+                            disabled={isImageUploading}
+                            aria-busy={isImageUploading}
+                            onClick={handleImageUploadClick}
+                            aria-label={variables.getMessage('widgets.search_type.image_search') || '以图搜图'}
+                          >
+                            <MdCameraAlt />
+                          </Button>
+                        </Tooltip>
+                      </>
+                    )}
+                    {searchValue ? (
+                      <Button variant="contextual"
+                        type="button"
+                        className="searchClear"
+                        onClick={clearSearchInput}
+                        aria-label={variables.getMessage('widgets.search_type.clear')}
+                      >
+                        <MdClose />
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-                <button
+                <Button variant="contextual"
                   type="submit"
                   className="searchSubmit"
                   aria-label={variables.getMessage('widgets.search')}
                   title={variables.getMessage('widgets.search')}
                 >
                   <MdSearch />
-                </button>
+                </Button>
               </form>
             </div>
           </div>

@@ -204,7 +204,7 @@ const useIconsLayout = () => {
   }, [applyPositionFromRatio]);
 
   useSettingsSync(
-    [REFRESH_CATEGORY.ICONS, REFRESH_CATEGORY.ICON_STYLE, REFRESH_CATEGORY.WIDGETS],
+    [REFRESH_CATEGORY.ICONS, REFRESH_CATEGORY.ICON_STYLE, REFRESH_CATEGORY.WIDGETS, REFRESH_CATEGORY.SCALE],
     () => {
       startTransition(() => {
         setContainerWidth(resolveContainerWidth());

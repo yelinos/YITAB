@@ -1,3 +1,7 @@
+import { FormField } from 'components/Elements/FormField';
+import { Surface } from 'components/Elements/Surface';
+import { TextField } from 'components/Elements/TextField';
+import { Button } from 'components/Elements/Button';
 import { memo, useMemo } from 'react';
 
 import variables from 'config/variables';
@@ -18,7 +22,7 @@ function PresetEditor({
   );
 
   return (
-    <div className="presetEditor">
+    <Surface className="presetEditor">
       <div className="presetEditorHeader">
         <span className="presetEditorTitle">
           {variables.getMessage(
@@ -28,104 +32,104 @@ function PresetEditor({
           )}
         </span>
         <div className="presetEditorActions">
-          <button
+          <Button variant="ghost"
             type="button"
             className="presetActionButton presetActionButton--ghost"
             onClick={onReset}
           >
             {variables.getMessage('modals.main.settings.sections.presets.actions.reset')}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             className="presetActionButton presetActionButton--ghost"
             onClick={onCancel}
           >
             {variables.getMessage('modals.main.settings.sections.presets.actions.cancel')}
-          </button>
-          <button type="button" className="presetActionButton" onClick={onSave}>
+          </Button>
+          <Button variant="primary" type="button" className="presetActionButton" onClick={onSave}>
             {variables.getMessage('modals.main.settings.sections.presets.actions.save_apply')}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="presetEditorBody">
         <div className="presetForm">
-          <label className="presetField">
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.name')}</span>
-            <input
+            <TextField
               type="text"
               value={editorState.preset.name}
               onChange={(event) => onUpdatePresetField('name', event.target.value)}
               placeholder={variables.getMessage('modals.main.settings.sections.presets.unnamed')}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.accent')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.accent, DEFAULT_TOKENS.accent)}
               onChange={(event) => onUpdateTokenField('accent', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.panel_bg')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.panelBg, DEFAULT_TOKENS.panelBg)}
               onChange={(event) => onUpdateTokenField('panelBg', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.card_bg')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.cardBg, DEFAULT_TOKENS.cardBg)}
               onChange={(event) => onUpdateTokenField('cardBg', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.divider')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.divider, DEFAULT_TOKENS.divider)}
               onChange={(event) => onUpdateTokenField('divider', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.text')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.textColor, DEFAULT_TOKENS.textColor)}
               onChange={(event) => onUpdateTokenField('textColor', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.muted')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.mutedColor, DEFAULT_TOKENS.mutedColor)}
               onChange={(event) => onUpdateTokenField('mutedColor', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.overlay_start')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.overlayStart, DEFAULT_TOKENS.overlayStart)}
               onChange={(event) => onUpdateTokenField('overlayStart', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.overlay_end')}</span>
-            <input
+            <TextField
               type="color"
               value={normalizeHex(editorState.preset.tokens.overlayEnd, DEFAULT_TOKENS.overlayEnd)}
               onChange={(event) => onUpdateTokenField('overlayEnd', event.target.value)}
             />
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.search_style')}</span>
-            <select
+            <TextField as="select"
               value={editorState.preset.tokens.searchStyle}
               onChange={(event) => onUpdateTokenField('searchStyle', event.target.value)}
             >
@@ -134,12 +138,12 @@ function PresetEditor({
                   {variables.getMessage(option.labelKey)}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className="presetField">
+            </TextField>
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.radius')}</span>
             <div className="presetRange">
-              <input
+              <TextField
                 type="range"
                 min="8"
                 max="28"
@@ -150,11 +154,11 @@ function PresetEditor({
               />
               <span className="presetValue">{editorState.preset.tokens.radius}</span>
             </div>
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>{variables.getMessage('modals.main.settings.sections.presets.editor.shadow')}</span>
             <div className="presetRange">
-              <input
+              <TextField
                 type="range"
                 min="0"
                 max="100"
@@ -165,13 +169,13 @@ function PresetEditor({
               />
               <span className="presetValue">{editorState.preset.tokens.shadow}</span>
             </div>
-          </label>
-          <label className="presetField">
+          </FormField>
+          <FormField className="presetField">
             <span>
               {variables.getMessage('modals.main.settings.sections.presets.editor.overlay_strength')}
             </span>
             <div className="presetRange">
-              <input
+              <TextField
                 type="range"
                 min="0"
                 max="100"
@@ -185,7 +189,7 @@ function PresetEditor({
               />
               <span className="presetValue">{editorState.preset.tokens.overlayStrength}</span>
             </div>
-          </label>
+          </FormField>
         </div>
         <div className="presetEditorPreview">
           <div className="presetPreview presetPreview--large" style={buildPreviewStyle(normalizedTokens)}>
@@ -196,7 +200,7 @@ function PresetEditor({
           </span>
         </div>
       </div>
-    </div>
+    </Surface>
   );
 }
 

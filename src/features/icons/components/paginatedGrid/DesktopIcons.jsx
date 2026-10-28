@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 import { memo, useCallback, useState } from 'react';
 import { MdAdd, MdArrowBack, MdBookmarks, MdFolder, MdLink } from 'react-icons/md';
 
@@ -104,7 +105,7 @@ const AppIcon = memo(({ item, size, onNavigate }) => {
       : variables.getMessage('widgets.desktop.unnamed'));
 
   return (
-    <button
+    <Button variant="contextual"
       type="button"
       className="desktop-icon"
       onClick={handleClick}
@@ -135,7 +136,7 @@ const AppIcon = memo(({ item, size, onNavigate }) => {
         )}
       </div>
       <span className="desktop-icon-name">{displayName}</span>
-    </button>
+    </Button>
   );
 });
 
@@ -150,7 +151,7 @@ const AddButton = memo(({ size }) => {
   const fontSize = Math.max(10, size * 0.18);
 
   return (
-    <button
+    <Button variant="contextual"
       type="button"
       className="desktop-icon add-button"
       onClick={handleClick}
@@ -161,7 +162,7 @@ const AddButton = memo(({ size }) => {
         <MdAdd />
       </div>
       <span className="desktop-icon-name">{variables.getMessage('widgets.desktop.add_icon')}</span>
-    </button>
+    </Button>
   );
 });
 
@@ -180,7 +181,7 @@ const FolderIcon = memo(({ item, size, onOpenFolder }) => {
   const displayName = item.title || variables.getMessage('widgets.desktop.folder');
 
   return (
-    <button
+    <Button variant="contextual"
       type="button"
       className="desktop-icon folder-button"
       onClick={handleClick}
@@ -191,7 +192,7 @@ const FolderIcon = memo(({ item, size, onOpenFolder }) => {
         <MdFolder />
       </div>
       <span className="desktop-icon-name">{displayName}</span>
-    </button>
+    </Button>
   );
 });
 
@@ -210,7 +211,7 @@ const FavoritesIcon = memo(({ size, onOpenFavorites, disabled = false }) => {
   const fontSize = Math.max(10, size * 0.18);
 
   return (
-    <button
+    <Button variant="contextual"
       type="button"
       className="desktop-icon favorites-button"
       onClick={handleClick}
@@ -230,7 +231,7 @@ const FavoritesIcon = memo(({ size, onOpenFavorites, disabled = false }) => {
         </div>
       </div>
       <span className="desktop-icon-name">{variables.getMessage('widgets.desktop.favorites')}</span>
-    </button>
+    </Button>
   );
 });
 
@@ -248,7 +249,7 @@ const BackButton = memo(({ size, onBack, label = variables.getMessage('widgets.d
   const fontSize = Math.max(10, size * 0.18);
 
   return (
-    <button
+    <Button variant="contextual"
       type="button"
       className="desktop-icon folder-button back-button"
       onClick={handleClick}
@@ -259,7 +260,7 @@ const BackButton = memo(({ size, onBack, label = variables.getMessage('widgets.d
         <MdArrowBack />
       </div>
       <span className="desktop-icon-name">{label}</span>
-    </button>
+    </Button>
   );
 });
 

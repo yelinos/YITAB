@@ -4,6 +4,7 @@ import { useSettingsSync } from 'hooks/useSettingsSync';
 import { local as localStorage } from 'utils/storage';
 
 import { readScreenScale, getEnginesForMode } from '../layout/utils';
+import { getEngineDropdownLayout } from '../layout/engineDropdownLayout';
 
 const getEngineStorageKey = (mode) => {
   switch (mode) {
@@ -42,9 +43,14 @@ export default function useSearchEngines({
 }) {
   const [currentEngine, setCurrentEngine] = useState(() => readSearchEngine(searchMode));
   const [showEngineList, setShowEngineList] = useState(false);
-  const [dropdownPlacement, setDropdownPlacement] = useState('bottom');
-  const [dropdownMaxHeight, setDropdownMaxHeight] = useState(null);
+  const [dropdownLayout, setDropdownLayout] = useState(null);
   const engineDropdownRef = useRef(null);
+  const engineButtonRef = useRef(null);
+
+  const closeSearchEngineList = useCallback(() => {
+    setShowEngineList(false);
+    engineButtonRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const toggleSearchEngineList = useCallback(() => {
     setShowEngineList((previous) => !previous);
@@ -55,9 +61,9 @@ export default function useSearchEngines({
       const storageKey = getEngineStorageKey(searchMode);
       localStorage.set(storageKey, engine.id);
       setCurrentEngine(engine);
-      setShowEngineList(false);
+      closeSearchEngineList();
     },
-    [searchMode],
+    [closeSearchEngineList, searchMode],
   );
 
   const handleSearchEngineKeyDown = useCallback(
@@ -65,35 +71,49 @@ export default function useSearchEngines({
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         selectSearchEngine(engine);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeSearchEngineList();
+      } else if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const options = [...engineDropdownRef.current.querySelectorAll('[role="option"]')];
+        const index = options.indexOf(event.currentTarget);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
+          : (index + (['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 1) + options.length) % options.length;
+        options[next]?.focus();
       }
     },
-    [selectSearchEngine],
+    [closeSearchEngineList, selectSearchEngine],
   );
+
+  const handleEngineButtonKeyDown = useCallback((event) => {
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    setShowEngineList(true);
+    engineDropdownRef.current?.querySelector('[aria-selected="true"]')?.focus();
+  }, []);
 
   const updateDropdownLayout = useCallback(() => {
     if (!engineDropdownRef.current) {
       return;
     }
 
-    const anchor = engineDropdownRef.current.closest('.searchBar');
-    if (!anchor) {
-      return;
-    }
-
-    const rect = anchor.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
-    const offset = 12;
-    const availableBelow = Math.max(0, viewportHeight - rect.bottom - offset);
-    const availableAbove = Math.max(0, rect.top - offset);
+    const anchor = engineDropdownRef.current;
+    const menu = anchor.querySelector('[role="listbox"]');
     const totalScale = readScreenScale() * (searchScale || 1);
-    const flipThreshold = 140;
-    const shouldFlip = availableBelow < flipThreshold && availableAbove > availableBelow;
-    const maxHeight = shouldFlip ? availableAbove : availableBelow;
-    const normalizedMaxHeight = maxHeight / (totalScale || 1);
-
-    setDropdownPlacement(shouldFlip ? 'top' : 'bottom');
-    setDropdownMaxHeight(normalizedMaxHeight > 0 ? normalizedMaxHeight : null);
-  }, [searchScale]);
+    const barWidth = anchor.closest('.searchBar')?.getBoundingClientRect().width / totalScale;
+    const next = getEngineDropdownLayout({
+      anchor: anchor.getBoundingClientRect(),
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      scale: totalScale,
+      preferredWidth: searchEngineLayout === 'horizontal' ? barWidth || 400 : 180,
+      contentHeight: menu?.scrollHeight || 380,
+    });
+    setDropdownLayout((previous) => previous && Object.keys(next).every((key) => next[key] === previous[key])
+      ? previous : next);
+  }, [searchEngineLayout, searchScale]);
 
   useEffect(() => {
     setCurrentEngine(readSearchEngine(searchMode));
@@ -111,8 +131,6 @@ export default function useSearchEngines({
 
   useLayoutEffect(() => {
     if (!showEngineList) {
-      setDropdownPlacement('bottom');
-      setDropdownMaxHeight(null);
       return;
     }
     updateDropdownLayout();
@@ -125,13 +143,27 @@ export default function useSearchEngines({
     updateDropdownLayout,
   ]);
 
+  useLayoutEffect(() => {
+    if (showEngineList) {
+      engineDropdownRef.current?.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+    }
+  }, [showEngineList]);
+
   useEffect(() => {
     if (!showEngineList) {
       return;
     }
     const handleResize = () => updateDropdownLayout();
+    const observer = new ResizeObserver(handleResize);
+    const anchor = engineDropdownRef.current;
+    if (anchor) observer.observe(anchor);
+    const bar = anchor?.closest('.searchBar');
+    if (bar) observer.observe(bar);
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', handleResize);
+    };
   }, [showEngineList, updateDropdownLayout]);
 
   useEffect(() => {
@@ -151,7 +183,7 @@ export default function useSearchEngines({
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setShowEngineList(false);
+        closeSearchEngineList();
       }
     };
 
@@ -161,14 +193,15 @@ export default function useSearchEngines({
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [showEngineList]);
+  }, [closeSearchEngineList, showEngineList]);
 
   return {
     currentEngine,
     showEngineList,
-    dropdownPlacement,
-    dropdownMaxHeight,
+    dropdownLayout,
     engineDropdownRef,
+    engineButtonRef,
+    handleEngineButtonKeyDown,
     toggleSearchEngineList,
     selectSearchEngine,
     handleSearchEngineKeyDown,

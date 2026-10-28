@@ -8,6 +8,7 @@ import {
   WiThunderstorm,
 } from 'react-icons/wi';
 import variables from 'config/variables';
+import { toWeatherNumber } from './weatherNumbers';
 
 const THEMES = {
   sunny: {
@@ -62,8 +63,8 @@ const build = (label, Icon, themeKey) => ({
 });
 
 const getThemeFromCode = (weatherCode) => {
-  const code = Number(weatherCode);
-  if (!Number.isFinite(code)) return '';
+  const code = toWeatherNumber(weatherCode);
+  if (code === null) return '';
   if ([95, 96, 99].includes(code)) return 'thunder';
   if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snowy';
   if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'rainy';
@@ -85,7 +86,7 @@ const getWeatherVisual = (conditionText, weatherCode) => {
   if (codeTheme === 'rainy') return build(label, WiRain, codeTheme);
   if (codeTheme === 'foggy') return build(label, WiFog, codeTheme);
   if (codeTheme === 'cloudy') {
-    return build(label, weatherCode === 3 ? WiCloudy : WiDayCloudy, codeTheme);
+    return build(label, toWeatherNumber(weatherCode) === 3 ? WiCloudy : WiDayCloudy, codeTheme);
   }
   if (codeTheme === 'sunny') return build(label, WiDaySunny, codeTheme);
 

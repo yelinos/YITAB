@@ -32,147 +32,7 @@
             },
             "style_presets": "Style Presets",
             "style_presets_action": "Open",
-            "animations": "Animations",
-            "animations_description": "Adjust all animations on the new tab",
-            "animations_action": "Open",
             "title": "Advanced"
-          },
-          "animations": {
-            "title": "Animations",
-            "subtitle": "Control all animations and transitions on the new tab",
-            "enable_title": "Enable animations",
-            "enable_subtitle": "Turn off to stop all animations and transitions",
-            "speed_title": "Animation speed",
-            "speed_subtitle": "Scale all animation timings",
-            "speed_label": "Speed",
-            "style_title": "Motion style",
-            "style_subtitle": "Adjust easing for interactive animations",
-            "reset_title": "Restore default animations",
-            "reset_subtitle": "Clear all custom animation settings and return to the defaults",
-            "reset_action": "Restore defaults",
-            "reset_toast": "Animation settings restored to defaults",
-            "groups": {
-              "global": "Global",
-              "background": "Background",
-              "search_interactions": "Search interactions",
-              "search_dropdowns": "Search dropdowns",
-              "search_upload": "Image search upload",
-              "search_presets": "Preset shared animations",
-              "search_preset_default": "Default preset",
-              "search_preset_geometric": "Geometric preset",
-              "search_preset_aurora": "Aurora preset",
-              "search_preset_neon": "Neon preset",
-              "search_preset_candy": "Candy preset",
-              "search_preset_minimal": "Minimal preset",
-              "tooltip": "Tooltips"
-            },
-            "controls": {
-              "background_transition": "Background transition",
-              "background_filter": "Background filter transition",
-              "search_hover": "Search button hover",
-              "search_ripple": "Search button ripple",
-              "search_bounce": "Search button bounce",
-              "search_clear": "Clear button animation",
-              "search_engine_dropdown": "Search engine dropdown",
-              "search_toolbar_dropdown": "Size panel dropdown",
-              "search_dropdown_style": "Dropdown animation style",
-              "search_upload_enter": "Upload button entrance",
-              "search_upload_pulse": "Upload button pulse",
-              "search_upload_spin": "Upload icon spin",
-              "search_upload_preview_enter": "Upload preview entrance",
-              "search_upload_preview_image": "Preview image pulse",
-              "search_upload_preview_overlay": "Preview overlay pulse",
-              "search_upload_preview_shine": "Preview shine sweep",
-              "preset_default_float": "Base idle float",
-              "preset_default_type_select": "Base type select",
-              "preset_default_type_glow": "Base type glow",
-              "preset_default_indicator": "Base indicator",
-              "preset_geometric_scan": "Geometric scan line",
-              "preset_geometric_type_glitch": "Geometric type glitch",
-              "preset_geometric_type_border": "Geometric border pulse",
-              "preset_geometric_indicator": "Geometric indicator scan",
-              "preset_aurora_glow": "Aurora glow",
-              "preset_aurora_flow": "Aurora flow",
-              "preset_aurora_star": "Aurora star",
-              "preset_aurora_type_float": "Aurora type float",
-              "preset_aurora_type_star": "Aurora type star",
-              "preset_aurora_indicator": "Aurora indicator",
-              "preset_aurora_icon_float": "Aurora icon float",
-              "preset_aurora_dropdown_glow": "Aurora dropdown glow",
-              "preset_aurora_icon_glow": "Aurora icon glow",
-              "preset_neon_pulse": "Neon pulse",
-              "preset_neon_outer_pulse": "Neon outer pulse",
-              "preset_neon_blink": "Neon blink",
-              "preset_neon_type_flicker": "Neon type flicker",
-              "preset_neon_type_select": "Neon type select",
-              "preset_neon_type_border": "Neon type border pulse",
-              "preset_neon_indicator": "Neon indicator flow",
-              "preset_neon_icon_pulse": "Neon icon pulse",
-              "preset_neon_dropdown_pulse": "Neon dropdown pulse",
-              "preset_neon_icon_flicker": "Neon icon flicker",
-              "preset_candy_float": "Candy float",
-              "preset_candy_bounce_left": "Candy bounce left",
-              "preset_candy_bounce_right": "Candy bounce right",
-              "preset_candy_gradient": "Candy gradient flow",
-              "preset_candy_icon_spin": "Candy icon spin",
-              "preset_candy_type_select": "Candy type select",
-              "preset_candy_type_heart": "Candy type heart",
-              "preset_candy_indicator": "Candy indicator bubble",
-              "preset_candy_dropdown_bounce": "Candy dropdown bounce",
-              "preset_minimal_type_select": "Minimal type select",
-              "preset_minimal_indicator": "Minimal indicator slide",
-              "tooltip": "Tooltip animation"
-            },
-            "styles": {
-              "motion": {
-                "default": "Default",
-                "spring": "Spring",
-                "smooth": "Smooth",
-                "snappy": "Snappy",
-                "linear": "Linear"
-              },
-              "background_transition": {
-                "fade": "Fade",
-                "zoom": "Soft zoom",
-                "slide": "Slide"
-              },
-              "hover": {
-                "tilt": "Tilt",
-                "pulse": "Pulse",
-                "spin": "Spin"
-              },
-              "ripple": {
-                "ripple": "Ripple",
-                "flash": "Flash",
-                "ring": "Ring"
-              },
-              "bounce": {
-                "bounce": "Bounce",
-                "squeeze": "Squeeze",
-                "twist": "Twist"
-              },
-              "clear": {
-                "smash": "Smash",
-                "shrink": "Shrink",
-                "fade": "Fade"
-              },
-              "dropdown": {
-                "auto": "Auto",
-                "pop": "Pop",
-                "fade": "Fade",
-                "slide": "Slide"
-              },
-              "upload_enter": {
-                "pop": "Pop",
-                "slide": "Slide up",
-                "scale": "Scale in"
-              },
-              "tooltip": {
-                "float": "Float",
-                "fade": "Fade",
-                "scale": "Scale"
-              }
-            }
           },
           "presets": {
             "title": "Style presets",
@@ -302,6 +162,7 @@
               "add_background": "Add background",
               "add_colour": "Add colour",
               "add_url": "Add URL",
+              "url_error": "Enter a valid HTTP or HTTPS image/video URL",
               "custom_background": "Custom background",
               "custom_colour": "Custom colour",
               "custom_description": "Select images from your computer",
@@ -555,11 +416,16 @@
     "search": "Search",
     "search_type": {
       "label": "Search type",
+      "browser_default": "Browser default",
+      "textarea_hint": "Press Enter to search, Shift+Enter for a new line",
       "web": "Web",
       "images": "Images",
       "translate": "Translate",
       "clear": "Clear search",
-      "image_search": "Search by image"
+      "image_search": "Search by image",
+      "image_search_invalid": "Choose a valid image file",
+      "image_search_unsupported": "This engine does not support reverse image search",
+      "image_search_failed": "Image upload failed. Please try again later"
     },
     "search_position": {
       "hint": "Drag to move · Scroll to resize",

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { REFRESH_CATEGORY } from 'config/events';
 import { useSettingsSync } from 'hooks/useSettingsSync';
 import { SEARCH_COMPONENTS_SELECTOR } from 'config/domContracts';
@@ -16,9 +16,15 @@ const useSearchObstacleRect = () => {
   const [revision, setRevision] = useState(0);
   const [rect, setRect] = useState(null);
 
-  useSettingsSync([REFRESH_CATEGORY.SEARCH, REFRESH_CATEGORY.WIDGETS], () => {
+  useSettingsSync([REFRESH_CATEGORY.SEARCH, REFRESH_CATEGORY.WIDGETS, REFRESH_CATEGORY.SCALE], () => {
     setRevision((prev) => prev + 1);
   });
+
+  useEffect(() => {
+    const handleResize = () => setRevision((prev) => prev + 1);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const measureSearchRect = useCallback(() => {
     if (localStorage.get('searchBar') === 'false') {

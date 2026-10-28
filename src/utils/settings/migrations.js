@@ -1,4 +1,5 @@
 import { clampPercent } from './normalize';
+import { removeRetiredAnimationSettings } from './retiredAnimationSettings';
 
 const DEFAULT_DARK_BRIGHTNESS = 70;
 
@@ -74,6 +75,7 @@ export const migrateLegacyBackgroundSettings = (settingsStorage) => {
 };
 
 export const runAllMigrations = (settingsStorage) => {
+  removeRetiredAnimationSettings(settingsStorage);
   migrateBrightnessDark(settingsStorage);
   migrateLegacyTabName(settingsStorage);
   migrateLegacyFontSettings(settingsStorage);

@@ -1,3 +1,5 @@
+import { Surface } from 'components/Elements/Surface';
+import { Button } from 'components/Elements/Button';
 import variables from 'config/variables';
 import { memo, useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
@@ -243,23 +245,23 @@ const SliderComponent = memo((props) => {
     .join(' ');
 
   return (
-    <div className={sliderClassName}>
+    <Surface active={isSelectable && isSelected} className={sliderClassName}>
       <div className="settings-slider-head">
         {!props.noTitle && <span className="settings-slider-title">{props.title}</span>}
         <div className="settings-slider-meta">
           {props.actions}
           {isSelectable && (
-            <button
+            <Button size="small" variant="option"
               type="button"
               className={`settings-slider-select ${isSelected ? 'is-active' : ''}`}
               onClick={props.onSelectToggle}
               aria-pressed={isSelected}
             >
               {selectLabel}
-            </button>
+            </Button>
           )}
           <span className="settings-slider-value">{formatValue(Number(value))}</span>
-          <button
+          <Button size="small" variant="ghost"
             type="button"
             className="settings-slider-reset"
             onClick={resetItem}
@@ -267,11 +269,11 @@ const SliderComponent = memo((props) => {
           >
             <MdRefresh />
             {variables.getMessage('modals.main.settings.buttons.reset')}
-          </button>
+          </Button>
         </div>
       </div>
       <Slider
-        className="settings-slider-control"
+        className="settings-slider-control ui-slider"
         value={Number(value)}
         onChange={handleChange}
         onChangeCommitted={handleChangeCommitted}
@@ -282,6 +284,7 @@ const SliderComponent = memo((props) => {
         max={Number(props.max)}
         step={Number(props.step) || 1}
         getAriaValueText={formatValue}
+        aria-label={props.title || props.name}
         marks={props.marks || []}
         disabled={isDisabled}
         onPointerDown={startSettingsPeek}
@@ -292,7 +295,7 @@ const SliderComponent = memo((props) => {
         onTouchStart={startSettingsPeek}
         onTouchEnd={stopSettingsPeek}
       />
-    </div>
+    </Surface>
   );
 });
 

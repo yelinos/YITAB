@@ -1,7 +1,8 @@
 import { local as localStorage } from 'utils/storage';
 import variables from 'config/variables';
 import { memo, useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { SegmentedControlPortal } from 'components/Elements/SegmentedControlPortal';
+import { SettingsCardList } from 'components/Layout/Settings/SettingsCardList';
 import { showReminder } from 'utils/reminder';
 import { MdImage, MdFormatPaint, MdChevronRight } from 'react-icons/md';
 import { Row, Content, Action } from 'components/Layout/Settings/Item';
@@ -42,52 +43,24 @@ const BackgroundOptions = memo(({ pushToNav }) => {
 
   const usingImage = backgroundType === 'custom';
 
-  /* Segmented Control Header via Portal */
-  const HeaderPortal = document.getElementById('modal-header-center');
-
-  const headerSection = HeaderPortal
-    ? createPortal(
-      <div className="segmented-control">
-        <div
-          className={`segment-option ${backgroundType === 'custom' ? 'active' : ''}`}
-          onClick={() => {
-            localStorage.set('backgroundType', 'custom');
-            setBackgroundType('custom');
-            showReminder();
-          }}
-        >
-          <MdImage />
-          <span>{variables.getMessage('modals.main.settings.sections.background.type.custom_image')}</span>
-        </div>
-        <div
-          className={`segment-option ${backgroundType === 'colour' ? 'active' : ''}`}
-          onClick={() => {
-            if (!localStorage.get('backgroundColourMode')) {
-              localStorage.set('backgroundColourMode', 'custom');
-            }
-            localStorage.set('backgroundType', 'colour');
-            setBackgroundType('colour');
-            showReminder();
-          }}
-        >
-          <MdFormatPaint />
-          <span>{variables.getMessage('modals.main.settings.sections.background.type.custom_colour')}</span>
-        </div>
-        <div
-          className={`segment-option ${backgroundType === 'online' ? 'active' : ''}`}
-          onClick={() => {
-            localStorage.set('backgroundType', 'online');
-            setBackgroundType('online');
-            showReminder();
-          }}
-        >
-          <MdImage />
-          <span>{variables.getMessage('modals.main.settings.sections.background.type.online')}</span>
-        </div>
-      </div>,
-      HeaderPortal
-    )
-    : null;
+  const changeType = (type) => {
+    if (type === 'colour' && !localStorage.get('backgroundColourMode')) {
+      localStorage.set('backgroundColourMode', 'custom');
+    }
+    localStorage.set('backgroundType', type);
+    setBackgroundType(type);
+    showReminder();
+  };
+  const typeOptions = [
+    { key: 'custom', icon: <MdImage />, labelKey: 'custom_image' },
+    { key: 'colour', icon: <MdFormatPaint />, labelKey: 'custom_colour' },
+    { key: 'online', icon: <MdImage />, labelKey: 'online' },
+  ].map((option) => ({
+    ...option,
+    label: variables.getMessage(`modals.main.settings.sections.background.type.${option.labelKey}`),
+    active: backgroundType === option.key,
+    onClick: () => changeType(option.key),
+  }));
 
   const sections = [
     {
@@ -119,16 +92,8 @@ const BackgroundOptions = memo(({ pushToNav }) => {
   return (
     <>
       <div className="background-options-wrapper" style={{ position: 'relative' }}>
-        {headerSection}
-        {sections.map((section, index) => (
-          <section
-            key={section.key}
-            className="settingsCard settings-section"
-            style={{ '--card-index': index }}
-          >
-            {section.content}
-          </section>
-        ))}
+        <SegmentedControlPortal options={typeOptions} />
+        <SettingsCardList sections={sections} />
       </div>
     </>
   );

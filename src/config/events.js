@@ -26,7 +26,6 @@ export const REFRESH_CATEGORY = {
   ICONS: 'icons',
   ICON_STYLE: 'iconStyle',
   WIDGETS: 'widgets',
-  ANIMATION: 'animation',
   BACKGROUND: 'background',
   BACKGROUND_EFFECT: 'backgroundeffect',
   BACKGROUND_VIDEO: 'backgroundvideo',

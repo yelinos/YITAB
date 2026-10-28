@@ -1,3 +1,4 @@
+import { TextField } from 'components/Elements/TextField';
 import variables from 'config/variables';
 import { memo, useState } from 'react';
 
@@ -153,7 +154,7 @@ const IconsStyleOptions = memo(() => {
                     />
                     <div className={`icons-style-color-row ${(!labelsVisible || !customLabelColor) ? 'is-disabled' : ''}`}>
                         <div className="icons-style-color-row-title">{variables.getMessage(`${ICONS_SECTION}.style.label_color_title`)}</div>
-                        <input
+                        <TextField
                             type="color"
                             className="icons-style-color-input"
                             value={labelColor}

@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 import { memo, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCheck, MdDragIndicator } from 'react-icons/md';
@@ -119,6 +120,7 @@ const DesktopWidgets = memo(function DesktopWidgets() {
   const [layout, setLayout] = useState(() => readWidgetsLayout());
 
   const layoutRef = useRef(layout);
+  const layoutRafRef = useRef(null);
   useEffect(() => {
     layoutRef.current = layout;
   }, [layout]);
@@ -132,15 +134,7 @@ const DesktopWidgets = memo(function DesktopWidgets() {
     if (!metrics) return;
     const bounds = getViewportBounds(metrics);
     if (!bounds) return;
-    const viewportWidth = bounds.maxRight - bounds.minLeft;
-    const viewportHeight = bounds.maxBottom - bounds.minTop;
-    const maxWidth = Math.max(1, viewportWidth);
-    const maxHeight = Math.max(1, viewportHeight);
-    const minWidth = Math.min(MIN_WIDTH, maxWidth);
-    const minHeight = Math.min(MIN_HEIGHT, maxHeight);
-
     const searchRect = readSearchRect(bounds.metrics);
-    const storedLayout = readWidgetsLayout();
     const storedRatios = readWidgetsRatios();
     const next = {};
     const nextRatios = { ...storedRatios };
@@ -151,16 +145,8 @@ const DesktopWidgets = memo(function DesktopWidgets() {
         continue;
       }
 
-      // Get size from stored layout or use defaults
-      let width, height;
-      if (storedLayout[type]) {
-        width = clampValue(storedLayout[type].width, minWidth, maxWidth);
-        height = clampValue(storedLayout[type].height, minHeight, maxHeight);
-      } else {
-        const defaultRect = buildDefaultRect(type, bounds);
-        width = defaultRect.width;
-        height = defaultRect.height;
-      }
+      // 每次从预设恢复尺寸，避免较小视口的夹值覆盖用户选定的档位。
+      const { width, height } = buildDefaultRect(type, bounds);
 
       // Get ratio from stored ratios or use defaults
       const ratio = storedRatios[type] || getDefaultRatio(type);
@@ -189,19 +175,33 @@ const DesktopWidgets = memo(function DesktopWidgets() {
     emitLayout(next);
   }, [emitLayout]);
 
-  useEffect(() => {
-    ensureLayout();
+  const scheduleLayout = useCallback(() => {
+    cancelAnimationFrame(layoutRafRef.current);
+    // 搜索栏会等待三帧按比例定位，随后再测量它的避让区域。
+    const waitForSearch = (frames) => {
+      layoutRafRef.current = requestAnimationFrame(() => {
+        if (frames > 0) waitForSearch(frames - 1);
+        else ensureLayout();
+      });
+    };
+    waitForSearch(3);
   }, [ensureLayout]);
 
-  useSettingsSync([REFRESH_CATEGORY.WIDGETS, REFRESH_CATEGORY.SEARCH], () => {
-    requestAnimationFrame(() => ensureLayout());
-  });
+  useEffect(() => {
+    scheduleLayout();
+    return () => cancelAnimationFrame(layoutRafRef.current);
+  }, [scheduleLayout]);
+
+  useSettingsSync(
+    [REFRESH_CATEGORY.WIDGETS, REFRESH_CATEGORY.SEARCH, REFRESH_CATEGORY.SCALE],
+    scheduleLayout,
+  );
 
   useEffect(() => {
-    const handleResize = () => ensureLayout();
+    const handleResize = () => scheduleLayout();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [ensureLayout]);
+  }, [scheduleLayout]);
 
   const getSearchRectForInteraction = useCallback((metrics) => readSearchRect(metrics), []);
 
@@ -258,10 +258,10 @@ const DesktopWidgets = memo(function DesktopWidgets() {
           <MdDragIndicator />
           <span>{variables.getMessage('widgets.desktop.widget_edit_move')}</span>
         </div>
-        <button type="button" className="desktop-widgets-edit-done" onClick={stopEditing}>
+        <Button variant="primary" type="button" className="desktop-widgets-edit-done" onClick={stopEditing}>
           <MdCheck />
           <span>{variables.getMessage('widgets.desktop.widget_edit_done')}</span>
-        </button>
+        </Button>
       </div>,
       document.body,
     )

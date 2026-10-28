@@ -16,42 +16,6 @@
   }
 
   // Switch 开关样式 - 鸿蒙风格
-  .MuiSwitch-root {
-    width: 44px;
-    height: 24px;
-    padding: 0;
-
-    .MuiSwitch-switchBase {
-      padding: 2px;
-
-      &.Mui-checked {
-        transform: translateX(20px);
-        color: #fff;
-
-        +.MuiSwitch-track {
-          background-color: var(--settings-accent);
-          opacity: 1;
-        }
-      }
-    }
-
-    .MuiSwitch-thumb {
-      width: 20px;
-      height: 20px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .MuiSwitch-track {
-      border-radius: 12px;
-      background-color: rgba(0, 0, 0, 0.2);
-      opacity: 1;
-
-      .dark & {
-        background-color: rgba(255, 255, 255, 0.2);
-      }
-    }
-  }
-
   .switch-container {
     display: flex;
     align-items: center;

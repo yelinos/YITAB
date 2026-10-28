@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ChoiceGroup } from '../ChoiceGroup';
 
 const HEADER_CENTER_ID = 'modal-header-center';
 
@@ -18,18 +19,13 @@ const SegmentedControlPortal = ({ options }) => {
   }
 
   return createPortal(
-    <div className="segmented-control">
-      {options.map((option) => (
-        <div
-          key={option.key}
-          className={`segment-option ${option.active ? 'active' : ''}`}
-          onClick={option.onClick}
-        >
-          {option.icon}
-          <span>{option.label}</span>
-        </div>
-      ))}
-    </div>,
+    <ChoiceGroup
+      className="segmented-control"
+      itemClassName="segment-option"
+      value={options.find((option) => option.active)?.key}
+      options={options.map((option) => ({ value: option.key, label: option.label, icon: option.icon }))}
+      onChange={(key) => options.find((option) => option.key === key)?.onClick()}
+    />,
     portalTarget,
   );
 };

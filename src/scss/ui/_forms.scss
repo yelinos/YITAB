@@ -1,0 +1,98 @@
+// MUI 与原生表单共用当前预设的颜色、几何与状态令牌。
+:is(#modal, #root, body) {
+  .ui-select.MuiFormControl-root {
+    min-width: 0 !important;
+    max-width: 100%;
+    .MuiInputLabel-root {
+      position: static !important;
+      display: block !important;
+      transform: none !important;
+      max-width: 100%;
+      margin-bottom: 6px;
+      font-size: 12px !important;
+      line-height: 1.4;
+      color: var(--ui-muted) !important;
+      white-space: normal;
+    }
+  }
+
+  .ui-select .MuiOutlinedInput-root {
+    height: var(--ui-height) !important;
+    border-radius: var(--ui-field-radius) !important;
+    background: var(--ui-field) !important;
+    color: var(--ui-text) !important;
+    font-size: var(--ui-control-font);
+    box-shadow: none;
+
+    .MuiOutlinedInput-notchedOutline { border: 1px solid var(--ui-border) !important; }
+    &.Mui-focused .MuiOutlinedInput-notchedOutline { border: 2px solid var(--ui-accent) !important; }
+    .MuiSelect-select { padding: 0 32px 0 12px; }
+    .MuiSelect-icon { color: var(--ui-muted) !important; }
+  }
+
+  .ui-toggle.MuiSwitch-root {
+    width: 44px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    overflow: visible;
+
+    .MuiSwitch-switchBase {
+      padding: 2px !important;
+      color: var(--ui-panel) !important;
+      &.Mui-checked {
+        transform: translateX(20px) !important;
+        + .MuiSwitch-track { background: var(--ui-accent) !important; }
+      }
+      &.Mui-disabled { opacity: 0.5; }
+      &.Mui-focusVisible .MuiSwitch-thumb { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+    }
+    .MuiSwitch-thumb {
+      width: 20px !important; height: 20px !important;
+      border-radius: var(--ui-control-radius) !important;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 20%) !important;
+    }
+    .MuiSwitch-track {
+      border-radius: var(--ui-control-radius) !important;
+      background: var(--ui-muted) !important;
+      opacity: 0.5 !important;
+    }
+    .Mui-checked + .MuiSwitch-track { opacity: 1 !important; }
+  }
+
+  .ui-checkbox.MuiCheckbox-root, .ui-radio.MuiRadio-root {
+    color: var(--ui-muted) !important;
+    &.Mui-checked { color: var(--ui-accent) !important; }
+  }
+
+  .ui-slider.MuiSlider-root {
+    color: var(--ui-accent) !important;
+    .MuiSlider-track { background: var(--ui-accent) !important; border-color: var(--ui-accent) !important; height: 4px !important; border-radius: var(--ui-control-radius) !important; }
+    .MuiSlider-rail { background: var(--ui-muted) !important; opacity: 0.25 !important; height: 4px !important; border-radius: var(--ui-control-radius) !important; }
+    .MuiSlider-mark { background: var(--ui-accent) !important; }
+    .MuiSlider-thumb {
+      width: var(--ui-slider-thumb) !important;
+      height: var(--ui-slider-thumb) !important;
+      border-radius: var(--ui-control-radius) !important;
+      background: var(--ui-accent) !important;
+      border-color: var(--ui-accent) !important;
+      box-shadow: none !important;
+      &::after { width: 42px !important; height: 42px !important; background: transparent !important; }
+      &.Mui-focusVisible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+    }
+    .MuiSlider-valueLabel { color: var(--ui-accent-ink) !important; background: var(--ui-accent) !important; }
+  }
+
+  .ui-select-menu.MuiPaper-root {
+    color: var(--ui-text) !important;
+    background: var(--ui-panel) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-field-radius) !important;
+    box-shadow: var(--ui-panel-shadow) !important;
+    .MuiMenuItem-root {
+      color: var(--ui-text) !important;
+      min-height: var(--ui-height);
+      &.Mui-selected { background: var(--ui-hover) !important; }
+      &:hover, &.Mui-focusVisible { background: var(--ui-hover) !important; }
+    }
+  }
+}

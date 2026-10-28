@@ -1,4 +1,5 @@
 import searchEngines from '../search_engines.json';
+import variables from 'config/variables';
 import {
   SEARCH_LENGTH_MAX_FALLBACK,
   SEARCH_LENGTH_MIN,
@@ -20,7 +21,9 @@ export const getEnginesForMode = (mode) =>
       return true;
     }
     return engine.types.includes(mode);
-  });
+  }).map((engine) => engine.id === 'default'
+    ? { ...engine, name: variables.getMessage('widgets.search_type.browser_default') || engine.name }
+    : engine);
 
 export const getMaxSearchLength = (searchScale = 1) => {
   if (typeof window === 'undefined') {
@@ -29,9 +32,9 @@ export const getMaxSearchLength = (searchScale = 1) => {
 
   const viewportWidth =
     window.innerWidth || document.documentElement?.clientWidth || SEARCH_LENGTH_MAX_FALLBACK;
-  const safeScale = Number.isFinite(searchScale) && searchScale > 0 ? searchScale : 1;
+  const safeScale = (Number.isFinite(searchScale) && searchScale > 0 ? searchScale : 1) * readScreenScale();
 
-  return Math.max(SEARCH_LENGTH_MIN, Math.floor(viewportWidth / safeScale));
+  return Math.max(1, Math.floor(viewportWidth / safeScale));
 };
 
 export const readStoredRatio = () => {

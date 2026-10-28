@@ -1,0 +1,58 @@
+// 业务布局继续使用原有变量名，公共外观由当前预设令牌提供。
+:is(#modal, #root, body) .settings-layout {
+  --settings-panel: var(--ui-panel);
+  --settings-surface: var(--ui-field);
+  --settings-border: var(--ui-border);
+  --settings-muted: var(--ui-muted);
+  --settings-accent: var(--ui-accent);
+  --settings-shadow-sm: var(--ui-shadow);
+  --settings-shadow-md: var(--ui-panel-shadow);
+  color: var(--ui-text);
+}
+
+:is(#modal, #root, body) .segmented-control {
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-control-radius) !important;
+  background: var(--ui-field) !important;
+}
+
+:is(#modal, #root, body) .ui-surface.settings-slider::before { display: none; }
+:is(#modal, #root, body) .settings-slider-value {
+  color: var(--ui-accent) !important;
+  border-color: var(--ui-border) !important;
+  background: var(--ui-hover) !important;
+}
+
+:is(#modal, #root, body) .weather-detail-panel {
+  .weather-detail-mode-badge { color: var(--ui-accent-ink) !important; background: var(--ui-accent) !important; }
+  .weather-detail-source-inline, .weather-detail-location-secondary,
+  .weather-detail-source, .weather-detail-search-tip,
+  .weather-detail-now-range, .weather-detail-result span { color: var(--ui-muted) !important; }
+  .weather-detail-meta-card svg, .weather-detail-now-icon,
+  .weather-detail-hour svg, .weather-detail-day-mid svg { color: var(--ui-accent) !important; }
+  .weather-detail-result strong { color: var(--ui-text) !important; }
+  .weather-detail-search-bar { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .weather-detail-body { scrollbar-color: var(--ui-accent) transparent; }
+}
+
+:is(#modal, #root, body) .capsule-menu .ui-button { justify-content: flex-start; margin-block: 2px; }
+
+// 保存过的终末地 CSS 使用双行导航，紧凑侧栏也要容纳完整英文副标。
+[data-ui-preset='endfield'] .settings-layout .settings-sidebar .sidebar-item {
+  grid-template-columns: 20px minmax(0, 1fr) !important;
+  column-gap: 8px !important;
+  padding-inline: 8px !important;
+  &::after { letter-spacing: 0.5px !important; overflow-wrap: anywhere; }
+}
+
+[data-ui-preset='endfield'] :is(#root, body) .searchSubmit {
+  background: var(--ui-accent) !important;
+  color: var(--ui-accent-ink) !important;
+  border-radius: var(--ui-control-radius) !important;
+  clip-path: var(--ui-control-clip) !important;
+  box-shadow: none !important;
+  &::before, &::after { display: none !important; }
+  svg { color: inherit !important; }
+}

@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 import { createPortal } from 'react-dom';
 import { MdCheck, MdDragIndicator } from 'react-icons/md';
 
@@ -52,14 +53,14 @@ export default function IconsDesktopPortal({
                 <MdDragIndicator />
                 <span>{variables.getMessage('widgets.desktop.edit_hint')}</span>
               </div>
-              <button
+              <Button variant="primary"
                 type="button"
                 className="icons-edit-confirm"
                 onClick={onConfirmPosition}
               >
                 <MdCheck />
                 <span>{variables.getMessage('widgets.desktop.edit_confirm')}</span>
-              </button>
+              </Button>
             </div>
 
             <div

@@ -65,7 +65,7 @@
     color: $text-secondary;
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: linear-gradient(180deg, rgba(29, 41, 65, 0.9), rgba(19, 28, 44, 0.82));
     border-color: rgba(154, 183, 255, 0.1);
 
@@ -93,7 +93,7 @@
   font-size: 13px;
   box-shadow: 0 2px 8px rgba(24, 49, 102, 0.05);
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: linear-gradient(180deg, rgba(29, 41, 65, 0.9), rgba(19, 28, 44, 0.82));
     border-color: rgba(154, 183, 255, 0.1);
   }
@@ -113,7 +113,7 @@
   color: $text-secondary;
   font-size: 12px;
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: $text-secondary-dark;
   }
 }
@@ -128,7 +128,7 @@
     color: $accent-color;
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     svg {
       color: color.adjust($accent-color, $lightness: 8%);
     }
@@ -145,7 +145,7 @@
     color: $text-secondary;
     font-weight: 500;
 
-    @media (prefers-color-scheme: dark) {
+    .dark & {
       color: $text-secondary-dark;
     }
   }
@@ -161,7 +161,7 @@
   border: 1px solid rgba(255, 255, 255, 0.54);
   box-shadow: 0 4px 14px rgba(24, 49, 102, 0.06);
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background:
       linear-gradient(180deg, rgba(27, 39, 63, 0.9), rgba(19, 29, 46, 0.84)),
       rgba(21, 31, 48, 0.86);
@@ -175,7 +175,7 @@
   color: $text-secondary;
   line-height: 1.6;
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: $text-secondary-dark;
   }
 }
@@ -204,7 +204,7 @@
     outline: none;
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.12);
 
@@ -222,7 +222,7 @@
   font-size: 13px;
   color: $text-secondary;
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: $text-secondary-dark;
   }
 }
@@ -270,7 +270,7 @@
     background: linear-gradient(135deg, rgba(0, 122, 255, 0.12), rgba(83, 196, 255, 0.12));
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: linear-gradient(180deg, rgba(31, 43, 67, 0.94), rgba(21, 31, 49, 0.86));
     border-color: rgba(255, 255, 255, 0.08);
 

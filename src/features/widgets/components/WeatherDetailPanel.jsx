@@ -1,5 +1,8 @@
+import { TextField } from 'components/Elements/TextField';
+import { Button } from 'components/Elements/Button';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import Dialog from 'components/Elements/Dialog';
+import { Surface } from 'components/Elements/Surface';
 import {
   MdAir,
   MdClose,
@@ -18,6 +21,7 @@ import {
   WEATHER_LOCATION_MODE_MANUAL,
 } from '../api/weatherLocationPreference';
 import { getWeatherVisual } from '../api/weatherVisuals';
+import { formatWeatherNumber as toFixedNumber } from '../api/weatherNumbers';
 import '../weatherDetail.scss';
 
 const resolveLocale = () => {
@@ -51,12 +55,6 @@ const formatDate = (value) => {
   const dateValue = new Date(`${date}T00:00:00Z`);
   if (Number.isNaN(dateValue.getTime())) return '';
   return dateValue.toLocaleDateString(resolveLocale(), { month: 'numeric', day: 'numeric', timeZone: 'UTC' });
-};
-
-const toFixedNumber = (value, digits = 0) => {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return '--';
-  return digits > 0 ? num.toFixed(digits) : String(Math.round(num));
 };
 
 const isSameLocation = (a, b) => {
@@ -95,17 +93,6 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
   const modeLabel = isManualMode
     ? variables.getMessage('widgets.weather.detail.mode_manual')
     : variables.getMessage('widgets.weather.detail.mode_auto');
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        onClose?.();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -156,24 +143,24 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
   const loadingText = variables.getMessage('widgets.weather.locationing') || '定位中';
   const emptyText = isLoading ? loadingText : errorText;
 
-  return createPortal(
-    <div
-      className="weather-detail-overlay"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose?.();
-        }
-      }}
+  return (
+    <Dialog
+      appearance="contextual"
+      isOpen={open}
+      onRequestClose={onClose}
+      className="weather-detail-panel ui-surface"
+      overlayClassName="weather-detail-overlay"
+      data={{ 'ui-surface': 'panel' }}
+      aria={{ labelledby: 'weather-detail-title' }}
     >
-      <div className="weather-detail-panel" role="dialog" aria-modal="true">
-        <button
+        <Button variant="icon"
           type="button"
           className="weather-detail-close weather-detail-close-top"
           aria-label={variables.getMessage('widgets.weather.detail.close') || '关闭'}
           onClick={onClose}
         >
           <MdClose />
-        </button>
+        </Button>
         <header className="weather-detail-header">
           <div className="weather-detail-header-info">
             <div className="weather-detail-header-topline">
@@ -182,7 +169,7 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
               </span>
               <span className="weather-detail-source-inline">{sourceLabel || 'Open-Meteo'}</span>
             </div>
-            <div className="weather-detail-location-primary">
+            <div id="weather-detail-title" className="weather-detail-location-primary">
               {locationLabel.primary || variables.getMessage('widgets.weather.locationing') || '定位中'}
             </div>
             <div className="weather-detail-location-secondary">
@@ -190,30 +177,30 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
             </div>
           </div>
           <div className="weather-detail-header-actions">
-            <button
+            <Button variant="secondary"
               type="button"
               className="weather-detail-action"
               onClick={() => onRefresh?.()}
             >
               <MdRefresh />
               <span>{variables.getMessage('widgets.weather.detail.refresh') || '刷新'}</span>
-            </button>
-            <button
+            </Button>
+            <Button variant="option" active={locationMode === WEATHER_LOCATION_MODE_AUTO}
               type="button"
               className={`weather-detail-action ${locationMode === WEATHER_LOCATION_MODE_AUTO ? 'active' : ''}`}
               onClick={onUseCurrentLocation}
             >
               <MdMyLocation />
               <span>{variables.getMessage('widgets.weather.detail.mode_auto') || '自动定位'}</span>
-            </button>
-            <button
+            </Button>
+            <Button variant="option" active={isManualMode}
               type="button"
               className={`weather-detail-action ${isManualMode ? 'active' : ''}`}
               onClick={() => onPinCurrentLocation?.()}
             >
               <MdSearch />
               <span>{variables.getMessage('widgets.weather.detail.mode_manual') || '固定城市'}</span>
-            </button>
+            </Button>
           </div>
         </header>
         <div className="weather-detail-body">
@@ -228,13 +215,13 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
           </div>
 
           {(!data || isError) && !current ? (
-            <div className="weather-detail-empty">
+            <Surface className="weather-detail-empty">
               <span>{emptyText}</span>
-            </div>
+            </Surface>
           ) : (
             <>
               <section className="weather-detail-hero">
-                <div className="weather-detail-now">
+                <Surface className="weather-detail-now">
                   <div className="weather-detail-now-icon">
                     <VisualIcon />
                   </div>
@@ -252,50 +239,50 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                       </span>
                     </div>
                   </div>
-                </div>
+                </Surface>
                 <div className="weather-detail-meta-grid">
-                  <div className="weather-detail-meta-card">
+                  <Surface className="weather-detail-meta-card">
                     <MdDeviceThermostat />
                     <div>
                       <span>{variables.getMessage('widgets.weather.detail.feels_like') || '体感'}</span>
                       <strong>{toFixedNumber(current?.feelsLike)}°</strong>
                     </div>
-                  </div>
-                  <div className="weather-detail-meta-card">
+                  </Surface>
+                  <Surface className="weather-detail-meta-card">
                     <MdWaterDrop />
                     <div>
                       <span>{variables.getMessage('widgets.weather.detail.humidity') || '湿度'}</span>
                       <strong>{toFixedNumber(current?.humidity)}%</strong>
                     </div>
-                  </div>
-                  <div className="weather-detail-meta-card">
+                  </Surface>
+                  <Surface className="weather-detail-meta-card">
                     <MdAir />
                     <div>
                       <span>{variables.getMessage('widgets.weather.detail.wind') || '风速'}</span>
                       <strong>{current?.windLabel || '--'}</strong>
                     </div>
-                  </div>
-                  <div className="weather-detail-meta-card">
+                  </Surface>
+                  <Surface className="weather-detail-meta-card">
                     <MdWaterDrop />
                     <div>
                       <span>{variables.getMessage('widgets.weather.detail.precip') || '降水概率'}</span>
                       <strong>{toFixedNumber(today?.precipitationProbability)}%</strong>
                     </div>
-                  </div>
-                  <div className="weather-detail-meta-card">
+                  </Surface>
+                  <Surface className="weather-detail-meta-card">
                     <MdWbSunny />
                     <div>
                       <span>{variables.getMessage('widgets.weather.detail.sunrise') || '日出'}</span>
                       <strong>{formatTime(today?.sunrise) || '--'}</strong>
                     </div>
-                  </div>
-                  <div className="weather-detail-meta-card">
+                  </Surface>
+                  <Surface className="weather-detail-meta-card">
                     <MdWbSunny />
                     <div>
                       <span>{variables.getMessage('widgets.weather.detail.sunset') || '日落'}</span>
                       <strong>{formatTime(today?.sunset) || '--'}</strong>
                     </div>
-                  </div>
+                  </Surface>
                 </div>
               </section>
 
@@ -306,12 +293,12 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                     const hourVisual = getWeatherVisual(item.conditionText, item.weatherCode);
                     const HourIcon = hourVisual.Icon;
                     return (
-                      <div className="weather-detail-hour" key={item.time}>
+                      <Surface className="weather-detail-hour" key={item.time}>
                         <span>{formatTime(item.time)}</span>
                         <HourIcon />
                         <strong>{toFixedNumber(item.temperature)}°</strong>
                         <em>{toFixedNumber(item.precipitationProbability)}%</em>
-                      </div>
+                      </Surface>
                     );
                   })}
                 </div>
@@ -324,7 +311,7 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                     const dayVisual = getWeatherVisual(item.conditionText, item.weatherCode);
                     const DayIcon = dayVisual.Icon;
                     return (
-                      <div className="weather-detail-day" key={item.date}>
+                      <Surface className="weather-detail-day" key={item.date}>
                         <div className="weather-detail-day-left">
                           <span className="weather-detail-day-label">{formatDay(item.date)}</span>
                           <span className="weather-detail-day-date">{formatDate(item.date)}</span>
@@ -337,7 +324,7 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                           <span>{toFixedNumber(item.tempMax)}°</span>
                           <span>{toFixedNumber(item.tempMin)}°</span>
                         </div>
-                      </div>
+                      </Surface>
                     );
                   })}
                 </div>
@@ -345,14 +332,15 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
             </>
           )}
 
-          <section className="weather-detail-section weather-detail-search">
+          <Surface as="section" className="weather-detail-section weather-detail-search">
             <h3>{variables.getMessage('widgets.weather.detail.switch_city') || '切换城市'}</h3>
             <p className="weather-detail-search-tip">
               {variables.getMessage('widgets.weather.detail.switch_city_tip') || '选择城市后将固定为该城市，直到你切回自动定位。'}
             </p>
             <div className="weather-detail-search-bar">
               <MdSearch />
-              <input
+              <TextField
+                aria-label={variables.getMessage('widgets.weather.detail.switch_city')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={variables.getMessage('widgets.weather.detail.search_placeholder') || '输入城市或区县'}
@@ -369,7 +357,7 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                 const label = buildLocationLabel(result);
                 const active = isSameLocation(result, data?.location);
                 return (
-                  <button
+                  <Button variant="optionCard" active={active}
                     type="button"
                     key={`${result.latitude}-${result.longitude}-${label.primary}`}
                     className={`weather-detail-result${active ? ' active' : ''}`}
@@ -380,15 +368,13 @@ const WeatherDetailPanel = memo(function WeatherDetailPanel({
                       <span>{label.secondary}</span>
                     </div>
                     {active ? <em>{variables.getMessage('widgets.weather.detail.current') || '当前'}</em> : null}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
-          </section>
+          </Surface>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </Dialog>
   );
 });
 

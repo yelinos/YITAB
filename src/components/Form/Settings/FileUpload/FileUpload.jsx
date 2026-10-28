@@ -1,3 +1,4 @@
+import { TextField } from 'components/Elements/TextField';
 import { memo, useEffect } from 'react';
 import { logger } from 'utils/logger';
 import { readFileAsText } from 'lib/fileReader';
@@ -32,7 +33,7 @@ const FileUpload = memo(({ id, type, accept, loadFunction, onError }) => {
   }, [id, type, loadFunction, onError]);
 
   return (
-    <input
+    <TextField variant="contextual"
       id={id}
       type="file"
       style={{ display: 'none' }}

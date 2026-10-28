@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 import { Suspense, lazy, useEffect, useState, useRef, useCallback } from 'react';
 import { MdSettings } from 'react-icons/md';
 
@@ -12,11 +13,8 @@ const loadMainModal = () => import('components/Elements/MainModal/Main');
 const MainModal = lazy(loadMainModal);
 const loadSettingsView = () => import('./views/Settings');
 const SettingsView = lazy(loadSettingsView);
-const loadReactModal = () => import('react-modal');
-const Modal = lazy(async () => {
-  const mod = await loadReactModal();
-  return { default: mod.default };
-});
+const loadDialog = () => import('components/Elements/Dialog');
+const Dialog = lazy(loadDialog);
 
 export default function SettingsLauncher() {
   const [open, setOpen] = useState(false);
@@ -123,7 +121,7 @@ export default function SettingsLauncher() {
     preloadedRef.current = true;
     loadMainModal();
     loadSettingsView();
-    loadReactModal();
+    loadDialog();
   }, []);
 
   const openSettings = () => {
@@ -135,25 +133,26 @@ export default function SettingsLauncher() {
     <>
       <div className="settingsLauncher">
         <Tooltip title={variables.getMessage('modals.main.navbar.settings')}>
-          <button
+          <Button variant="contextual"
             type="button"
             onMouseEnter={preloadSettingsUI}
             onClick={openSettings}
             aria-label={variables.getMessage('modals.main.navbar.settings')}
           >
             <MdSettings />
-          </button>
+          </Button>
         </Tooltip>
       </div>
       {mountModal ? (
         <Suspense fallback={null}>
-          <Modal
+          <Dialog
             closeTimeoutMS={300}
             id="modal"
+            contentLabel={variables.getMessage('modals.main.navbar.settings')}
             onRequestClose={() => setOpen(false)}
             isOpen={open}
-            className={`Modal mainModal settingsModal${isPeeking ? ' settings-peeking' : ''}`}
-            overlayClassName={`Overlay settingsOverlay${isPeeking ? ' settings-peeking' : ''}`}
+            className={`mainModal settingsModal${isPeeking ? ' settings-peeking' : ''}`}
+            overlayClassName={`settingsOverlay${isPeeking ? ' settings-peeking' : ''}`}
             ariaHideApp={false}
           >
             <Suspense
@@ -167,7 +166,7 @@ export default function SettingsLauncher() {
                 <SettingsView />
               </MainModal>
             </Suspense>
-          </Modal>
+          </Dialog>
         </Suspense>
       ) : null}
     </>

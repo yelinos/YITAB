@@ -31,7 +31,7 @@ const Checkbox = memo((props) => {
         <CheckboxUI
           name={props.name}
           color="primary"
-          className="checkbox"
+          className="checkbox ui-checkbox"
           checked={checked}
           onChange={handleChange}
           disabled={props.disabled || false}

@@ -40,10 +40,8 @@ function Icons() {
   const handleNavigate = useCallback(
     (url) => {
       if (openIconsInNewTab) {
-        const opened = window.open(url, '_blank', 'noopener,noreferrer');
-        if (!opened) {
-          window.location.href = url;
-        }
+        // noopener 成功打开时也可能返回 null，不能据此回退到当前页。
+        window.open(url, '_blank', 'noopener,noreferrer');
         return;
       }
       window.location.href = url;
@@ -153,4 +151,3 @@ function Icons() {
 
 const MemoizedIcons = memo(Icons);
 export { MemoizedIcons as default, MemoizedIcons as Icons };
-

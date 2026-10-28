@@ -1,0 +1,17 @@
+.presetEditor { padding: 20px; margin-bottom: 20px; container-type: inline-size; }
+.presetEditorHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.presetEditorTitle { font-size: 1.05rem; font-weight: 600; }
+.presetEditorActions { display: flex; flex-wrap: wrap; gap: var(--ui-gap); }
+.presetEditorActions .presetActionButton { flex: none; }
+.presetEditor .presetEditorBody { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 24px; }
+.presetEditor .presetForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px; }
+.presetEditor .ui-form-field > span:first-child { font-size: 12px !important; line-height: 1.5 !important; }
+.presetForm .presetField:first-child { grid-column: 1 / -1; }
+.presetRange { display: flex; align-items: center; gap: var(--ui-gap); }
+.presetRange .ui-field { flex: 1; min-width: 0; }
+.presetValue { min-width: 24px; font-variant-numeric: tabular-nums; color: var(--ui-muted); }
+.presetEditorPreview { display: flex; flex-direction: column; gap: var(--ui-gap); }
+.presetEditorPreview .presetPreview { width: 100%; height: 160px; flex: none; }
+.presetPreviewLabel { font-size: 0.875rem; color: var(--ui-muted); }
+@container (min-width: 650px) { .presetEditor .presetEditorBody { grid-template-columns: minmax(0, 1fr) 160px !important; } }
+@container (max-width: 420px) { .presetEditor .presetForm { grid-template-columns: minmax(0, 1fr) !important; } }

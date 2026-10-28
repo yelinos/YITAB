@@ -16,7 +16,6 @@
   z-index: -2;
   transform: translateZ(0);
   backface-visibility: hidden;
-  will-change: transform, filter;
   contain: paint;
 }
 
@@ -32,8 +31,11 @@
   pointer-events: none;
   z-index: -1;
   transition: opacity 1.2s ease-in-out;
-  will-change: opacity, transform, filter;
   contain: paint;
+
+  &.is-transitioning {
+    will-change: opacity, transform;
+  }
 }
 
 #backgroundFilterOverlay {
@@ -44,10 +46,9 @@
   height: 100vh;
   pointer-events: none;
   z-index: 0;
-  transition: background-color var(--anim-bg-filter-duration, 0.3s) var(--anim-ease-ambient, ease-in-out);
+  transition: background-color 0.3s ease-in-out;
   transform: translateZ(0);
   backface-visibility: hidden;
-  will-change: background-color;
 }
 
 .backgroundPreload {

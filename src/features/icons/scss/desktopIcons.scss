@@ -73,7 +73,7 @@
     height: 58%;
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: linear-gradient(135deg, rgba(255, 220, 140, 0.35), rgba(255, 188, 90, 0.25));
     border-color: rgba(255, 255, 255, 0.12);
     color: rgba(255, 236, 190, 0.9);
@@ -156,7 +156,7 @@
     filter: drop-shadow(0 6px 12px rgba($accent-color, 0.22));
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: linear-gradient(145deg, rgba(22, 26, 34, 0.72), rgba(12, 14, 18, 0.64));
     border-color: rgba(255, 255, 255, 0.14);
     color: rgba(255, 255, 255, 0.9);
@@ -218,7 +218,7 @@
     display: none;
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: linear-gradient(135deg, rgba(90, 110, 160, 0.35), rgba(70, 90, 140, 0.28));
     border-color: rgba(255, 255, 255, 0.12);
     color: rgba(255, 255, 255, 0.86);
@@ -251,7 +251,7 @@
       color: rgba(100, 100, 100, 0.6);
     }
 
-    @media (prefers-color-scheme: dark) {
+    .dark & {
       background: rgba(100, 100, 100, 0.3) !important;
       border-color: rgba(150, 150, 150, 0.3);
 
@@ -269,7 +269,7 @@
       color: rgba(80, 80, 80, 0.8);
     }
 
-    @media (prefers-color-scheme: dark) {
+    .dark & {
       background: rgba(120, 120, 120, 0.4) !important;
 
       svg {
@@ -291,7 +291,7 @@
   text-overflow: ellipsis;
   line-height: 1.2;
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: var(--icon-label-color, #fff);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   }

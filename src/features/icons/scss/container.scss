@@ -88,7 +88,7 @@
   z-index: 100;
   white-space: nowrap;
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: rgba(40, 40, 40, 0.95);
   }
 }
@@ -105,7 +105,7 @@
     color: $accent-color;
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: #bbb;
   }
 }

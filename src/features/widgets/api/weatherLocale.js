@@ -1,4 +1,5 @@
 import variables from 'config/variables';
+import { toWeatherNumber as toFiniteNumber } from './weatherNumbers';
 
 const WEATHER_CONDITION_KEYS = new Map([
   [0, 'clear'],
@@ -32,12 +33,6 @@ const WEATHER_CONDITION_KEYS = new Map([
 ]);
 
 const WIND_DIRECTION_KEYS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
-
-const toFiniteNumber = (value) => {
-  if (value == null || value === '') return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
-};
 
 export const getWeatherLocale = () => {
   const languageCode = variables.languagecode || 'en_GB';

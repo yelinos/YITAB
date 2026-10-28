@@ -2,6 +2,7 @@ import { settingsStorage } from './settingsStorage';
 import { setVarIfChanged } from './domUtils';
 import { normalizeScaleSettings } from './normalize';
 import { applyThemeClasses } from './theme';
+import { applyPresetUi } from './presetUi';
 
 export function applyBootSettings() {
   if (typeof document === 'undefined') {
@@ -9,14 +10,8 @@ export function applyBootSettings() {
   }
 
   applyThemeClasses(settingsStorage);
-
-  if (document.body) {
-    if (settingsStorage.get('animations') === 'false') {
-      document.body.classList.add('no-animations');
-    } else {
-      document.body.classList.remove('no-animations');
-    }
-  }
+  applyPresetUi(document.documentElement, settingsStorage.get('stylePresetActive'),
+    settingsStorage.getObject('stylePresets', []));
 
   const { screenScale, settingsScale } = normalizeScaleSettings(settingsStorage);
   setVarIfChanged(document.documentElement, '--screen-scale', `${screenScale / 100}`);

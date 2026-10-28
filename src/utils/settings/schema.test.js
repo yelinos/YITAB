@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   SETTINGS_BACKUP_VERSION,
   createSettingsBackup,
+  isAllowedSettingKey,
   normalizeSettingsBackup,
 } from './schema';
 
@@ -65,5 +66,33 @@ describe('settings backup schema', () => {
       version: SETTINGS_BACKUP_VERSION,
       settings: { theme: 'auto' },
     });
+  });
+
+  test('imports older backups while dropping retired animation controls', () => {
+    const settings = {
+      theme: 'dark', animations: 'false', animationSpeed: 'invalid',
+      animSearchHoverStyle: 'spin', animSearchHoverSpeed: 3,
+      animPresetCandyFloatSpeed: 2, searchAnimation: 'bounce',
+    };
+    for (const payload of [settings, { version: SETTINGS_BACKUP_VERSION, settings }]) {
+      expect(normalizeSettingsBackup(payload)).toMatchObject({
+        ok: true,
+        settings: { theme: 'dark' },
+        ignoredKeys: Object.keys(settings).filter((key) => key !== 'theme'),
+      });
+    }
+    expect(createSettingsBackup(settings).settings).toEqual({ theme: 'dark' });
+    expect(isAllowedSettingKey('animSearchHoverSpeed')).toBe(false);
+  });
+
+  test('rejects backups with no supported settings after removing animation controls', () => {
+    expect(normalizeSettingsBackup({
+      version: SETTINGS_BACKUP_VERSION,
+      settings: { animationStyle: 'smooth', animations: true },
+    })).toMatchObject({ ok: false, reason: 'empty_settings' });
+    expect(normalizeSettingsBackup({
+      version: SETTINGS_BACKUP_VERSION,
+      settings: { theme: 'dark', animUnknownControl: true },
+    })).toMatchObject({ ok: false, reason: 'unknown_key', key: 'animUnknownControl' });
   });
 });

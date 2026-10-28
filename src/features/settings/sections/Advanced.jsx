@@ -1,6 +1,6 @@
 import variables from 'config/variables';
 import { useState } from 'react';
-import Modal from 'react-modal';
+import Dialog from 'components/Elements/Dialog';
 import {
   MdUpload as ImportIcon,
   MdDownload as ExportIcon,
@@ -74,7 +74,7 @@ const DataSection = ({ onOpenResetModal, final = true }) =>
     </div>
   );
 
-function AdvancedOptions({ onOpenStylePresets = () => {}, onOpenAnimations = () => {}, showHeader = true }) {
+function AdvancedOptions({ onOpenStylePresets = () => {}, showHeader = true }) {
   const [resetModal, setResetModal] = useState(false);
 
   return (
@@ -86,27 +86,17 @@ function AdvancedOptions({ onOpenStylePresets = () => {}, onOpenAnimations = () 
         )}
         onOpen={onOpenStylePresets}
       />
-      <SettingsEntryRow
-        title={variables.getMessage('modals.main.settings.sections.advanced.animations')}
-        subtitle={variables.getMessage(
-          'modals.main.settings.sections.advanced.animations_description',
-        )}
-        actionLabel={variables.getMessage(
-          'modals.main.settings.sections.advanced.animations_action',
-        )}
-        onOpen={onOpenAnimations}
-      />
       <DataSection onOpenResetModal={() => setResetModal(true)} final={true} />
-      <Modal
-        closeTimeoutMS={100}
+      <Dialog
         onRequestClose={() => setResetModal(false)}
         isOpen={resetModal}
-        className="Modal resetmodal mainModal"
-        overlayClassName="Overlay resetoverlay"
+        aria={{ labelledby: 'reset-settings-title' }}
+        className="resetmodal mainModal"
+        overlayClassName="resetoverlay"
         ariaHideApp={false}
       >
         <ResetModal modalClose={() => setResetModal(false)} />
-      </Modal>
+      </Dialog>
     </SectionShell>
   );
 }

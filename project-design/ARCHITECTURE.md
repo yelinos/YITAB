@@ -22,7 +22,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - `src/`: 业务代码
   - `index.jsx`: 浏览器新标签页入口,负责启动配置和 React 挂载
   - `app/`: 应用壳与错误边界(`App.jsx`, `ErrorBoundary.jsx`)
-  - `features/`: 核心功能模块(搜索/背景/图标/小组件/设置), 其中 `features/widgets/api/` 负责天气数据与定位解析, `features/widgets/weatherDetail.scss` 提供详情面板样式
+  - `features/`: 核心功能模块(搜索/背景/图标/小组件/设置), 其中 `features/widgets/api/` 负责天气数据与定位解析，`weatherNumbers.js` 统一缺失数值校验与展示格式化；`features/widgets/weatherDetail.scss` 提供详情面板样式
     - `features/settings/`: 设置入口、弹窗页面、设置分区、样式预设与设置页样式
   - `components/`: 共享 UI 组件(表单、弹窗、布局)
   - `hooks/`: 跨 feature 通用 React hook(`useSetting` 受控设置值、`useSettingsSync` 刷新订阅)
@@ -30,7 +30,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
   - `config/`: 全局配置与运行参数,含 `events.js`(EventBus 事件名/refresh 分类契约)
   - `lib/`: 底层平台封装(扩展 API `extensionApi.js`、HTTP `http.js`、文件读取 `fileReader.js`、文案 `translations.js`)
   - `i18n/`: 多语言文案
-  - `scss/`: 全局样式与变量
+  - `scss/`: 全局样式与变量；`scss/ui/` 为公共控件令牌、按钮、输入、表面及 MUI 适配样式的唯一外观入口，`_responsive.scss` 按设置面板实际宽度调整布局
 - `manifest/`: 浏览器扩展清单与后台脚本
 - `public/`: 静态资源(离线图片与图标)
 - `dist/`: Vite 构建产物(忽略且不纳入 Git)
@@ -48,6 +48,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - 旧版设置迁移集中在 `utils/settings/migrations.js`(亮度、标签名、字体、背景类型),启动时统一执行;背景迁移把旧 `random_colour`/`random_gradient` 类型并入 `colour`,移除的 Marketplace 图源(`api`/`photo_pack`)回落 `custom`。
 - 事件总线 `src/utils/eventbus.js` 用于通知组件重新加载配置;事件名与 refresh 分类由 `src/config/events.js` 统一定义(`EVENT`/`REFRESH_CATEGORY`),业务代码不再硬编码事件字符串。
 - 后台脚本 `manifest/background.js` 负责浏览器搜索与书签树读取；Chrome/Edge 通过 Manifest V3 `background.service_worker` 注册，Firefox 通过 `background.scripts` 注册为非持久后台脚本。
+- 高频交互按模块控制工作量：搜索缓存字体/几何度量，设置与尺寸变化时按帧合并重测；书签仅挂载当前页及相邻页，拖动更新合并到动画帧；时间组件按显示精度对齐秒/分钟边界更新，页面隐藏时停止计时。背景过渡层仅在切换期间申请合成优化。
 
 ## 核心模块
 
@@ -56,8 +57,10 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - **图标模块**: 书签图标获取、布局计算与渲染。
 - **小组件模块**: 时间/天气展示与拖拽布局,包含天气详情面板、区级定位与数据源切换逻辑。默认主题为鸿蒙表盘感:数字时钟按档位分字重(L 档 Thin 100 至 micro 档 Regular 400),指针时钟单色化(浅态墨黑/深态月白),玉青不入时钟。
 - **设置模块**: 设置面板与配置写入。
-- **共享组件**: 统一的表单控件、弹窗与布局部件。
+- **共享组件**: `Button/IconButton`、`TextField`、`ChoiceGroup`、`Surface`、`Dialog/DialogContent` 与受控 `Toggle` 统一交互和结构；每个预设独立提供 `--ui-*` 令牌，同一预设内部统一外观，各预设保留各自设计语言。业务预览、搜索框和桌面图标保留专属布局。
 - **工具与配置**: 事件总线、设置加载、常量与变量配置。
+
+- 公共 UI 的预设适配由 `utils/settings/presetUi.js` 在启动和设置刷新时同步：默认预设区分明暗；终末地映射 `--endfield-*`；自定义 token 预设映射颜色、圆角和阴影。切换时仅清除公共层拥有的内联变量，不改写用户存储的 CSS。`Dialog` 保持按需导入，公共 Elements 索引不导出 ReactModal，避免增加首页依赖。
 
 ## 模块关系
 
@@ -67,8 +70,11 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - 浏览器扩展 API(chrome/browser 命名空间)统一从 `src/lib/extensionApi.js` 获取;后台脚本 `manifest/background.js` 独立打包,消息协议常量 `RUNTIME_MESSAGE` 与其字符串约定需两侧同步。
 - 第三方 HTTP 请求统一经 `src/lib/http.js`(天气、Bing 背景、以图搜图上传);文件读取统一经 `src/lib/fileReader.js`。
 - 画布编辑涉及的矩形几何与屏幕缩放计算由 `src/utils/layout/` 提供,icons/widgets 共用。
+  - 搜索栏、小组件与图标在 `SCALE` 刷新和窗口变化后重新计算视口边界；搜索多行扩展额外合并搜索栏自身缩放。
+  - 小组件、天气详情与图标样式统一消费设置系统解析后的 `dark/light` class，手动主题与系统自动主题使用相同样式入口。
 - 搜索与图标模块通过后台脚本访问浏览器原生搜索/书签 API。
-- 背景与动画模块统一使用 CSS 变量与 class 来控制样式。
+- 动效由组件和各样式预设的 CSS 固定定义，不提供用户动画开关、速度、样式或缓动配置，也不再通过 JavaScript 注入动画变量。背景图片保留 1.2 秒淡入切换；系统减少动态效果、页面隐藏和输入聚焦时的动效限制继续生效。
+- 启动迁移清理已退役的动画设置；导入旧备份时跳过这些字段，导出时排除，保留备份中其他设置。
 - 跨 feature 使用的 DOM 选择器与布局事件由 `src/config/domContracts.js` 统一定义,避免依赖散落的 class/event 字符串。
 
 ## 数据流与控制流

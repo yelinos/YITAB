@@ -1,32 +1,19 @@
+import { TextField } from 'components/Elements/TextField';
 import variables from 'config/variables';
 import { useState, memo } from 'react';
 import { MdClose, MdOutlineAddLink } from 'react-icons/md';
-import { Tooltip, Button } from 'components/Elements';
+import { Button, DialogContent } from 'components/Elements';
 
-function CustomURLModal({ modalClose, urlError, modalCloseOnly }) {
-  const [url, setURL] = useState();
+function CustomURLModal({ modalClose, urlError, modalCloseOnly, onUrlChange }) {
+  const [url, setURL] = useState('');
 
   return (
-    <div className="smallModal">
-      <div className="shareHeader">
-        <span className="title">
-          {variables.getMessage('modals.main.settings.sections.background.source.add_url')}
-        </span>
-        <Tooltip
-          title={variables.getMessage('modals.main.settings.sections.advanced.reset_modal.cancel')}
-        >
-          <div className="close" onClick={modalCloseOnly}>
-            <MdClose />
-          </div>
-        </Tooltip>
-      </div>
-      <input
-        type="text"
-        value={url}
-        onChange={(e) => setURL(e.target.value.replace(/(\r\n|\n|\r)/gm, ''))}
-      />
-      <span className="dropdown-error">{urlError}</span>
-      <div className="resetFooter">
+    <DialogContent
+      title={variables.getMessage('modals.main.settings.sections.background.source.add_url')}
+      titleId="background-url-title"
+      closeLabel={variables.getMessage('modals.main.welcome.buttons.close')}
+      onClose={modalCloseOnly}
+      footer={<>
         <Button
           type="secondary"
           onClick={modalCloseOnly}
@@ -34,13 +21,26 @@ function CustomURLModal({ modalClose, urlError, modalCloseOnly }) {
           label={variables.getMessage('modals.main.settings.sections.advanced.reset_modal.cancel')}
         />
         <Button
-          type="settings"
+          variant="primary"
           onClick={() => modalClose(url)}
           icon={<MdOutlineAddLink />}
           label={variables.getMessage('modals.main.settings.sections.background.source.add_url')}
         />
-      </div>
-    </div>
+      </>}
+    >
+      <TextField
+        type="text"
+        value={url}
+        aria-labelledby="background-url-title"
+        aria-invalid={Boolean(urlError)}
+        aria-describedby={urlError ? 'background-url-error' : undefined}
+        onChange={(e) => {
+          setURL(e.target.value.replace(/(\r\n|\n|\r)/gm, ''));
+          onUrlChange();
+        }}
+      />
+      {urlError ? <span className="dropdown-error" id="background-url-error" role="alert">{urlError}</span> : null}
+    </DialogContent>
   );
 }
 

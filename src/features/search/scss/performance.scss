@@ -1,0 +1,6 @@
+// 输入或操作设置时暂停整块毛玻璃的漂移动画，避免持续重采样背后的壁纸。
+// 子元素的展开、提示等短动画仍按预设定义播放。
+.searchBar:focus-within,
+html[data-settings-open='true'] .searchBar {
+  animation-play-state: paused !important;
+}

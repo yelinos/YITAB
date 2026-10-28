@@ -1,0 +1,115 @@
+.searchBar {
+  --search-multiline-padding: 12px;
+  --search-multiline-text-padding: 4px;
+  --search-multiline-action-height: 36px;
+  --search-multiline-gap: 8px;
+}
+
+.searchStack {
+  // 用布局位移，避免 transform 留下原始溢出区域使光标带动整页滚动。
+  margin-top: var(--expand-offset, 0px);
+}
+
+.searchInputActions {
+  display: contents;
+}
+
+// 各预设保留配色，展开状态统一为文字区和底部操作栏。
+:is(#root, body) .searchBar.searchBarExpanded {
+  // 布局必须压过已保存预设的单行 flex 规则，配色仍由各预设控制。
+  display: grid !important;
+  grid-template-columns: var(--search-multiline-action-height) minmax(0, 1fr) var(--search-multiline-action-height);
+  grid-template-rows: minmax(0, 1fr) var(--search-multiline-action-height);
+  align-items: center;
+  gap: var(--search-multiline-gap) !important;
+  padding: var(--search-multiline-padding) !important;
+  border-radius: min(var(--search-radius, 26px), 20px);
+  transform: none !important;
+  animation: none !important;
+
+  .searchInputWrap {
+    display: contents;
+  }
+
+  textarea.searchTextarea {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    padding: var(--search-multiline-text-padding) !important;
+    line-height: 1.5 !important;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .searchIcons {
+    grid-column: 1;
+    grid-row: 2;
+    width: var(--search-multiline-action-height);
+    height: var(--search-multiline-action-height) !important;
+    padding: 0 !important;
+    align-items: center;
+    align-self: center;
+    justify-content: center;
+  }
+
+  .searchEngineSelector,
+  .searchIcons .navbarButton.searchEngineButton {
+    width: var(--search-multiline-action-height) !important;
+    min-width: 0 !important;
+    height: var(--search-multiline-action-height) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .searchInputActions {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .searchClear,
+  .searchImageUpload {
+    position: static !important;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    transform: none !important;
+    flex-shrink: 0;
+  }
+
+  .searchSubmit {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
+    align-items: center !important;
+    justify-content: center !important;
+    width: var(--search-multiline-action-height) !important;
+    min-width: 0 !important;
+    height: var(--search-multiline-action-height) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 10px;
+    pointer-events: auto;
+
+    &::before,
+    &::after {
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
+      margin: 0 !important;
+    }
+  }
+}

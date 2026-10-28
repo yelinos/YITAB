@@ -6,6 +6,7 @@ import {
 } from 'config/urls';
 import { local as localStorage } from 'utils/storage';
 import { fetchJson } from 'lib/http';
+import { toWeatherNumber as toNumber } from './weatherNumbers';
 import {
   getWeatherConditionText,
   getWeatherLocale,
@@ -19,11 +20,6 @@ const GEOLOCATION_OPTIONS = {
   enableHighAccuracy: true,
   timeout: 3500,
   maximumAge: 30 * 60 * 1000,
-};
-
-const toNumber = (value) => {
-  const num = Number(value);
-  return Number.isFinite(num) ? num : null;
 };
 
 const isValidCoordinate = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;

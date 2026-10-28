@@ -22,7 +22,7 @@
 import { Suspense, lazy, startTransition, useEffect, useState } from 'react';
 import Search from 'features/search/Search';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
-import { applyAnimationSettings, initializeDefaultSettings, loadSettings } from 'utils/settings';
+import { initializeDefaultSettings, loadSettings } from 'utils/settings';
 import { readBoolSetting } from 'utils/settings/readers';
 import { requestIdle, cancelIdle } from 'utils/settings/domUtils';
 import EventBus from 'utils/eventbus';
@@ -50,10 +50,6 @@ const useAppSetup = () => {
 
     const refreshHandler = (data) => {
       // "other" 表示主题/字体/自定义 CSS 等变化,部分控件不会传入分类。
-      if (data === REFRESH_CATEGORY.ANIMATION) {
-        applyAnimationSettings();
-        return;
-      }
       if (data === REFRESH_CATEGORY.OTHER || typeof data === 'undefined') {
         loadSettings(true, { defer: true });
       }

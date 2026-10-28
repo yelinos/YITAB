@@ -1,6 +1,14 @@
 @use 'variables' as *;
 @use 'toast' as *;
 @use 'smallModal' as *;
+@use './ui/tokens';
+@use './ui/buttons';
+@use './ui/fields';
+@use './ui/surfaces';
+@use './ui/forms';
+@use './ui/adapters';
+@use './ui/preset-editor';
+@use './ui/responsive';
 
 body {
   background: var(--background, #000); // Fallback, managed by themes
@@ -100,13 +108,12 @@ textarea {
   filter: drop-shadow(var(--shadow-shift) var(--shadow-shift) 0 #111c);
 }
 
-.no-animations {
-  &,
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    // 保留结束事件，使通知等依赖动画结束的组件仍能正常清理。
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

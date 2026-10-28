@@ -1,6 +1,7 @@
 @use './variables' as *;
 
 .folder-menu {
+  text-align: left;
   position: absolute;
   top: 8px;
   left: 8px;
@@ -52,7 +53,7 @@
     transform: translateY(0) scale(0.98);
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     background: rgba(0, 0, 0, 0.18);
     border-color: rgba(255, 255, 255, 0.14);
     color: rgba(255, 255, 255, 0.76);
@@ -72,7 +73,7 @@
   transform: scale(1.08);
 }
 
-@media (prefers-color-scheme: dark) {
+.dark {
   .folder-menu.open .folder-menu-button {
     background: rgba(0, 0, 0, 0.24);
     border-color: rgba(255, 255, 255, 0.22);
@@ -82,6 +83,7 @@
 }
 
 .folder-menu-panel {
+  box-sizing: border-box;
   position: relative;
   width: 100%;
   max-height: calc(100% - 48px);
@@ -115,7 +117,7 @@
     z-index: 0;
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     border-color: rgba(255, 255, 255, 0.12);
     background: linear-gradient(145deg, rgba(20, 22, 26, 0.78), rgba(14, 16, 20, 0.72));
     box-shadow: 0 26px 72px rgba(0, 0, 0, 0.65);
@@ -143,18 +145,21 @@
   text-align: left;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     border-bottom-color: rgba(255, 255, 255, 0.1);
   }
 }
 
 .folder-menu-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2px;
   color: rgba(15, 22, 38, 0.86);
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: rgba(255, 255, 255, 0.88);
   }
 }
@@ -168,7 +173,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: rgba(255, 255, 255, 0.6);
   }
 }
@@ -200,7 +205,7 @@
     background: rgba(15, 22, 38, 0.18);
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 
     &::-webkit-scrollbar-thumb {
@@ -220,6 +225,7 @@
 }
 
 .folder-tree-toggle {
+  flex-shrink: 0;
   width: 22px;
   height: 22px;
   border-radius: 9px;
@@ -250,7 +256,7 @@
     transform: translateY(0) scale(0.98);
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: rgba(255, 255, 255, 0.6);
 
     &:hover {
@@ -311,7 +317,7 @@
     box-shadow: 0 12px 26px rgba($accent-color, 0.18);
   }
 
-  @media (prefers-color-scheme: dark) {
+  .dark & {
     color: rgba(255, 255, 255, 0.82);
 
     &:hover {
@@ -364,12 +370,16 @@
 
 .folder-tree-children {
   overflow: hidden;
-  margin-left: 10px;
-  padding-left: 12px;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  min-height: 0;
+  // 四级之后保留可读宽度，避免逐层缩进把长名称挤没。
+  margin-left: clamp(0px, calc((4 - var(--depth)) * 10px), 10px);
+  padding-left: clamp(0px, calc((4 - var(--depth)) * 12px), 12px);
+  padding-block: 0;
   border-left: 1px solid rgba(15, 22, 38, 0.12);
+  border-left-width: clamp(0px, calc((4 - var(--depth)) * 1px), 1px) !important;
 }
+
+.folder-tree-childrenWrap.open > .folder-tree-children { padding-block: 4px; }
 
 .folder-tree-children > .folder-tree-node > .folder-tree-row {
   position: relative;
@@ -378,15 +388,15 @@
 .folder-tree-children > .folder-tree-node > .folder-tree-row::before {
   content: '';
   position: absolute;
-  left: -12px;
+  left: calc(-1 * clamp(0px, calc((5 - var(--depth)) * 12px), 12px));
   top: 50%;
-  width: 12px;
+  width: clamp(0px, calc((5 - var(--depth)) * 12px), 12px);
   height: 1px;
   background: rgba(15, 22, 38, 0.12);
   transform: translateY(-50%);
 }
 
-@media (prefers-color-scheme: dark) {
+.dark {
   .folder-tree-children {
     border-left-color: rgba(255, 255, 255, 0.12);
   }
@@ -395,4 +405,3 @@
     background: rgba(255, 255, 255, 0.12);
   }
 }
-

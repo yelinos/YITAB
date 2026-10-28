@@ -1,3 +1,4 @@
+import { Button } from 'components/Elements/Button';
 /**
  * @module ErrorBoundary - 全局错误边界组件
  *
@@ -55,7 +56,7 @@ class ErrorBoundary extends PureComponent {
               The new tab page could not be loaded. Please uninstall the extension and try again.
             </p>
             <div className="criticalError-actions">
-              <button onClick={() => window.location.reload()}>Reload</button>
+              <Button variant="primary" onClick={() => window.location.reload()}>Reload</Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import defaultSettings from '../data/default_settings.json';
 import languages from '../../i18n/languages.json';
+import { isRetiredAnimationSetting } from './retiredAnimationSettings';
 
 export const SETTINGS_BACKUP_VERSION = 1;
 
@@ -15,7 +16,6 @@ const EXTRA_SETTING_TYPES = {
   searchOpenInNewTab: 'boolean',
   searchAccentColor: 'string',
   searchBorderStyle: 'string',
-  searchAnimation: 'string',
   searchTextEffect: 'string',
   searchIndicatorStyle: 'string',
   imageEngine: 'string',
@@ -63,7 +63,6 @@ const NUMBER_RANGES = {
   iconLabelOpacity: [0, 100],
   desktopWidgetTimeOpacity: [20, 100],
   desktopWidgetWeatherOpacity: [20, 100],
-  animationSpeed: [0.5, 2],
   toastDisplayTime: [500, 5000],
   fontweight: [100, 900],
   screenScale: [50, 200],
@@ -86,9 +85,7 @@ const normalizeNumber = (key, value) => {
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return { ok: false };
 
-  const dynamicRange = key.startsWith('backgroundFilterAmount.')
-    ? [0, 100]
-    : (key.endsWith('Speed') ? [0.1, 10] : [-1_000_000, 1_000_000]);
+  const dynamicRange = key.startsWith('backgroundFilterAmount.') ? [0, 100] : [-1_000_000, 1_000_000];
   const [min, max] = NUMBER_RANGES[key] || dynamicRange;
   if (numeric < min || numeric > max) return { ok: false };
   return { ok: true, value: String(numeric) };
@@ -124,10 +121,6 @@ const getSettingType = (key) => {
     return 'number';
   }
   if (/^searchEngineLayout\.(web|images|translate)$/.test(key)) return 'string';
-  if (/^anim[A-Z][A-Za-z]+Speed$/.test(key)) {
-    const toggleKey = key.slice(0, -'Speed'.length);
-    if (DEFAULT_SCHEMA.get(toggleKey) === 'boolean') return 'number';
-  }
   return DEFAULT_SCHEMA.get(key) || EXTRA_SETTING_TYPES[key] || null;
 };
 
@@ -179,6 +172,10 @@ export function normalizeSettingsBackup(payload) {
   const normalized = {};
   const ignoredKeys = [];
   for (const [key, value] of entries) {
+    if (isRetiredAnimationSetting(key)) {
+      ignoredKeys.push(key);
+      continue;
+    }
     const result = normalizeSettingValue(key, value);
     if (!result.ok) {
       if (legacy && result.reason === 'unknown_key') {

@@ -1,20 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { REFRESH_CATEGORY } from 'config/events';
+import { useSettingsSync } from 'hooks/useSettingsSync';
+import { readScreenScale } from 'utils/layout/screenMetrics';
+import { getTextareaExpansion } from '../layout/textareaLayout';
+import { getSearchEnterAction } from '../layout/searchKeyboard';
+import { configureTextareaMirrors, createTextareaMirrors, measureTextareaContent, readTextareaMetrics } from '../layout/textareaMeasurement';
 
 export default function useSearchTextarea({
+  searchMode,
   multilineEnabled,
   runSearch,
   searchHeight,
   searchScale,
+  searchLength,
+  positionTop,
   searchStackRef,
   textareaRef,
 }) {
   const [searchValue, setSearchValue] = useState('');
   const [textareaHeight, setTextareaHeight] = useState(null);
   const [isMultiline, setIsMultiline] = useState(false);
-  const textareaMirrorRef = useRef(null);
+  const textareaMirrorsRef = useRef(null);
+  const textareaMetricsRef = useRef(null);
+  const measurementRafRef = useRef(null);
+  const measureCallbackRef = useRef(null);
+  const collapsedInsetsRef = useRef(0);
 
   const pendingRafIds = useRef(new Set());
-  const pendingTimeoutIds = useRef(new Set());
   const collapseBlocksRef = useRef([]);
 
   const registerRaf = useCallback((callback) => {
@@ -26,54 +38,28 @@ export default function useSearchTextarea({
     return id;
   }, []);
 
-  const registerTimeout = useCallback((callback, delay) => {
-    const id = setTimeout(() => {
-      pendingTimeoutIds.current.delete(id);
-      callback();
-    }, delay);
-    pendingTimeoutIds.current.add(id);
-    return id;
-  }, []);
-
   const handleSearchInput = useCallback((event) => {
     setSearchValue(event.target.value);
   }, []);
 
   // 计算 textarea 自动高度
   const [expandOffset, setExpandOffset] = useState(0); // 向上扩展的偏移量
-  const expandStateRef = useRef({ offset: 0, height: null }); // 使用 ref 避免依赖循环
+  const expandStateRef = useRef({ offset: 0, height: null, multiline: false });
 
   const resetTextareaExpansion = useCallback((clearMultiline = false) => {
-    setTextareaHeight(null);
-    setExpandOffset(0);
-    expandStateRef.current = { offset: 0, height: null };
-    if (clearMultiline) {
-      setIsMultiline(false);
-    }
-  }, []);
-
-  const ensureTextareaMirror = useCallback(() => {
-    if (textareaMirrorRef.current) {
-      return textareaMirrorRef.current;
-    }
-    const mirror = document.createElement('div');
-    mirror.style.position = 'absolute';
-    mirror.style.visibility = 'hidden';
-    mirror.style.whiteSpace = 'pre-wrap';
-    mirror.style.wordWrap = 'break-word';
-    mirror.style.top = '0';
-    mirror.style.left = '-9999px';
-    mirror.style.lineHeight = '1.5';
-    mirror.style.padding = '0 8px 0 6px';
-    document.body.appendChild(mirror);
-    textareaMirrorRef.current = mirror;
-    return mirror;
+    const previous = expandStateRef.current;
+    if (previous.height !== null) setTextareaHeight(null);
+    if (previous.offset !== 0) setExpandOffset(0);
+    if (clearMultiline && previous.multiline) setIsMultiline(false);
+    expandStateRef.current = { offset: 0, height: null, multiline: clearMultiline ? false : previous.multiline };
   }, []);
 
   const calculateTextareaHeight = useCallback(() => {
     const textarea = textareaRef.current;
     const searchStack = searchStackRef.current;
     if (!textarea || !searchStack) return;
+    const form = textarea.closest('.searchBar');
+    if (!form) return;
 
     // 如果多行模式被禁用，不进行扩展
     if (!multilineEnabled) {
@@ -90,92 +76,46 @@ export default function useSearchTextarea({
       return;
     }
 
-    // 使用隐藏的 div 来测量内容高度，避免修改 textarea 的样式
-    const measureDiv = ensureTextareaMirror();
-    const computedStyle = getComputedStyle(textarea);
-    const fontSize = Number.parseFloat(computedStyle.fontSize) || 16;
-    const lineHeight = fontSize * 1.5;
-    const multilineThreshold = lineHeight * 1.25;
-    const paddingLeft = computedStyle.paddingLeft;
-    const paddingRight = computedStyle.paddingRight;
-    measureDiv.style.width = `${textarea.clientWidth}px`;
-    measureDiv.style.fontSize = computedStyle.fontSize;
-    measureDiv.style.fontFamily = computedStyle.fontFamily;
-    measureDiv.style.padding = `0 ${paddingRight} 0 ${paddingLeft}`;
-    measureDiv.textContent = textarea.value || ' ';
-    const contentHeight = measureDiv.scrollHeight;
-
-    const hasMultipleLines = textarea.value.includes('\n') || contentHeight > multilineThreshold;
+    if (!textareaMirrorsRef.current) textareaMirrorsRef.current = createTextareaMirrors();
+    if (!textareaMetricsRef.current) {
+      const metrics = readTextareaMetrics({
+        textarea, form, stack: searchStack, scale: searchScale * readScreenScale(),
+        collapsedInsets: collapsedInsetsRef.current,
+      });
+      textareaMetricsRef.current = metrics;
+      collapsedInsetsRef.current = metrics.insets;
+      configureTextareaMirrors(textareaMirrorsRef.current, metrics);
+    }
+    const metrics = textareaMetricsRef.current;
+    const { multiline: hasMultipleLines, height: desiredHeight } = measureTextareaContent(
+      textareaMirrorsRef.current, metrics, textarea.value,
+    );
     if (!hasMultipleLines) {
       resetTextareaExpansion(true);
       return;
     }
 
-    setIsMultiline(true);
+    if (!expandStateRef.current.multiline) {
+      expandStateRef.current.multiline = true;
+      setIsMultiline(true);
+    }
 
-    // 计算需要的额外高度（逻辑像素）
-    // padding = searchHeight / 2.5 + 4 ≈ 25px each side
-    const paddingPerSide = Math.round(searchHeight / 2.5) + 4;
-    const multilinePadding = paddingPerSide * 2;
-    const desiredExtraHeight = Math.max(0, contentHeight - baseHeight + multilinePadding);
+    const desiredExtraHeight = Math.max(0, Math.ceil(desiredHeight - baseHeight));
 
     if (desiredExtraHeight <= 0) {
       resetTextareaExpansion();
       return;
     }
 
-    // 获取当前缩放比例
-    const currentScale = searchScale;
-
-    // 使用 searchStack 的位置作为稳定参考点
-    const stackRect = searchStack.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
-    const edgePadding = 20; // 距离屏幕边缘的安全距离（屏幕像素）
-    const topReserve = 80; // 顶部预留空间
-
-    // 基础屏幕高度（未扩展时的屏幕高度）
-    const baseScreenHeight = baseHeight * currentScale;
-
-    // 计算类型切换按钮的高度（用于确定搜索栏的基础位置）
-    const toggleButtons = searchStack.querySelector('.searchTypeToggle');
-    const toggleHeight = toggleButtons ? toggleButtons.getBoundingClientRect().height : 0;
-    const stackGap = 16 * currentScale; // gap: 16px 在 CSS 中定义
-
-    // 搜索栏的基础顶部位置 = stack 顶部 + 切换按钮高度 + 间距
-    // 这个值是稳定的，不受 margin-top 扩展偏移影响
-    const baseTop = stackRect.top + toggleHeight + stackGap;
-    const baseBottom = baseTop + baseScreenHeight;
-
-    // 向下可扩展空间（屏幕像素）：从基础底部到视口底部
-    const maxSpaceBelowScreen = Math.max(0, viewportHeight - baseBottom - edgePadding);
-    // 向上可扩展空间（屏幕像素）：从基础顶部到顶部预留区域
-    const maxSpaceAboveScreen = Math.max(0, baseTop - edgePadding - topReserve);
-
-    // 需要的额外高度（转换为屏幕像素）
-    const desiredExtraHeightScreen = desiredExtraHeight * currentScale;
-
-    // 总可用扩展空间（屏幕像素）
-    const totalAvailableSpaceScreen = maxSpaceBelowScreen + maxSpaceAboveScreen;
-
-    // 如果没有可用空间，使用当前状态
-    if (totalAvailableSpaceScreen <= 0) {
-      return;
-    }
-
-    // 实际可使用的扩展高度（屏幕像素，不超过可用空间）
-    const actualExtraHeightScreen = Math.min(desiredExtraHeightScreen, totalAvailableSpaceScreen);
-
-    // 计算向上偏移量（屏幕像素）：优先向下扩展，不够时再向上
-    let upwardOffsetScreen = 0;
-    if (actualExtraHeightScreen > maxSpaceBelowScreen) {
-      // 向下空间不足，需要向上扩展
-      upwardOffsetScreen = Math.min(actualExtraHeightScreen - maxSpaceBelowScreen, maxSpaceAboveScreen);
-    }
-
-    // 转换回逻辑像素
-    const upwardOffset = Math.round(upwardOffsetScreen / currentScale);
-    const actualExtraHeight = Math.round(actualExtraHeightScreen / currentScale);
-    const newHeight = baseHeight + actualExtraHeight;
+    const { offset: upwardOffset, height: newHeight } = getTextareaExpansion({
+      baseHeight,
+      desiredExtraHeight,
+      scale: metrics.scale,
+      baseTop: metrics.baseTop,
+      viewportHeight: window.innerHeight,
+      topReserve: metrics.topReserve,
+      bottomReserve: metrics.bottomReserve,
+    });
 
     // 稳定性检查：如果高度和偏移量没有实质性变化，跳过更新以避免跳动
     const prevState = expandStateRef.current;
@@ -188,9 +128,9 @@ export default function useSearchTextarea({
     }
 
     // 更新 ref 和 state
-    expandStateRef.current = { offset: upwardOffset, height: newHeight };
-    setExpandOffset(upwardOffset);
-    setTextareaHeight(newHeight);
+    expandStateRef.current = { offset: upwardOffset, height: newHeight, multiline: true };
+    if (prevState.offset !== upwardOffset) setExpandOffset(upwardOffset);
+    if (prevState.height !== newHeight) setTextareaHeight(newHeight);
   }, [
     searchHeight,
     multilineEnabled,
@@ -198,74 +138,92 @@ export default function useSearchTextarea({
     searchStackRef,
     textareaRef,
     resetTextareaExpansion,
-    ensureTextareaMirror,
   ]);
 
+  measureCallbackRef.current = calculateTextareaHeight;
+
+  const scheduleMeasurement = useCallback(() => {
+    textareaMetricsRef.current = null;
+    if (measurementRafRef.current !== null) return;
+    measurementRafRef.current = registerRaf(() => {
+      measurementRafRef.current = null;
+      measureCallbackRef.current?.();
+    });
+  }, [registerRaf]);
+
+  useLayoutEffect(() => {
+    textareaMetricsRef.current = null;
+    calculateTextareaHeight();
+  }, [searchMode, searchLength, positionTop, isMultiline, calculateTextareaHeight]);
+
   // 监听搜索值变化，自动调整高度
-  useEffect(() => {
+  useLayoutEffect(() => {
     calculateTextareaHeight();
   }, [searchValue, calculateTextareaHeight]);
 
+  useSettingsSync([REFRESH_CATEGORY.SCALE, REFRESH_CATEGORY.SEARCH_STYLE, REFRESH_CATEGORY.OTHER], () => {
+    scheduleMeasurement();
+  });
+
+  useEffect(() => {
+    const handleResize = scheduleMeasurement;
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [scheduleMeasurement]);
+
   useEffect(() => {
     const rafIds = pendingRafIds.current;
-    const timeoutIds = pendingTimeoutIds.current;
     const collapseBlocks = collapseBlocksRef.current;
 
     return () => {
       rafIds.forEach(cancelAnimationFrame);
       rafIds.clear();
-      timeoutIds.forEach(clearTimeout);
-      timeoutIds.clear();
       collapseBlocks.forEach((block) => block.remove?.());
       collapseBlocksRef.current = [];
-      if (textareaMirrorRef.current) {
-        textareaMirrorRef.current.remove();
-        textareaMirrorRef.current = null;
+      if (textareaMirrorsRef.current) {
+        Object.values(textareaMirrorsRef.current).forEach((mirror) => mirror.remove());
+        textareaMirrorsRef.current = null;
       }
     };
   }, []);
 
-  // 监听多行模式开关变化，确保在 DOM 更新后重新计算高度
+  // 字体加载和宽度变化也会改变自动换行，不能只监听输入字符。
   useEffect(() => {
-    if (multilineEnabled && searchValue) {
-      const rafIds = pendingRafIds.current;
-      // 使用 requestAnimationFrame 确保在 DOM 更新（wrap 属性变化）后再计算
-      const rafId = registerRaf(() => {
-        calculateTextareaHeight();
-      });
-      return () => {
-        cancelAnimationFrame(rafId);
-        rafIds.delete(rafId);
-      };
-    }
-  }, [multilineEnabled, searchValue, calculateTextareaHeight, registerRaf]);
+    const form = textareaRef.current?.closest('.searchBar');
+    if (!form) return;
+    let width;
+    const refresh = scheduleMeasurement;
+    const observer = new ResizeObserver(([entry]) => {
+      const nextWidth = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      if (width === nextWidth) return;
+      width = nextWidth;
+      refresh();
+    });
+    observer.observe(form);
+    document.fonts?.addEventListener('loadingdone', refresh);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener('loadingdone', refresh);
+    };
+  }, [scheduleMeasurement, textareaRef]);
 
   // 处理键盘事件
   const handleTextareaKeyDown = useCallback((event) => {
-    if (event.key === 'Enter') {
-      if (event.shiftKey) {
-        // Shift+Enter: 多行模式开启时允许换行，关闭时阻止
-        if (!multilineEnabled) {
-          event.preventDefault();
-          return;
-        }
-        // 换行后需要重新计算高度
-        registerTimeout(() => calculateTextareaHeight(), 0);
-      } else {
-        // Enter: 执行搜索
-        event.preventDefault();
-        const value = (searchValue || textareaRef.current?.value || '').trim();
-        // 空查询不搜索——旧版 fallback 'yitab fast' 是调试残留
-        if (!value) return;
-        runSearch(value);
-      }
-    }
+    const action = getSearchEnterAction({
+      key: event.key,
+      shiftKey: event.shiftKey,
+      isComposing: event.nativeEvent?.isComposing,
+      keyCode: event.nativeEvent?.keyCode,
+    }, multilineEnabled);
+    if (action === 'none' || action === 'newline') return;
+    event.preventDefault();
+    if (action !== 'search') return;
+    const value = (textareaRef.current?.value || searchValue).trim();
+    if (value) runSearch(value);
   }, [
     searchValue,
     runSearch,
-    calculateTextareaHeight,
     multilineEnabled,
-    registerTimeout,
     textareaRef,
   ]);
 

@@ -133,14 +133,16 @@ export const buildPresetCSS = (tokens) => {
 .settingsCard .modalHeader {
   border-bottom-color: ${divider};
 }
-.searchBar input[type='text'] {
+#center .searchBar {
   background: ${search.background};
   border: 1px solid ${search.border};
   box-shadow: ${search.shadow};
   border-radius: ${radius}px;
+}
+#center .searchBar textarea.searchTextarea {
   color: ${normalized.textColor};
 }
-.searchBar input[type='text']::placeholder {
+#center .searchBar textarea.searchTextarea::placeholder {
   color: ${placeholder};
 }
 .searchDropdown {
@@ -190,4 +192,3 @@ export const buildPreviewStyle = (tokens) => ({
     0.8,
   )})`,
 });
-
