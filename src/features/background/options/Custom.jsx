@@ -263,14 +263,6 @@ const CustomSettings = memo(() => {
                     'modals.main.settings.sections.background.source.drop_to_upload',
                   )}
                 </h3>
-                <p>
-                  {variables.getMessage(
-                    'modals.main.settings.sections.background.source.formats',
-                    {
-                      list: 'jpeg, png, webp, webm, gif, mp4, webm, ogg',
-                    },
-                  )}
-                </p>
               </div>
             </Button>
           )}

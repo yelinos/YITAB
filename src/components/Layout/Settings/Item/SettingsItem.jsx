@@ -7,12 +7,11 @@ function Row({ final, inactive, className, children, ...props }) {
   return <ControlLabelContext.Provider value={labelId}><div className={classes} {...props}>{children}</div></ControlLabelContext.Provider>;
 }
 
-function Content(props) {
+function Content({ title }) {
   const labelId = useContext(ControlLabelContext);
   return (
     <div className="content">
-      <span className="title" id={labelId}>{props.title}</span>
-      {props.subtitle ? <span className="subtitle">{props.subtitle}</span> : null}
+      <span className="title" id={labelId}>{title}</span>
     </div>
   );
 }

@@ -69,7 +69,6 @@ function CapsuleDropdown({ icon: Icon, label, options, value, onChange, ariaLabe
 }
 
 function ModalTopBar({ onClose }) {
-  const title = variables.getMessage('modals.main.navbar.settings');
   const [showReminder, setShowReminder] = useState(false);
   const [currentLang, setCurrentLang] = useState(localStorage.get('language') || 'en_GB');
   const [currentTheme, setCurrentTheme] = useState(localStorage.get('theme') || 'auto');
@@ -143,11 +142,6 @@ function ModalTopBar({ onClose }) {
   return (
     <div className="modalTopBar">
       <div className="topBarLeft">
-        <div className="breadcrumbs">
-          <span className="breadcrumb-segment">
-            <span className="breadcrumb-item breadcrumb-current">{title}</span>
-          </span>
-        </div>
         <CapsuleDropdown
           icon={MdLanguage}
           label={currentLangLabel.length > 4 ? currentLangLabel.substring(0, 2).toUpperCase() : currentLangLabel}

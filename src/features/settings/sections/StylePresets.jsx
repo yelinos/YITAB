@@ -72,7 +72,6 @@ function StylePresets({ onBack, compactHeader = false }) {
     return {
       id: 'legacy-custom',
       name: variables.getMessage('modals.main.settings.sections.presets.legacy'),
-      description: variables.getMessage('modals.main.settings.sections.presets.legacy_desc'),
       rawCss: css,
       source: 'legacy',
       preview: {
@@ -86,7 +85,6 @@ function StylePresets({ onBack, compactHeader = false }) {
     const builtins = BUILTIN_PRESETS.map((preset) => ({
       ...preset,
       name: variables.getMessage(preset.nameKey),
-      description: variables.getMessage(preset.descriptionKey),
       source: 'builtin',
     }));
     const legacy = legacyPreset ? [legacyPreset] : [];
@@ -317,10 +315,6 @@ function StylePresets({ onBack, compactHeader = false }) {
           onClick={exportPresets}
         />
       </Header>
-
-      <div className="presetNote">
-        {variables.getMessage('modals.main.settings.sections.presets.subtitle')}
-      </div>
 
       <div className="presetGrid">
         {presets.map((preset) => (

@@ -61,9 +61,8 @@
 }
 
 @container (max-width: 360px) {
-  #modal .modalTopBar .breadcrumbs { display: none; }
   :root[data-ui-preset='endfield'] #modal .settings-sidebar {
-    .sidebar-item::after, h3::after { display: none !important; }
+    .sidebar-item::after { display: none !important; }
   }
 }
 

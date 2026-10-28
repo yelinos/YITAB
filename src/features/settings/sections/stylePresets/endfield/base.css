@@ -68,7 +68,6 @@ body {
 .settings-slider-value,
 .settings-slider-select,
 .presetName,
-.presetDescription,
 kbd {
   font-family: var(--endfield-mono) !important;
   letter-spacing: 1px !important;

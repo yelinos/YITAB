@@ -143,19 +143,10 @@
         h3 {
             font-size: 1.1rem;
             font-weight: 600;
-            margin-bottom: 4px;
+            margin: 0;
 
             @include themed {
                 color: t($color);
-            }
-        }
-
-        p {
-            font-size: 0.9rem;
-            opacity: 0.8;
-
-            @include themed {
-                color: t($sub-color);
             }
         }
     }

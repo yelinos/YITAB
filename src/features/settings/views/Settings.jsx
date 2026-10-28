@@ -42,7 +42,6 @@ const SETTINGS_NAV = [
       {
         id: 'appearance-background',
         label: 'modals.main.settings.sections.background.title',
-        description: 'modals.main.settings.sections.background.manage_subtitle',
         icon: MdImage,
         component: BackgroundOptions,
       },
@@ -65,14 +64,12 @@ const SETTINGS_NAV = [
       {
         id: 'search-engines',
         label: 'modals.main.settings.sections.search.engines_title',
-        description: 'modals.main.settings.sections.search.engines_subtitle',
         icon: MdPublic,
         component: SearchEnginesOptions,
       },
       {
         id: 'search-style',
         label: 'modals.main.settings.sections.search.style_title',
-        description: 'modals.main.settings.sections.search.style_subtitle',
         icon: MdFormatPaint,
         component: SearchStyleOptions,
       },
@@ -88,14 +85,12 @@ const SETTINGS_NAV = [
       {
         id: 'icons-widgets',
         label: 'modals.main.settings.sections.icons.widgets_title',
-        description: 'modals.main.settings.sections.icons.widgets_subtitle',
         icon: MdWidgets,
         component: DesktopWidgetsOptions,
       },
       {
         id: 'icons-style',
         label: 'modals.main.settings.sections.icons.style_title',
-        description: 'modals.main.settings.sections.icons.style_subtitle',
         icon: MdFormatPaint,
         component: IconsStyleOptions,
       },
@@ -111,7 +106,6 @@ const SETTINGS_NAV = [
       {
         id: 'advanced-presets',
         label: 'modals.main.settings.sections.presets.title',
-        description: 'modals.main.settings.sections.presets.subtitle',
         icon: MdStyle,
         component: StylePresets,
         props: { compactHeader: true },

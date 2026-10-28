@@ -4,8 +4,7 @@ import variables from 'config/variables';
 
 function SettingsSidebar({ activeCategory, onSelectCategory, categories }) {
   return (
-    <aside className="settings-sidebar">
-      <h3>{variables.getMessage('modals.main.navbar.settings')}</h3>
+    <aside className="settings-sidebar" aria-label={variables.getMessage('modals.main.navbar.settings')}>
       <div className="sidebar-scroll">
         {categories.map((cat) => {
           const Icon = cat.icon;

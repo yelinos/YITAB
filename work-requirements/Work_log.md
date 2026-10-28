@@ -865,3 +865,27 @@ commit 信息:
 - `refactor: 清理未使用模块和冗余代码`
 - 分支: `codex/ui-fixes-remove-animation-settings`
 - 本条工作日志与代码一并提交。
+
+完成时间: 2026-10-28
+用户原任务:
+- 把搜索栏上面的“搜索”灰字和设置页面左上角的“设置”二字删掉。
+- 修复语言选择按钮、主题选择按钮的下拉菜单未与按钮左对齐的问题。
+- 完全删除设置页面每个选项的说明性小字，然后提交代码。
+
+主要变更:
+- `src/features/search/Search.jsx`、`src/components/Elements/MainModal/`、`src/features/settings/components/SettingsSidebar.jsx`: 移除搜索占位文字及重复设置标题，保留无障碍名称；语言和主题菜单改为左对齐，展开动画以左上角为基点。
+- `src/components/Layout/Settings/`、各 feature 的 `options/`、`src/features/settings/sections/`: 删除设置行副标题接口及调用、预设卡片描述、尺寸提示和上传格式说明；保留名称、数值、控件及错误/禁用/确认反馈。
+- 设置布局、搜索样式、背景颜色与终末地预设样式: 清理已无对应节点的规则及标题占位，保持各预设的外观。
+- `project-design/MODULE_DESIGN.md`: 同步标题、菜单定位与设置项展示接口说明。
+
+验证:
+- 工作区 lint 无警告，55 项测试通过，构建成功。
+- 主项目同步后 lint 与构建通过；已核对 Chrome/Firefox 产物中菜单的左对齐和动画基点，以及说明节点及专用样式的移除。
+- `git diff --check` 通过；改动源码均未超过 600 行。
+
+备注: 已同步到主项目并更新实际加载的扩展构建目录；未做 Edge 手动点验。无新增依赖，临时脚本、依赖链接和构建产物不纳入提交；按对话请求执行，未修改任务清单。
+
+commit 信息:
+- `fix(settings): 精简设置文案并修正下拉菜单对齐`
+- 分支: `codex/ui-fixes-remove-animation-settings`
+- 本条工作日志与代码一并提交。

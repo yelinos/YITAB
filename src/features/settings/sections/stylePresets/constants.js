@@ -53,7 +53,6 @@ export const BUILTIN_PRESETS = [
   {
     id: 'default',
     nameKey: 'modals.main.settings.sections.presets.builtins.default',
-    descriptionKey: 'modals.main.settings.sections.presets.builtins.default_desc',
     tokens: null,
     preview: {
       background: 'linear-gradient(135deg, #f1f3f6, #e5e7eb)',
@@ -63,7 +62,6 @@ export const BUILTIN_PRESETS = [
   {
     id: 'endfield',
     nameKey: 'modals.main.settings.sections.presets.builtins.endfield',
-    descriptionKey: 'modals.main.settings.sections.presets.builtins.endfield_desc',
     tokens: null,
     rawCss: endfieldCss,
     preview: {

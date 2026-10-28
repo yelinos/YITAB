@@ -1,5 +1,5 @@
 /* ==============================================================
- * 设置页面 · 顶栏 / 面包屑 / Capsule / Segmented / Animation
+ * 设置页面 · 顶栏 / Capsule / Segmented / Animation
  * ============================================================ */
 .topBarLeft,
 .topBarCenter,
@@ -7,26 +7,6 @@
 .topbarbuttons {
   color: var(--endfield-ink) !important;
   background: transparent !important;
-}
-
-.breadcrumbs,
-.breadcrumb-segment {
-  color: var(--endfield-ink-faint) !important;
-  font-family: var(--endfield-mono) !important;
-  letter-spacing: 1.5px !important;
-  text-transform: uppercase;
-  font-size: 10px !important;
-}
-.breadcrumb-item {
-  color: var(--endfield-ink-faint) !important;
-  transition: color 0.15s ease;
-}
-.breadcrumb-item:hover {
-  color: var(--endfield-accent) !important;
-}
-.breadcrumb-current {
-  color: var(--endfield-ink) !important;
-  font-weight: 700 !important;
 }
 
 /* Capsule 下拉 */
@@ -123,11 +103,6 @@
   border-radius: 0 !important;
   clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px) !important;
 }
-.search-size-toggle-hint {
-  color: var(--endfield-ink-faint) !important;
-  font-family: var(--endfield-mono) !important;
-  letter-spacing: 0.5px !important;
-}
 .search-style-sliders-container {
   gap: 10px !important;
 }
@@ -160,10 +135,6 @@
   text-transform: uppercase;
   font-weight: 700 !important;
 }
-.search-preset-desc {
-  color: var(--endfield-ink-faint) !important;
-  letter-spacing: 0.3px !important;
-}
 .search-preset-check {
   color: var(--endfield-accent) !important;
 }
@@ -181,7 +152,6 @@
   font-weight: 600 !important;
   letter-spacing: 0.5px !important;
 }
-#modal .content .subtitle,
 #modal .subtitle {
   color: var(--endfield-ink-faint) !important;
   letter-spacing: 0.3px !important;

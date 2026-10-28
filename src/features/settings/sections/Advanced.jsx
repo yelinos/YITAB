@@ -24,7 +24,6 @@ const DataSection = ({ onOpenResetModal, final = true }) =>
     <Row final={final}>
       <Content
         title={variables.getMessage('modals.main.settings.sections.advanced.data')}
-        subtitle={variables.getMessage('modals.main.settings.sections.advanced.data_description')}
       />
       <div className="resetDataButtonsLayout">
         <Button

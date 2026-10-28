@@ -7,7 +7,6 @@ import { Button } from 'components/Elements';
  */
 const PositionEditRow = ({
   title,
-  subtitle,
   editLabel,
   resetLabel,
   onEdit,
@@ -15,7 +14,7 @@ const PositionEditRow = ({
   final = false,
 }) => (
   <Row final={final}>
-    <Content title={title} subtitle={subtitle} />
+    <Content title={title} />
     <Action>
       <Button type="settings" label={editLabel} onClick={onEdit} />
       <Button type="secondary" label={resetLabel} onClick={onReset} />

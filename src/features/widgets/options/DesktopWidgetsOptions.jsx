@@ -134,10 +134,6 @@ const DesktopWidgetsOptions = ({ final = true }) => {
       <Row className="settings-row-widget">
         <Content
           title={variables.getMessage(`${WIDGETS_SETTINGS}.time_title`) || '时间小组件'}
-          subtitle={
-            variables.getMessage(`${WIDGETS_SETTINGS}.time_subtitle`) ||
-            '在桌面显示时间与日期'
-          }
         />
         <Action>
           <div className="widget-settings-stack">
@@ -164,10 +160,6 @@ const DesktopWidgetsOptions = ({ final = true }) => {
       <Row className="settings-row-widget">
         <Content
           title={variables.getMessage(`${WIDGETS_SETTINGS}.weather_title`) || '天气小组件'}
-          subtitle={
-            variables.getMessage(`${WIDGETS_SETTINGS}.weather_subtitle`) ||
-            '显示当前位置天气与概览信息'
-          }
         />
         <Action>
           <div className="widget-settings-stack">
@@ -193,10 +185,6 @@ const DesktopWidgetsOptions = ({ final = true }) => {
       <Row final={final}>
         <Content
           title={variables.getMessage(`${WIDGETS_SETTINGS}.layout_title`) || '摆放小组件'}
-          subtitle={
-            variables.getMessage(`${WIDGETS_SETTINGS}.layout_subtitle`) ||
-            '拖拽移动小组件；尺寸通过预设切换，小组件不会与搜索栏重叠，放入图标区域时图标会自动避让'
-          }
         />
         <Action>
           <Button

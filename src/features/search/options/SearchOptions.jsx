@@ -53,10 +53,6 @@ const SearchEngineLayoutOptionsInternal = ({ final = false, mode }) => {
           variables.getMessage(`${SEARCH_SECTION}.search_engine_layout`) ||
           'Search engine list layout'
         }
-        subtitle={
-          variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_subtitle`) ||
-          'Choose a horizontal or vertical layout for the search engine list'
-        }
       />
       <Action>
         <Dropdown
@@ -102,10 +98,6 @@ const SearchPositionOptions = ({ final = false }) => (
   <PositionEditRow
     final={final}
     title={variables.getMessage(`${SEARCH_SECTION}.settings_title`) || '搜索栏设置'}
-    subtitle={
-      variables.getMessage(`${SEARCH_SECTION}.settings_subtitle`) ||
-      '调整搜索栏的位置和大小'
-    }
     editLabel={variables.getMessage(`${SEARCH_SECTION}.position_action`) || 'Set position'}
     resetLabel={variables.getMessage(`${SEARCH_SECTION}.position_reset`) || 'Reset'}
     onEdit={startPositionEdit}
@@ -117,7 +109,6 @@ const SearchVisibilityOptions = ({ final = true }) => (
   <Row final={final}>
     <Content
       title={variables.getMessage(`${SEARCH_SECTION}.visibility`) || '显示搜索栏'}
-      subtitle={variables.getMessage(`${SEARCH_SECTION}.visibility_subtitle`) || '控制搜索栏是否在主页面显示'}
     />
     <Action>
       <Switch
@@ -132,7 +123,6 @@ const SearchMultilineOptions = ({ final = true }) => (
   <Row final={final}>
     <Content
       title={variables.getMessage(`${SEARCH_SECTION}.multiline`) || '多行输入模式'}
-      subtitle={variables.getMessage(`${SEARCH_SECTION}.multiline_subtitle`) || '允许搜索框自动扩展以支持多行输入 (Shift+Enter 换行)'}
     />
     <Action>
       <Switch
@@ -155,19 +145,11 @@ const SearchOptions = ({ showHeader = true, hideTitle = false, onOpenSearchEngin
     <SearchBarShell showHeader={showHeader} hideTitle={hideTitle}>
       <SettingsEntryRow
         title={variables.getMessage(`${SEARCH_SECTION}.engines_title`) || '搜索引擎设置'}
-        subtitle={
-          variables.getMessage(`${SEARCH_SECTION}.engines_subtitle`) ||
-          '选择网页、图片与翻译使用的搜索引擎'
-        }
         actionLabel={variables.getMessage(`${SEARCH_SECTION}.engines_action`) || 'Open'}
         onOpen={onOpenSearchEngines}
       />
       <SettingsEntryRow
         title={variables.getMessage(`${SEARCH_SECTION}.style_title`) || '搜索栏样式'}
-        subtitle={
-          variables.getMessage(`${SEARCH_SECTION}.style_subtitle`) ||
-          '调整搜索栏的外观、透明度和圆角'
-        }
         actionLabel={variables.getMessage(`${SEARCH_SECTION}.style_action`) || 'Open'}
         onOpen={onOpenSearchStyle}
       />

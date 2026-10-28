@@ -32,7 +32,6 @@ function PresetCard({
       </div>
       <div className="presetMeta">
         <span className="presetName">{preset.name}</span>
-        {preset.description ? <span className="presetDescription">{preset.description}</span> : null}
       </div>
       <div className="presetActions">
         <Button variant="primary"

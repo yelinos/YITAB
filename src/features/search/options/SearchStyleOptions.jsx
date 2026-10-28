@@ -25,79 +25,65 @@ const SEARCH_PRESETS = [
   {
     id: 'default',
     nameKey: `${SEARCH_SECTION}.style.presets.default`,
-    descriptionKey: `${SEARCH_SECTION}.style.presets.default_desc`,
     name: '默认',
     opacity: 70,
     blur: 40,
     radius: 100,
-    description: '经典毛玻璃风格',
     // 扩展样式属性
     accentColor: '#0FB9B1',
   },
   {
     id: 'geometric',
     nameKey: `${SEARCH_SECTION}.style.presets.geometric`,
-    descriptionKey: `${SEARCH_SECTION}.style.presets.geometric_desc`,
     name: '几何',
     opacity: 88,
     blur: 15,
     radius: 8,
-    description: '硬朗直角 · 科技感',
     accentColor: '#00D4AA',
   },
   {
     id: 'aurora',
     nameKey: `${SEARCH_SECTION}.style.presets.aurora`,
-    descriptionKey: `${SEARCH_SECTION}.style.presets.aurora_desc`,
     name: '极光',
     opacity: 45,
     blur: 50,
     radius: 100,
-    description: '梦幻流光 · 渐变动效',
     accentColor: '#A855F7',
   },
   {
     id: 'neon',
     nameKey: `${SEARCH_SECTION}.style.presets.neon`,
-    descriptionKey: `${SEARCH_SECTION}.style.presets.neon_desc`,
     name: '霓虹',
     opacity: 25,
     blur: 30,
     radius: 100,
-    description: '赛博朋克 · 发光边框',
     accentColor: '#FF00FF',
   },
   {
     id: 'candy',
     nameKey: `${SEARCH_SECTION}.style.presets.candy`,
-    descriptionKey: `${SEARCH_SECTION}.style.presets.candy_desc`,
     name: '糖果',
     opacity: 80,
     blur: 45,
     radius: 100,
-    description: '甜美可爱 · 弹跳动画',
     accentColor: '#FF6B9D',
   },
   {
     id: 'minimal',
     nameKey: `${SEARCH_SECTION}.style.presets.minimal`,
-    descriptionKey: `${SEARCH_SECTION}.style.presets.minimal_desc`,
     name: '极简',
     opacity: 98,
     blur: 5,
     radius: 6,
-    description: '纯净简约 · 细线边框',
     accentColor: '#333333',
   },
   {
     id: 'endfield',
     nameKey: `${SEARCH_SECTION}.style.presets.endfield`,
-    descriptionKey: `${SEARCH_SECTION}.style.presets.endfield_desc`,
     name: '终末地',
     opacity: 96,
     blur: 14,
     radius: 0,
-    description: '工业纸感 · 锐利切角 · 单点暖橙',
     accentColor: '#f26419',
   },
 ];
@@ -179,7 +165,6 @@ const SearchStyleOptions = memo(() => {
                   <span className="search-preset-name">
                     {variables.getMessage(preset.nameKey) || preset.name}
                   </span>
-                  <span className="search-preset-desc">{variables.getMessage(preset.descriptionKey) || preset.description}</span>
                 </div>
                 {isActive && (
                   <div className="search-preset-check">
@@ -249,9 +234,6 @@ const SearchStyleOptions = memo(() => {
           <div className="search-size-toggle-content">
             <span className="search-size-toggle-title">
               {variables.getMessage(`${SEARCH_SECTION}.style.size_section`) || '尺寸调节'}
-            </span>
-            <span className="search-size-toggle-hint">
-              {variables.getMessage(`${SEARCH_SECTION}.style.size_hint`) || '调整搜索栏的高度和长度'}
             </span>
           </div>
           <div className={`search-size-toggle-icon ${showSizeOptions ? 'expanded' : ''}`}>

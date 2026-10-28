@@ -288,16 +288,6 @@ input[type='checkbox'],
   text-transform: uppercase;
   font-size: 0.9rem !important;
 }
-.presetDescription {
-  color: var(--endfield-ink-faint) !important;
-  letter-spacing: 0.5px !important;
-  font-size: 0.75rem !important;
-}
-.presetNote {
-  color: var(--endfield-ink-faint) !important;
-  letter-spacing: 0.5px !important;
-  margin-bottom: 14px !important;
-}
 .presetActionButton {
   background: var(--endfield-surface-hi) !important;
   border: 1px solid var(--endfield-line-mid) !important;

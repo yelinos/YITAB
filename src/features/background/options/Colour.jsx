@@ -16,17 +16,14 @@ const COLOUR_MODE_OPTIONS = [
   {
     key: 'custom',
     label: 'modals.main.settings.sections.background.colour.mode.custom',
-    description: 'modals.main.settings.sections.background.colour.mode.custom_desc',
   },
   {
     key: 'random_colour',
     label: 'modals.main.settings.sections.background.colour.mode.random',
-    description: 'modals.main.settings.sections.background.colour.mode.random_desc',
   },
   {
     key: 'random_gradient',
     label: 'modals.main.settings.sections.background.colour.mode.gradient',
-    description: 'modals.main.settings.sections.background.colour.mode.gradient_desc',
   },
 ];
 
@@ -97,9 +94,6 @@ const ColourOptions = () => {
       <Row final={colourMode !== 'custom'} className="colourModeRow">
         <Content
           title={variables.getMessage('modals.main.settings.sections.background.colour.title')}
-          subtitle={variables.getMessage(
-            'modals.main.settings.sections.background.colour.subtitle',
-          )}
         />
         <Action>
           <div className="colourModeControls">
@@ -112,7 +106,6 @@ const ColourOptions = () => {
             >
               {COLOUR_MODE_OPTIONS.map((option) => {
                 const label = variables.getMessage(option.label);
-                const description = variables.getMessage(option.description);
                 const isActive = colourMode === option.key;
                 const previewStyle =
                   option.key === 'custom' ? { '--colour-preview': colour } : undefined;
@@ -131,7 +124,6 @@ const ColourOptions = () => {
                     />
                     <span className="colourModeText">
                       <span className="colourModeLabel">{label}</span>
-                      <span className="colourModeDescription">{description}</span>
                     </span>
                   </Button>
                 );
@@ -145,9 +137,6 @@ const ColourOptions = () => {
           <Content
             title={variables.getMessage(
               'modals.main.settings.sections.background.source.custom_colour',
-            )}
-            subtitle={variables.getMessage(
-              'modals.main.settings.sections.background.colour.picker.subtitle',
             )}
           />
           <Action>

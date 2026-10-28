@@ -17,7 +17,6 @@ const ENGINE_MODES = [
     labelKey: 'widgets.search_type.web',
     settingKey: 'searchEngine',
     titleKey: `${SEARCH_SECTION}.web_engine`,
-    subtitleKey: `${SEARCH_SECTION}.web_engine_subtitle`,
   },
   {
     id: 'images',
@@ -25,7 +24,6 @@ const ENGINE_MODES = [
     labelKey: 'widgets.search_type.images',
     settingKey: 'imageEngine',
     titleKey: `${SEARCH_SECTION}.image_engine`,
-    subtitleKey: `${SEARCH_SECTION}.image_engine_subtitle`,
   },
   {
     id: 'translate',
@@ -33,7 +31,6 @@ const ENGINE_MODES = [
     labelKey: 'widgets.search_type.translate',
     settingKey: 'translateEngine',
     titleKey: `${SEARCH_SECTION}.translate_engine`,
-    subtitleKey: `${SEARCH_SECTION}.translate_engine_subtitle`,
   },
 ];
 
@@ -55,7 +52,6 @@ const SearchEnginesOptions = memo(() => {
         <Row final={true}>
           <Content
             title={variables.getMessage(currentMode.titleKey)}
-            subtitle={variables.getMessage(currentMode.subtitleKey)}
           />
           <Action>
             <Dropdown

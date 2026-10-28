@@ -42,7 +42,6 @@ const OnlineSettings = () => {
       <Row>
         <Content
           title={variables.getMessage('modals.main.settings.sections.background.online.provider')}
-          subtitle={variables.getMessage('modals.main.settings.sections.background.online.subtitle')}
         />
         <Action>
           <span style={{ fontWeight: 600 }}>Bing</span>

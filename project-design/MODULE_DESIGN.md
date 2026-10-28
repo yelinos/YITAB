@@ -53,6 +53,7 @@
 
 - 模块职责:
   - 渲染搜索栏 UI 与模式切换(网页/图片/翻译)。
+  - 输入框留空时不显示“搜索”占位文字；输入框与提交按钮仍通过 ARIA 名称标识用途。
   - 管理搜索引擎配置、尺寸、位置与样式设置。
   - 支持图片上传与搜索引擎下拉;上传流程在成功、失败和卸载路径统一清理状态,错误通过全局 Toast 事件反馈。
   - 搜索栏宽度与多行扩展高度按主屏幕缩放 × 搜索栏缩放换算视口边界；缩放、窗口尺寸和位置变化后重新测量。临时缩小视口只限制显示宽度，不覆盖保存的宽度偏好。
@@ -187,7 +188,9 @@
   - 提供设置入口与弹窗主体。
   - 高级设置保留样式预设与数据管理，移除动画自定义入口、子页面及其专用样式和翻译文案。
   - 组织各类设置分区(外观、背景、搜索、图标、小组件等)。
-  - 顶栏把语言/主题/关闭动作与分段选择分为两行；选择保持横排，极窄面板可横向滚动。隐藏的刷新提醒不占用空间。主题/语言菜单内 Escape 只关闭菜单并恢复触发按钮焦点。
+  - 设置项只呈现名称、当前值和操作控件；移除各级页面的说明副标题、预设卡片描述、尺寸提示和上传格式说明，不保留空白占位。输入错误、禁用状态及重置确认等必要反馈继续显示。
+  - 顶栏把语言/主题/关闭动作与分段选择分为两行；选择保持横排，极窄面板可横向滚动。隐藏的刷新提醒不占用空间。主题/语言菜单与各自触发按钮左对齐，展开动画以左上角为基点；菜单内 Escape 只关闭菜单并恢复触发按钮焦点。
+  - 顶栏和侧栏不再显示重复的“设置”标题及其占位；弹窗和侧栏保留无障碍名称，侧栏从分类入口开始排列。
   - `scss/ui/_responsive.scss` 按实际内容容器宽度调整布局，拖动面板和设置缩放均生效：440px 以下表单上下排列，小组件的复杂选项在 650px 以下使用全宽；滑杆允许收缩，标题与数值可换行；侧栏文字不拆成单个汉字，终末地在极窄面板隐藏英文副标签。背景缩略图使用自适应列宽，键盘聚焦时显示删除动作。
   - 侧边栏切换通过内容容器滚动定位,避免跳转到底部。
   - 滚动选中状态直接比较分区相对滚动容器顶部的屏幕坐标，进入顶部 50px 区域后切换高亮，不重复叠加滚动距离。
@@ -226,7 +229,7 @@
     - `background-options.css` — 背景选项(Colour/Custom/Online/Video)
     - `icons-desktop.css` — 图标桌面(卡片/文件夹/收藏/图标样式页)
     - `widgets-detail.css` — 桌面小组件 shape/size 变体 + 天气详情面板
-    - `settings-topbar.css` — 设置页顶栏/面包屑/Capsule/Segmented/动画 + 错误边界 + 预设补充 + 圆角兜底
+    - `settings-topbar.css` — 设置页顶栏/Capsule/Segmented/动画 + 错误边界 + 预设补充 + 圆角兜底
     - `search-preset-lock.css` — 搜索栏·锁死 searchPreset-* 预设装饰
     - `searchbar-core.css` — 终末地搜索栏·核心(容器/输入/引擎按钮/类型切换)
     - `searchbar-aux.css` — 终末地搜索栏·辅助(外层容器/引擎下拉/上传预览/位置工具栏/动画禁用)
@@ -240,7 +243,7 @@
   - 提供统一的表单控件、弹窗、提示与布局组件。
   - 供各功能模块复用,避免重复实现。
 - 关键组件:
-  - `components/Layout/Settings` 提供设置页面的布局骨架:`Header` 与 `Item(Row/Content/Action)` 为基础件;`SectionShell`(分区外壳,按需渲染标题)替代各分区复制的 `showHeader ? <Header/> : null` 样板;`SettingsEntryRow`(标题/副标题 + settings 按钮的"进入子页面"入口行,此前同样 JSX 复制 8 份);`PositionEditRow`("编辑位置/重置布局"入口行,搜索/图标/小组件共用,编辑态经 `settings/editMode.js:startFeatureEdit` 处理);`SettingsCardList`(统一 `settingsCard settings-section` 容器与 `--card-index` 变量)。
+  - `components/Layout/Settings` 提供设置页面的布局骨架:`Header` 与 `Item(Row/Content/Action)` 为基础件，`Content` 仅接收标题并保留控件关联的无障碍标签;`SectionShell`(分区外壳,按需渲染标题)替代各分区复制的 `showHeader ? <Header/> : null` 样板;`SettingsEntryRow`(标题 + settings 按钮的"进入子页面"入口行,此前同样 JSX 复制 8 份);`PositionEditRow`("编辑位置/重置布局"入口行,搜索/图标/小组件共用,编辑态经 `settings/editMode.js:startFeatureEdit` 处理);`SettingsCardList`(统一 `settingsCard settings-section` 容器与 `--card-index` 变量)。
   - `Elements/Button` 的 `variant` 统一 `primary/secondary/ghost/danger/icon/option/optionCard` 外观，`size` 为 `normal/small/large`。旧外观 `type` 保持兼容，原生 `button/submit/reset` 完整透传，默认 `button`；支持 children、className、ARIA、键盘事件和 ref。禁用链接移除 href 与点击处理；新窗口链接默认带 `noopener noreferrer`。
   - `Elements/TextField` 通过 `as` 提供原生 input/textarea/select，保留受控值、ref、输入法和原生事件，无额外 DOM 包装。`contextual` 外观用于业务专属的搜索输入/文件上传/桌面图标，保留几何和预设装饰；公共交互动作使用标准 variant。
   - 公共 Dropdown 的独立标签显示在输入上方，以 `labelId` 关联；无独立标签时使用设置行标题，不创建空标签或轮廓缺口。菜单颜色与当前预设一致，窄容器内控件可收缩。

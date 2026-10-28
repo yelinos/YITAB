@@ -432,7 +432,6 @@ function Search() {
                 <div className={`searchInputWrap ${searchMode === 'images' ? 'searchInputWrapWithCamera' : ''}${isMultiline ? ' searchInputWrapMultiline' : ''}`}>
                   <TextField as="textarea" variant="contextual"
                     ref={textareaRef}
-                    placeholder={variables.getMessage('widgets.search')}
                     id="searchtext"
                     className="searchInput searchTextarea"
                     value={searchValue}

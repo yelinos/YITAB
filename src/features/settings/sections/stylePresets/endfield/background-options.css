@@ -35,9 +35,6 @@
 .colourModeCard.active .colourModeLabel {
   color: var(--endfield-accent) !important;
 }
-.colourModeCard.active .colourModeDescription {
-  color: var(--endfield-ink-dim) !important;
-}
 .colourModePreview {
   border: 1px solid var(--endfield-line-mid) !important;
   border-radius: 0 !important;
@@ -52,11 +49,6 @@
   font-weight: 700 !important;
   text-transform: uppercase;
 }
-.colourModeDescription {
-  color: var(--endfield-ink-faint) !important;
-  letter-spacing: 0.3px !important;
-}
-
 /* 颜色选择器面板 */
 .colourPickerPanel {
   background: var(--endfield-surface-hi) !important;

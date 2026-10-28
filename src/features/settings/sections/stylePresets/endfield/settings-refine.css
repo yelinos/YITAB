@@ -5,7 +5,6 @@
  * - 侧栏升级为「icon + 中文 + 英文副标签」双行结构
  * - 选中项加左上黄色切角 + 黄左条 + 黑主文字
  * - 底部加「ARKNIGHTS ENDFIELD」品牌水印
- * - 顶栏标题加英文副标「0—SETTINGS」
  * 本段通过更高特异性覆盖文件前置规则
  * ============================================================ */
 
@@ -28,31 +27,6 @@
   border-right: 1px solid var(--endfield-line) !important;
   position: relative !important;
   padding-bottom: 56px !important;
-}
-
-/* -------- 侧栏顶部大标题「设置 / 0—SETTINGS」 -------- */
-.settings-layout .settings-sidebar h3 {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 2px !important;
-  margin: 0 !important;
-  padding: 16px 16px 10px !important;
-  font-family: var(--endfield-sans) !important;
-  font-size: 17px !important;
-  font-weight: 700 !important;
-  letter-spacing: 4px !important;
-  color: var(--endfield-ink) !important;
-  border-bottom: 1px dashed var(--endfield-line-mid) !important;
-  text-transform: none !important;
-}
-.settings-layout .settings-sidebar h3::after {
-  content: '0—SETTINGS' !important;
-  font-family: var(--endfield-mono) !important;
-  font-size: 9px !important;
-  font-weight: 600 !important;
-  letter-spacing: 3px !important;
-  color: var(--endfield-ink-faint) !important;
-  text-transform: uppercase !important;
 }
 
 /* -------- 侧栏导航项:双行(中文主 + 英文副标) -------- */

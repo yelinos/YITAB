@@ -14,7 +14,6 @@ const NewTabOptions = ({ final = false }) => (
   <Row final={final}>
     <Content
       title={variables.getMessage(`${GENERAL_SECTION}.open_in_new_tab`) || '在新标签页中打开搜索结果'}
-      subtitle={variables.getMessage(`${GENERAL_SECTION}.open_in_new_tab_subtitle`) || '搜索时在新标签页中打开结果'}
     />
     <Action>
       <Switch
@@ -30,7 +29,6 @@ const ReverseImageEngineOptions = ({ final = false }) => (
   <Row final={final}>
     <Content
       title={variables.getMessage(`${GENERAL_SECTION}.reverse_image_engine`) || '默认以图搜图引擎'}
-      subtitle={variables.getMessage(`${GENERAL_SECTION}.reverse_image_engine_subtitle`) || '当前图片引擎不支持以图搜图时使用的引擎'}
     />
     <Action>
       <Dropdown
@@ -59,10 +57,6 @@ const SearchEngineMenuLayoutOptions = ({ final = false }) => {
         title={
           variables.getMessage(`${SEARCH_SECTION}.search_engine_layout`) ||
           '搜索引擎菜单布局'
-        }
-        subtitle={
-          variables.getMessage(`${SEARCH_SECTION}.search_engine_layout_subtitle`) ||
-          '设置搜索引擎选择菜单的排列方式'
         }
       />
       <Action>
@@ -95,7 +89,6 @@ const ImageCompressionOptions = ({ final = true }) => (
   <Row final={final}>
     <Content
       title={variables.getMessage(`${GENERAL_SECTION}.compress_image`) || '压缩上传图片'}
-      subtitle={variables.getMessage(`${GENERAL_SECTION}.compress_image_subtitle`) || '以图搜图时自动压缩图片以加快上传速度'}
     />
     <Action>
       <Switch

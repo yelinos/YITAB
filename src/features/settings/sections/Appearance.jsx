@@ -97,9 +97,6 @@ const FontOptions = ({ final = false }) => {
     <Row final={final}>
       <Content
         title={variables.getMessage('modals.main.settings.sections.appearance.font.title')}
-        subtitle={variables.getMessage(
-          'modals.main.settings.sections.appearance.font.description',
-        )}
       />
       <Action>
         <Dropdown
@@ -180,7 +177,6 @@ function AppearanceOptions({ showHeader = true, onOpenBackground = () => {} }) {
       <ScaleOptions />
       <SettingsEntryRow
         title={variables.getMessage('modals.main.settings.sections.background.manage_title')}
-        subtitle={variables.getMessage('modals.main.settings.sections.background.manage_subtitle')}
         actionLabel={variables.getMessage('modals.main.settings.sections.background.manage_action')}
         onOpen={onOpenBackground}
         final={true}
