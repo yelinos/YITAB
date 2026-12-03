@@ -89,6 +89,7 @@ const PaginatedGrid = memo(({
 
   const folderTree = useMemo(() => buildFolderTree(bookmarkIndex), [bookmarkIndex]);
   const allFolderIds = useMemo(() => collectFolderIds(bookmarkIndex), [bookmarkIndex]);
+  const syncedFolderIdsRef = useRef(allFolderIds);
   const currentFolderTitle = useMemo(
     () => resolveFolderTitle({ bookmarkIndex, effectiveFolderId, isDesktop }),
     [bookmarkIndex, effectiveFolderId, isDesktop],
@@ -103,6 +104,8 @@ const PaginatedGrid = memo(({
   );
 
   useEffect(() => {
+    if (!folderMenuOpen || syncedFolderIdsRef.current === allFolderIds) return;
+    syncedFolderIdsRef.current = allFolderIds;
     setExpandedFolderIds((previous) => {
       if (previous.size === allFolderIds.length) {
         let same = true;
@@ -118,7 +121,7 @@ const PaginatedGrid = memo(({
       }
       return new Set(allFolderIds);
     });
-  }, [allFolderIds]);
+  }, [allFolderIds, folderMenuOpen]);
 
   const allItems = useMemo(
     () => buildFolderItems({ effectiveFolderNode, isDesktop }),

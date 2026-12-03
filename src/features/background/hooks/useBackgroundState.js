@@ -1,10 +1,11 @@
-import { startTransition, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
+import { initialBackground } from '../../../startup/model';
 
 /**
  * Custom hook for managing background state
  */
 export function useBackgroundState() {
-  const [backgroundData, setBackgroundData] = useState({
+  const [backgroundData, setBackgroundData] = useState(() => initialBackground()?.data || {
     url: '',
     style: '',
     type: '',
@@ -13,28 +14,24 @@ export function useBackgroundState() {
   });
 
   const updateBackground = useCallback((newData) => {
-    startTransition(() => {
-      setBackgroundData((prev) => {
-        const next = { ...prev, ...newData };
-        if ('photoInfo' in newData) {
-          next.photoInfo = newData.photoInfo || {};
-        } else {
-          next.photoInfo = prev.photoInfo;
-        }
-        return next;
-      });
+    setBackgroundData((prev) => {
+      const next = { ...prev, ...newData };
+      if ('photoInfo' in newData) {
+        next.photoInfo = newData.photoInfo || {};
+      } else {
+        next.photoInfo = prev.photoInfo;
+      }
+      return next;
     });
   }, []);
 
   const resetBackground = useCallback(() => {
-    startTransition(() => {
-      setBackgroundData({
-        url: '',
-        style: '',
-        type: '',
-        video: false,
-        photoInfo: {},
-      });
+    setBackgroundData({
+      url: '',
+      style: '',
+      type: '',
+      video: false,
+      photoInfo: {},
     });
   }, []);
 

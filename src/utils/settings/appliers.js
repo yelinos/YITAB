@@ -12,8 +12,7 @@ import { runAllMigrations } from './migrations';
 import { settingsStorage } from './settingsStorage';
 import { normalizeScaleSettings } from './normalize';
 import { applyThemeClasses } from './theme';
-import { upgradePresetSearchCss } from './presetCss';
-import { applyPresetUi } from './presetUi';
+import { applyPresetSettings } from './applyPresetSettings';
 
 let pendingNonCriticalHandle = null;
 let pendingFontHandle = null;
@@ -85,18 +84,6 @@ const applyFontSettings = (hotreload) => {
   }, { timeout: 2500 });
 };
 
-const applyCustomCss = () => {
-  const activeId = settingsStorage.get('stylePresetActive') || 'default';
-  const presets = settingsStorage.getObject('stylePresets', []);
-  applyPresetUi(document.documentElement, activeId, presets);
-  const css = upgradePresetSearchCss(
-    settingsStorage.get('customcss'),
-    activeId,
-    presets,
-  );
-  upsertStyleTag('customcss', css || '');
-};
-
 const applyTextBorder = () => {
   const textBorder = settingsStorage.get('textBorder');
   const center = document.getElementById('center');
@@ -120,7 +107,7 @@ function applyNonCriticalSettings(hotreload = false) {
 
   applyTheme();
   applyTextBorder();
-  applyCustomCss();
+  applyPresetSettings(document.documentElement, settingsStorage);
   applyFontSettings(hotreload);
   applyScale();
 }

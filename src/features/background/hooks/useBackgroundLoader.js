@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { getBackgroundData } from '../api/backgroundLoader';
 import { logger } from 'utils/logger';
 import { local as localStorage } from 'utils/storage';
+import { initialBackground } from '../../../startup/model';
 
 /**
  * Hook for loading and refreshing background data
@@ -9,11 +10,25 @@ import { local as localStorage } from 'utils/storage';
 export function useBackgroundLoader(updateBackground, resetBackground) {
   const requestIdRef = useRef(0);
   const mountedRef = useRef(true);
+  const initialRef = useRef(initialBackground());
 
   const loadBackground = useCallback(async () => {
     const requestId = ++requestIdRef.current;
 
     try {
+      if (initialRef.current) {
+        const initial = initialRef.current;
+        initialRef.current = null;
+        if (initialBackground() === initial) {
+          updateBackground(initial.data);
+          localStorage.setObject('currentBackground', initial.data);
+          if (initial.data.type === 'online') {
+            const { consumePreparedOnlineBackground } = await import('../api/onlineBackground');
+            await consumePreparedOnlineBackground(initial.data);
+          }
+          return;
+        }
+      }
       // Check for welcome tab first
       const welcomeTab = localStorage.get('welcomeTab');
       if (welcomeTab) {

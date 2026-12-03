@@ -95,4 +95,13 @@ describe('settings backup schema', () => {
       settings: { theme: 'dark', animUnknownControl: true },
     })).toMatchObject({ ok: false, reason: 'unknown_key', key: 'animUnknownControl' });
   });
+
+  test('excludes startup preview pixels and source revisions from settings backups', () => {
+    const backup = createSettingsBackup({
+      theme: 'dark',
+      backgroundStartupCache: '{"preview":"data:image/jpeg;base64,large"}',
+      backgroundSourceRevision: 'runtime-only',
+    });
+    expect(backup.settings).toEqual({ theme: 'dark' });
+  });
 });

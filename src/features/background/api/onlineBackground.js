@@ -29,7 +29,7 @@ const warmCache = (urls) => {
   pendingImages.length = 0;
 
   if (!urls || !urls.length) return;
-  urls.forEach((url) => {
+  new Set(urls.filter(Boolean)).forEach((url) => {
     const img = new Image();
     img.src = url;
     pendingImages.push(img);
@@ -50,6 +50,7 @@ const buildBackgroundData = (candidate) => {
     photoInfo: {
       credit: candidate.credit || 'Online Source',
       link: candidate.sourceUrl || candidate.url,
+      previewUrl: candidate.thumbUrl || candidate.url,
     },
   };
 };
@@ -81,7 +82,7 @@ const refillBuffer = async () => {
           buffer = getBuffer();
           const nextBuffer = [...buffer.filter(isValidItem), newItem].slice(-BUFFER_SIZE);
           setBuffer(nextBuffer);
-          warmCache([newItem.data.url]);
+          warmCache([newItem.data.url, newItem.data.photoInfo.previewUrl]);
         } else {
           setBuffer(buffer.filter(isValidItem));
         }
@@ -118,6 +119,13 @@ export async function getOnlineBackground() {
     return null;
   }
 }
+
+export function consumePreparedOnlineBackground(data) {
+  setBuffer(getBuffer().filter((item) => item?.data?.url !== data.url));
+  return refillBuffer();
+}
+
+export const prepareOnlineBackground = () => refillBuffer();
 
 export async function getOnlinePreviews() {
   try {

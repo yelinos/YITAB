@@ -4,7 +4,7 @@
  * @description 负责加载核心功能模块,监听设置变化,并管理页面级行为。
  *
  * @responsibilities
- * - 懒加载背景、图标、小组件并按设置显示
+ * - 首屏挂载背景，延后加载图标、小组件并按设置显示
  * - 监听设置刷新事件并同步显示开关
  * - 处理页面缩放手势与可见性变化
  *
@@ -21,6 +21,7 @@
  */
 import { Suspense, lazy, startTransition, useEffect, useState } from 'react';
 import Search from 'features/search/Search';
+import Background from 'features/background/Background';
 import SettingsLauncher from 'features/settings/SettingsLauncher';
 import { initializeDefaultSettings, loadSettings } from 'utils/settings';
 import { readBoolSetting } from 'utils/settings/readers';
@@ -28,8 +29,8 @@ import { requestIdle, cancelIdle } from 'utils/settings/domUtils';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
 import { local as localStorage } from 'utils/storage';
+import { finishStartup } from 'utils/startupPaint';
 
-const Background = lazy(() => import('features/background/Background'));
 const Icons = lazy(() => import('features/icons/Icons'));
 const DesktopWidgets = lazy(() => import('features/widgets/DesktopWidgets'));
 
@@ -101,9 +102,12 @@ const App = () => {
   const [showDesktopWidgets, setShowDesktopWidgets] = useState(
     readBoolSetting('desktopWidgetTime') || readBoolSetting('desktopWidgetWeather'),
   );
-  const [mountBackground, setMountBackground] = useState(false);
   const [mountIcons, setMountIcons] = useState(false);
   const [mountDesktopWidgets, setMountDesktopWidgets] = useState(false);
+
+  useEffect(() => {
+    if (!showBackground) finishStartup();
+  }, [showBackground]);
 
   useEffect(() => {
     const handleWheel = (event) => {
@@ -207,13 +211,6 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    if (showBackground && !mountBackground) {
-      const handle = requestIdle(() => startTransition(() => setMountBackground(true)), { timeout: 1200 });
-      return () => cancelIdle(handle);
-    }
-  }, [mountBackground, showBackground]);
-
-  useEffect(() => {
     if (showIcons && !mountIcons) {
       const handle = requestIdle(() => startTransition(() => setMountIcons(true)), { timeout: 2000 });
       return () => cancelIdle(handle);
@@ -234,11 +231,7 @@ const App = () => {
 
   return (
     <>
-      {showBackground && mountBackground ? (
-        <Suspense fallback={null}>
-          <Background />
-        </Suspense>
-      ) : null}
+      {showBackground ? <Background /> : null}
       <div id="center">
         {showDesktopWidgets && mountDesktopWidgets ? (
           <Suspense fallback={null}>

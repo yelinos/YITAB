@@ -3,7 +3,9 @@ import {
   FILTER_DEFAULTS,
   parseFilterList,
   resolveBrightnessValue,
+  resolveIsDarkTheme,
 } from './backgroundUtils';
+import { imageAppearance } from '../../../startup/appearance';
 
 export function getBackgroundFilterStyle() {
   const blur = localStorage.get('blur') || '0';
@@ -45,44 +47,7 @@ export function getBackgroundFilterStyle() {
  * @returns {string} The filter CSS string (or `none`)
  */
 export function getBackgroundImageFilterStyle() {
-  const blur = Number(localStorage.get('blur') || '0');
-  const storedFilters = localStorage.get('backgroundFilters');
-  const legacyFilter = localStorage.get('backgroundFilter');
-  const legacyAmount = localStorage.get('backgroundFilterAmount') || '100';
-
-  const filters =
-    storedFilters !== null
-      ? parseFilterList(storedFilters)
-      : legacyFilter && legacyFilter !== 'none'
-        ? [legacyFilter]
-        : [];
-  const useLegacyAmount = storedFilters === null;
-  const seen = new Set();
-
-  const parts = [];
-  if (Number.isFinite(blur) && blur > 0) {
-    parts.push(`blur(${blur}px)`);
-  }
-
-  filters.forEach((filter) => {
-    if (!filter || filter === 'none' || seen.has(filter)) {
-      return;
-    }
-    seen.add(filter);
-    const amount = resolveFilterAmount(filter, useLegacyAmount ? legacyAmount : null);
-    if (!Number.isFinite(amount)) {
-      return;
-    }
-
-    const defaultAmount = FILTER_DEFAULTS[filter];
-    if (typeof defaultAmount === 'number' && defaultAmount === amount) {
-      return;
-    }
-
-    parts.push(`${filter}(${amount}%)`);
-  });
-
-  return parts.length ? parts.join(' ') : 'none';
+  return imageAppearance((key) => localStorage.get(key), resolveIsDarkTheme()).filter;
 }
 
 /**
@@ -91,16 +56,9 @@ export function getBackgroundImageFilterStyle() {
  * @returns {Object} Style object with backgroundColor
  */
 export function getBackgroundOverlayStyle() {
-  const brightness = resolveBrightnessValue();
-
-  // Calculate brightness overlay (black overlay for darkening)
-  // brightness 100% = no overlay (opacity 0)
-  // brightness 0% = full black overlay (opacity 1)
-  const brightnessValue = Math.max(0, Math.min(100, parseInt(brightness, 10) || 100));
-  const overlayOpacity = (100 - brightnessValue) / 100;
-
+  const { brightness } = imageAppearance((key) => localStorage.get(key), resolveIsDarkTheme());
   return {
-    backgroundColor: `rgba(0, 0, 0, ${overlayOpacity})`,
+    backgroundColor: `rgba(0, 0, 0, ${1 - brightness})`,
   };
 }
 

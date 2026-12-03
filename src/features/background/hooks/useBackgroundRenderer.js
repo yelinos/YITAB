@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
+import { finishStartup } from 'utils/startupPaint';
+import { initialBackground } from '../../../startup/model';
+import { rememberBackground } from '../../../startup/preview';
 import { generateBlurHashDataUrl } from '../api/blurHash';
 import { getBackgroundFilterStyle, getBackgroundImageFilterStyle, getBackgroundOverlayStyle } from '../api/backgroundFilters';
 
@@ -32,14 +35,7 @@ export function useBackgroundRenderer(backgroundData) {
     const element = document.getElementById('backgroundImage');
     if (!element) return;
 
-    // Ensure the transition overlay exists (create once, re-use on updates).
-    if (!overlayRef.current) {
-      const overlay = document.createElement('div');
-      overlay.id = 'backgroundOverlay';
-      element.parentNode.insertBefore(overlay, element.nextSibling);
-      overlayRef.current = overlay;
-    }
-    const overlay = overlayRef.current;
+    let overlay = overlayRef.current;
 
     // Abort any pending image loads
     if (abortControllerRef.current) {
@@ -57,7 +53,16 @@ export function useBackgroundRenderer(backgroundData) {
       window.clearTimeout(transitionTimeoutRef.current);
       transitionTimeoutRef.current = null;
     }
-    overlay.classList.remove('is-transitioning');
+    overlay?.classList.remove('is-transitioning');
+
+    const clearOverlay = () => {
+      if (!overlay) return;
+      overlay.style.transition = 'none';
+      overlay.style.opacity = '0';
+      overlay.style.backgroundImage = '';
+      overlay.style.transform = 'none';
+      overlay.classList.remove('is-transitioning');
+    };
 
     const applyImageFilter = () => {
       const filter = getBackgroundImageFilterStyle();
@@ -88,18 +93,16 @@ export function useBackgroundRenderer(backgroundData) {
 
       if (backgroundData.url) {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const shouldAnimate = !prefersReducedMotion;
+        const shouldAnimate = hasRenderedRef.current && !prefersReducedMotion;
 
         applyImageFilter();
 
-        if (!shouldAnimate) {
-          element.style.backgroundImage = `url(${backgroundData.url})`;
-          overlay.style.transition = 'none';
-          overlay.style.opacity = '0';
-          overlay.style.backgroundImage = '';
-          overlay.style.transform = 'none';
-          hasRenderedRef.current = true;
-          return;
+        const initial = initialBackground();
+        if (!hasRenderedRef.current && initial?.data.url === backgroundData.url && initial.preview) {
+          element.style.backgroundImage = `url(${JSON.stringify(initial.preview)})`;
+          initial.previewReady.then((ready) => {
+            if (ready && !signal.aborted) finishStartup();
+          });
         }
 
         // Set background color
@@ -108,7 +111,7 @@ export function useBackgroundRenderer(backgroundData) {
         }
 
         // Generate and show blur-hash on first render to provide a fast placeholder
-        if (!hasRenderedRef.current && backgroundData.photoInfo?.blur_hash) {
+        if (!hasRenderedRef.current && !initial?.preview && backgroundData.photoInfo?.blur_hash) {
           const blurHashUrl = generateBlurHashDataUrl(backgroundData.photoInfo.blur_hash, 32, 32);
           if (blurHashUrl && !signal.aborted) {
             element.style.backgroundImage = `url(${blurHashUrl})`;
@@ -119,6 +122,7 @@ export function useBackgroundRenderer(backgroundData) {
         const finalUrl = backgroundData.url;
         const img = new Image();
         img.decoding = 'async';
+        img.fetchPriority = hasRenderedRef.current ? 'auto' : 'high';
         img.src = finalUrl;
 
         try {
@@ -133,7 +137,25 @@ export function useBackgroundRenderer(backgroundData) {
         } catch {
           // decode() can reject for cross-origin images; fallback to swap anyway.
         }
-        if (signal.aborted) return;
+        if (signal.aborted || img.naturalWidth === 0) return;
+
+        // 首张解码后直接呈现，避免从空白底色淡入，也不分配第二张全屏纹理。
+        if (!shouldAnimate) {
+          element.style.backgroundImage = `url(${finalUrl})`;
+          clearOverlay();
+          hasRenderedRef.current = true;
+          finishStartup();
+          rememberBackground({ url: backgroundData.url, type: backgroundData.type, video: backgroundData.video, photoInfo: backgroundData.photoInfo }, img);
+          return;
+        }
+
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'backgroundOverlay';
+          element.parentNode.insertBefore(overlay, element.nextSibling);
+          overlayRef.current = overlay;
+          applyImageFilter();
+        }
 
         // Reset overlay to invisible first, then transition via rAF (avoid forced reflows).
         overlay.classList.add('is-transitioning');
@@ -162,11 +184,8 @@ export function useBackgroundRenderer(backgroundData) {
 
           element.style.backgroundImage = `url(${finalUrl})`;
           hasRenderedRef.current = true;
-          overlay.style.transition = 'none';
-          overlay.style.opacity = '0';
-          overlay.style.backgroundImage = '';
-          overlay.style.transform = 'none';
-          overlay.classList.remove('is-transitioning');
+          clearOverlay();
+          rememberBackground({ url: backgroundData.url, type: backgroundData.type, video: backgroundData.video, photoInfo: backgroundData.photoInfo }, img);
         };
 
         transitionHandlerRef.current = finalize;
@@ -178,12 +197,11 @@ export function useBackgroundRenderer(backgroundData) {
       } else if (backgroundData.style) {
         element.setAttribute('style', backgroundData.style);
         applyImageFilter();
-        overlay.style.transition = 'none';
-        overlay.style.opacity = '0';
-        overlay.style.backgroundImage = '';
-        overlay.style.transform = 'none';
+        clearOverlay();
         hasRenderedRef.current = true;
-      } else {
+        finishStartup();
+      } else if (!hasRenderedRef.current) {
+        // 换图请求的空状态不清空上一张，等新图解码完成再交接。
         element.style.backgroundImage = '';
       }
     };
@@ -205,9 +223,9 @@ export function useBackgroundRenderer(backgroundData) {
         window.clearTimeout(transitionTimeoutRef.current);
         transitionTimeoutRef.current = null;
       }
-      overlay.classList.remove('is-transitioning');
+      overlay?.classList.remove('is-transitioning');
     };
-  }, [backgroundData.url, backgroundData.style, backgroundData.video, backgroundData.photoInfo]);
+  }, [backgroundData.url, backgroundData.style, backgroundData.video, backgroundData.photoInfo, backgroundData.type]);
 }
 
 /**

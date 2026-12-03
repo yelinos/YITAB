@@ -3,6 +3,7 @@
  * @description 浏览器 Storage 的轻量封装。统一捕获 QuotaExceededError、
  * SecurityError 等异常，避免扩展在隐私模式、沙箱或存储配额耗尽时崩溃。
  */
+import { invalidateStartupSource, isStartupSourceKey } from '../startup/cache';
 
 const isAvailable = (store) => {
   try {
@@ -56,6 +57,20 @@ const safeGetObject = (store, key, fallback = null) => {
 
 const safeSetObject = (store, key, value) => safeSet(store, key, JSON.stringify(value));
 
+const setLocal = (key, value) => {
+  const previous = isStartupSourceKey(key) ? safeGet(localStorage, key) : null;
+  const saved = safeSet(localStorage, key, value);
+  if (saved) invalidateStartupSource(localStorage, key, previous, String(value));
+  return saved;
+};
+
+const removeLocal = (key) => {
+  const previous = isStartupSourceKey(key) ? safeGet(localStorage, key) : null;
+  const removed = safeRemove(localStorage, key);
+  if (removed) invalidateStartupSource(localStorage, key, previous, null);
+  return removed;
+};
+
 const safeKeys = (store) => {
   if (!store) return [];
   try {
@@ -83,12 +98,12 @@ export const local = {
   },
   isAvailable: () => local.available,
   get: (key, fallback) => safeGet(localStorage, key, fallback),
-  set: (key, value) => safeSet(localStorage, key, value),
-  remove: (key) => safeRemove(localStorage, key),
+  set: setLocal,
+  remove: removeLocal,
   clear: () => safeClear(localStorage),
   keys: () => safeKeys(localStorage),
   getObject: (key, fallback) => safeGetObject(localStorage, key, fallback),
-  setObject: (key, value) => safeSetObject(localStorage, key, value),
+  setObject: (key, value) => setLocal(key, JSON.stringify(value)),
 };
 
 export const session = {

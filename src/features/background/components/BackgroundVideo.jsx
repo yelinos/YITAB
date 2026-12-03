@@ -2,6 +2,9 @@ import { memo, useEffect, useState } from 'react';
 import { local as localStorage } from 'utils/storage';
 import EventBus from 'utils/eventbus';
 import { EVENT, REFRESH_CATEGORY } from 'config/events';
+import { finishStartup } from 'utils/startupPaint';
+import { initialBackground } from '../../../startup/model';
+import { rememberBackground } from '../../../startup/preview';
 
 // 两项设置默认值均为 true(default_settings.json),用 !== 'false' 语义与
 // 其他布尔设置保持一致,避免首次安装默认值尚未写入时读到 false。
@@ -13,9 +16,17 @@ const readPlaybackSettings = () => ({
 /**
  * BackgroundVideo component for rendering video backgrounds
  */
-function BackgroundVideo({ url, filterStyle }) {
+function BackgroundVideo({ url, filterStyle, backgroundData }) {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [playbackSettings, setPlaybackSettings] = useState(readPlaybackSettings);
+  const initial = initialBackground();
+  const poster = initial?.data.url === url ? initial.preview : undefined;
+
+  useEffect(() => {
+    let active = true;
+    if (poster) initial.previewReady.then((ready) => { if (active && ready) finishStartup(); });
+    return () => { active = false; };
+  }, [poster, initial]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -59,6 +70,11 @@ function BackgroundVideo({ url, filterStyle }) {
       id="backgroundVideo"
       aria-label="Background video"
       playsInline
+      poster={poster}
+      onLoadedData={(event) => {
+        finishStartup();
+        rememberBackground(backgroundData, event.currentTarget);
+      }}
     >
       <source src={url} />
     </video>

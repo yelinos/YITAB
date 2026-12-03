@@ -5,7 +5,9 @@
 - 模块职责:
   - 设置页面语言与启动配置,统一渲染入口。
   - 在应用根部常驻挂载 `ToastHost`,保证设置弹窗未打开时也能展示异步错误。
-  - 负责核心功能模块的懒加载与展示顺序。
+  - 背景在首屏挂载并优先加载图片；图标与小组件保留空闲调度懒加载。
+  - `index.html` 在主应用前加载 `src/startup/bootstrap.js` 的独立构建产物，先恢复主题和壁纸小图。`globalThis.__YITAB_STARTUP__` 仅保存当前页的来源版本、选图 key、背景数据、小图及解码 Promise；主应用复用该记录，不再次随机选图。
+  - `utils/startupPaint.js:finishStartup` 在主应用接住相同预览后通过两次动画帧回调撤掉首屏壁纸层，并清理临时 CSS 变量。重复就绪事件合并，完成后不再调度。未启用背景时由 App 完成交接；预览失败时先露出可操作的主界面。
   - 捕获渲染错误并提供降级提示。
 - 输入输出:
   - 输入: localStorage 配置、运行时环境(`window`, `document`)。
@@ -26,6 +28,8 @@
   - 输出: DOM 上的样式状态、主题与缩放。
 - 对外接口:
   - `applyBootSettings`, `loadSettings`.
+  - `applyPresetSettings.js` 统一应用预设令牌和 CSS，启动时在 React 渲染前同步执行，设置刷新时复用；字体生成仍延后执行。
+  - `applyThemeClasses` 同时维护页面主题 class 和 HTML 的 `color-scheme` 提示，与首屏入口使用相同的用户明暗模式。
   - `setDefaultSettings`, `initializeDefaultSettings`, `importSettings`, `exportSettings`.
   - `settingsStorage` 提供安全的 `get`、`set`、`remove`、`clear`、`keys` 与对象读写接口。
   - `defaultsModel.js` 生成默认项并计算缺失项;首次初始化只补缺失设置,显式重置才清空并重建。
@@ -95,8 +99,12 @@
   - 统一渲染背景与滤镜效果。
   - 纯色背景设置使用卡片式模式选择,并为色相/透明度提供文字标注。
   - 自定义背景 URL 输入始终受控；无效链接使用背景模块的本地化错误提示，修改输入或重新打开弹窗后清除旧错误。
-  - `useBackgroundRenderer` 仅在图片过渡期间给复用的覆盖层添加 `is-transitioning`/`will-change`，结束、取消或卸载时释放；静态图片与亮度覆盖层不常驻申请 `will-change`。
-  - 图片切换固定为 1.2 秒透明度淡入，不再读取用户动画开关、速度或缩放/滑入样式；系统启用减少动态效果时直接切换。
+  - 背景首屏随应用挂载，从早期入口复用初始数据，先绘制同一小图并应用相同亮度、滤镜和居中 cover 裁切；清晰图以高请求优先级预加载，解码后直接替换，不创建首张全屏淡入层。换图加载期间保留上一张图片。
+  - 小图解码就绪且主应用接住后完成首屏壁纸层交接；纯色在样式应用后交接，视频优先使用缓存首帧 poster，或等待 `loadeddata`。无效图片不覆盖有效预览；小图失败时撤掉遮盖，不阻止搜索和设置操作。
+  - `useBackgroundRenderer` 仅在后续换图时创建并复用覆盖层；图片过渡期间添加 `is-transitioning`/`will-change`，结束、取消或卸载时释放；静态图片与亮度覆盖层不常驻申请 `will-change`。
+  - 后续图片切换固定为 1.2 秒透明度淡入，不再读取用户动画开关、速度或缩放/滑入样式；系统启用减少动态效果时解码后直接切换。
+  - 自带壁纸保留原有 `/offline-images/1.png` 地址以兼容已存配置，内容继续使用 JPEG 编码；缩小至 3840×2143，质量 88、4:4:4 采样并移除元数据，文件约 980 KiB，RGBA 等效像素内存由约 64.5 MiB 降至 31.4 MiB。
+  - `offline_previews.json` 内嵌同一壁纸的 320×179、质量 55 的 JPEG 预览，约 8 KiB；首次没有缓存时也可在主应用前显示。
 - 输入输出:
   - 输入: localStorage 中的背景设置、离线图片列表。
   - 输出: 背景 DOM 与滤镜样式。
@@ -105,6 +113,14 @@
   - `api/backgroundUpload.js` 负责媒体类型识别、Data URL 读取(经 `lib/fileReader.js`)、列表替换和配额估算;共享 `FileUpload` 不依赖背景 feature。
   - `BackgroundVideo.jsx` 监听设置刷新事件,实时同步静音与循环选项。
   - 旧版背景类型迁移不实现在本模块内,统一由 `utils/settings/migrations.js` 的 `migrateLegacyBackgroundSettings` 处理。
+
+### 首屏预览与下一张预取(`src/startup/`)
+
+- `model.js` 提供 `backgroundChoices/selectBackground/initialBackground`，统一离线、自定义、在线、颜色及旧配置的首屏选择；优先使用已准备的下一张并保留随机候选，主应用用来源版本检查早期记录仍然有效。
+- `appearance.js` 提供共享图片滤镜和亮度计算，允许亮度 0，不把预览像素染色保存，因此切换明暗模式或滤镜时无需丢弃小图。
+- `cache.js` 管理 `backgroundStartupCache/backgroundSourceRevision`；最多 4 份预览，每份不超过 48,000 字符，上传图片完整 Data URL 不重复存入缓存。背景来源的有效改动通过 `utils/storage.js` 同步失效并更新版本，旧异步结果不能回写；损坏数据和配额失败退回普通加载。运行时缓存不进入设置导出。
+- `preview.js:rememberBackground` 在首屏绘制后的空闲时段生成原始小图并准备下一张。跨域资源不能导出像素时使用已配置图源缩略图或浏览器缓存；在线视频与上传资源不增加代理服务或依赖。
+- 在线队列的 `consumePreparedOnlineBackground/prepareOnlineBackground` 让主应用消费早期选中的同一张，然后补充并预热后续图片，避免第二次弹出队列导致选图不一致。
 
 ### 在线背景方案（仅 Bing）
 
@@ -135,7 +151,7 @@
   - 主屏幕缩放或窗口尺寸变化后重新计算尺寸、位置和搜索栏避让区域；图标及文件夹界面跟随应用解析后的主题 class。
   - 分页只挂载当前页和前后各一页，以占位宽度保持原坐标与相邻翻页动画；远距离跳转、切换文件夹与页数收缩直接定位，避免经过未挂载页面时出现空白。非活动页使用 `inert` 和 `aria-hidden`，不进入键盘焦点。
   - 多页导航限制在画布宽度内独立滚动，保留全部页码入口并保持当前页可见；画布使用 `overflow: clip`，防止导航焦点横向滚动整块画布。拖动位移每帧最多提交一次，结束和取消时清理待执行帧。
-  - 目录菜单关闭或分支折叠时使用 `inert` 排除隐藏焦点，空目录的箭头占位不再使用按钮；关闭或选择目录后恢复入口焦点。重复打开保留折叠状态，缩进最多累积四级，长名称省略并可查看完整标题，入口按钮在展开前后保持原位。
+  - 目录菜单关闭或分支折叠时使用 `inert` 排除隐藏焦点，空目录的箭头占位不再使用按钮；关闭或选择目录后恢复入口焦点。菜单打开时同步变更后的目录列表，列表未变时重复打开会保留折叠状态。缩进最多累积四级，长名称省略并可查看完整标题，入口按钮在展开前后保持原位。
 - 输入输出:
   - 输入: localStorage 布局设置、后台脚本书签数据。
   - 输出: 图标网格与点击跳转行为。

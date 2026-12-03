@@ -24,7 +24,7 @@ export default function Background() {
   return (
     <>
       {backgroundData.video ? (
-        <BackgroundVideo url={backgroundData.url} filterStyle={filterStyle} />
+        <BackgroundVideo url={backgroundData.url} filterStyle={filterStyle} backgroundData={backgroundData} />
       ) : (
         <BackgroundImage />
       )}

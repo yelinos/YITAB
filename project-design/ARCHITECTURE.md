@@ -22,6 +22,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - `src/`: 业务代码
   - `index.jsx`: 浏览器新标签页入口,负责启动配置和 React 挂载
   - `app/`: 应用壳与错误边界(`App.jsx`, `ErrorBoundary.jsx`)
+  - `startup/`: 无 React 依赖的首屏壁纸入口、选图模型、外观计算与预览缓存/预取
   - `features/`: 核心功能模块(搜索/背景/图标/小组件/设置), 其中 `features/widgets/api/` 负责天气数据与定位解析，`weatherNumbers.js` 统一缺失数值校验与展示格式化；`features/widgets/weatherDetail.scss` 提供详情面板样式
     - `features/settings/`: 设置入口、弹窗页面、设置分区、样式预设与设置页样式
   - `components/`: 共享 UI 组件(表单、弹窗、布局)
@@ -41,7 +42,9 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 ## 运行时架构
 
 - 入口 `src/index.jsx` 设置页面语言,执行启动设置,并渲染全局 `ToastHost` 与 `src/app/App.jsx`。
-- `src/app/App.jsx` 负责懒加载核心功能模块(背景、图标、小组件)并挂载设置入口。
+- `index.html` 在主模块和外部样式前加载独立的经典脚本 `startup-<hash>.js`。它同步恢复主题并选定壁纸，使用内嵌或缓存小图绘制 `data-startup-pending` 壁纸层；主应用复用同一次选图结果和外观参数，先接住预览、后替换清晰图。`utils/startupPaint.js` 等一帧实际绘制后撤掉首屏壁纸层，不再使用固定灰色过渡。视频优先用缓存首帧作 poster，预览失败时让主界面可见并回退正常加载。
+- 首屏预览仅属于运行时缓存：最多保留 4 份，每份图片字符串不超过 48,000 字符；背景来源写入/删除时清空缓存并更换来源版本，异步任务凭版本拒绝旧结果；亮度与滤镜由早期入口和背景模块共用纯函数计算。缓存和来源版本不进入设置备份，不新增扩展权限。
+- `src/app/App.jsx` 在首屏同步挂载背景，图标和小组件继续按空闲调度懒加载，并挂载设置入口；背景代码与样式不再等待空闲回调和动态导入。
 - 设置系统从 localStorage 读取配置,应用到 CSS 变量与 DOM class;首次启动只补齐缺失默认项,显式重置才清空设置。
 - 设置写入统一走 `utils/settings/write.js:writeSetting`(持久化 + 回调 + 顶栏提醒 + refresh 广播);表单控件经 `hooks/useSetting` 接入,各 feature 的 handler 不再复制这套流程。
 - 设置备份采用带版本的白名单格式,导入前完成类型/范围校验,写入失败时回滚本次变更。
@@ -60,7 +63,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 - **共享组件**: `Button/IconButton`、`TextField`、`ChoiceGroup`、`Surface`、`Dialog/DialogContent` 与受控 `Toggle` 统一交互和结构；每个预设独立提供 `--ui-*` 令牌，同一预设内部统一外观，各预设保留各自设计语言。业务预览、搜索框和桌面图标保留专属布局。
 - **工具与配置**: 事件总线、设置加载、常量与变量配置。
 
-- 公共 UI 的预设适配由 `utils/settings/presetUi.js` 在启动和设置刷新时同步：默认预设区分明暗；终末地映射 `--endfield-*`；自定义 token 预设映射颜色、圆角和阴影。切换时仅清除公共层拥有的内联变量，不改写用户存储的 CSS。`Dialog` 保持按需导入，公共 Elements 索引不导出 ReactModal，避免增加首页依赖。
+- 公共 UI 的预设适配由 `utils/settings/presetUi.js` 在启动和设置刷新时同步，`applyPresetSettings.js` 统一应用令牌和预设 CSS，并在 React 首次渲染前完成；默认预设区分明暗，终末地映射 `--endfield-*`，自定义 token 预设映射颜色、圆角和阴影。切换时仅清除公共层拥有的内联变量，不改写用户存储的 CSS。`Dialog` 保持按需导入，公共 Elements 索引不导出 ReactModal，避免增加首页依赖。
 - feature 索引仅导出设置页面实际使用的选项组件，主页组件通过具体文件按需加载。共享控件保留 Button、Tooltip、ResetModal、ChoiceGroup、DialogContent 的聚合入口，其余控件按具体路径导入；MainModal 使用具体实现路径懒加载。已移除未使用的 Radio 控件及其专用样式、无引用的背景索引和旧搜索设置页面。
 
 ## 模块关系
@@ -74,13 +77,13 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
   - 搜索栏、小组件与图标在 `SCALE` 刷新和窗口变化后重新计算视口边界；搜索多行扩展额外合并搜索栏自身缩放。
   - 小组件、天气详情与图标样式统一消费设置系统解析后的 `dark/light` class，手动主题与系统自动主题使用相同样式入口。
 - 搜索与图标模块通过后台脚本访问浏览器原生搜索/书签 API。
-- 动效由组件和各样式预设的 CSS 固定定义，不提供用户动画开关、速度、样式或缓动配置，也不再通过 JavaScript 注入动画变量。背景图片保留 1.2 秒淡入切换；系统减少动态效果、页面隐藏和输入聚焦时的动效限制继续生效。
+- 动效由组件和各样式预设的 CSS 固定定义，不提供用户动画开关、速度、样式或缓动配置，也不再通过 JavaScript 注入动画变量。背景图片首张解码后直接显示，后续换图保留 1.2 秒淡入且仅此时创建过渡层；系统减少动态效果、页面隐藏和输入聚焦时的动效限制继续生效。
 - 启动迁移清理已退役的动画设置；导入旧备份时跳过这些字段，导出时排除，保留备份中其他设置。
 - 跨 feature 使用的 DOM 选择器与布局事件由 `src/config/domContracts.js` 统一定义,避免依赖散落的 class/event 字符串。
 
 ## 数据流与控制流
 
-1. 页面加载 -> `applyBootSettings` 应用主题/缩放等启动设置。
+1. 页面加载 -> `applyBootSettings` 应用主题/预设 CSS/缩放等启动设置。
 2. `App` 渲染并挂载各功能模块。
 3. 用户在设置面板修改选项 -> 经 `useSetting`/`writeSetting` 统一写入 localStorage。
 4. EventBus 广播刷新事件 -> 模块(多经 `useSettingsSync`)重新读取设置并更新。
@@ -93,6 +96,7 @@ YITAB 是一个浏览器新标签页扩展,通过替换浏览器的 new tab 页�
 ## 构建与打包
 
 - Vite 以 ES2022 为语法目标,`vite build` 生成 `dist/` 静态资源。
+- `vite.config.mjs:startupBootstrap` 用现有 Vite 将 `src/startup/bootstrap.js` 单独构建为无模块依赖的 IIFE，带内容哈希输出；HTML 在 head 中以经典脚本加载它，遵循现有扩展 CSP，无内联脚本。开发服务器提供 `/startup.js` 并在源码变化时重新编译，不改变常规开发/构建命令。
 - `vite.config.mjs` 内置 `prepareBuilds` 插件,将产物复制到:
   - `build/chrome/` (包含 `manifest/chrome.json` 与本地化文案)
   - `build/firefox/` (包含 `manifest/firefox.json`)

@@ -30,4 +30,10 @@ export const applyThemeClasses = (storage = settingsStorage) => {
 
   apply(document.documentElement);
   apply(document.body);
+
+  const colorScheme = document.querySelector('meta[name="color-scheme"]');
+  const effectiveTheme = isDark ? 'dark' : 'light';
+  if (colorScheme && colorScheme.content !== effectiveTheme) {
+    colorScheme.content = effectiveTheme;
+  }
 };

@@ -1,8 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-startup-pending>
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root[data-startup-pending] {
+        background: var(--startup-color, transparent);
+      }
+
+      :root[data-startup-pending]::before {
+        content: '';
+        display: var(--startup-layer-display, block);
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        pointer-events: none;
+        background: var(--startup-surface, none) center / cover no-repeat;
+        background-color: var(--startup-color, transparent);
+        filter: var(--startup-filter, none);
+      }
+
+      :root[data-startup-pending] body {
+        margin: 0;
+        background: transparent !important;
+      }
+    </style>
+    <!-- startup-background -->
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/16x16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/32x32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/icons/48x48.png" />
@@ -49,6 +73,11 @@
         }
 
         @media (prefers-color-scheme: dark) {
+          :root[data-startup-pending] {
+            background: #000;
+            color-scheme: dark;
+          }
+
           * {
             background-color: #000000;
           }
@@ -73,6 +102,11 @@
         }
 
         @media (prefers-color-scheme: light) {
+          :root[data-startup-pending] {
+            background: #fff;
+            color-scheme: light;
+          }
+
           body {
             background-color: #fff;
           }

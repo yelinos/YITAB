@@ -889,3 +889,19 @@ commit 信息:
 - `fix(settings): 精简设置文案并修正下拉菜单对齐`
 - 分支: `codex/ui-fixes-remove-animation-settings`
 - 本条工作日志与代码一并提交。
+
+完成时间: 2026-12-03
+用户原任务:
+把master同步到最新的修改，顺便把未提交的修改提交一下
+
+主要变更:
+- 将 `8deb800`、`8bee67e`、`70d1b4b` 随本次提交同步至 `master`，保留已有提交历史。
+- 纳入 `index.html`、`vite.config.mjs`、`src/startup/`、`src/features/background/` 的首屏壁纸实现：先显示预览，高清图解码后替换，缓存预览并预取下一张。
+- 保留主目录的书签菜单更新：目录列表变化在菜单打开时同步，列表未变时保留折叠状态。架构与模块文档随代码同步。
+
+验证:
+- `bun run check` 通过，67 项测试通过，Chrome 和 Firefox 扩展包构建成功。
+- 在 Chromium 扩展中延迟加载高清壁纸，确认预览先显示并能切换至高清图；验证书签菜单重复打开会保留折叠状态。
+
+commit 信息:
+- `fix(startup): 优化新标签页首屏壁纸加载`
