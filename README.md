@@ -52,7 +52,6 @@ Git worktree 各自拥有独立的源码和 `build/` 目录。在一个 worktree
 - `manifest/` 扩展清单与后台脚本
 - `public/` 静态资源(图标、离线图片)
 - `project-design/` 架构、模块设计文档与设计参考图
-- `work-requirements/` 任务清单与工作日志
 - `dist/` 与 `build/` 为构建产物,不要手动修改或纳入版本控制
 
 ## 设计文档
